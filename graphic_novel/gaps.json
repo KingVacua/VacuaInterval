@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "scope": "BOOK-GRAPHIC",
+  "capabilities": [
+    {"id":"INTAKE_AUTH","status":"missing","target":"graphic_novel/runtime.py","fix":"Implement authenticated project-scoped intake, replay controls and payload limits; test forged signatures and duplicates."},
+    {"id":"DB_INTEGRATION","status":"missing","target":"graphic_novel/db/001_events_jobs.sql","fix":"Apply migration in disposable PostgreSQL; test concurrent deduplication, project isolation and atomic event/job creation."},
+    {"id":"WORKER_LIFECYCLE","status":"missing","target":"graphic_novel/runtime.py","fix":"Implement leased jobs, heartbeats, bounded retries, cancellation and expired-lease recovery with atomic attempt closure."},
+    {"id":"ENGINE_ADAPTERS","status":"missing","target":"graphic_novel/runtime.py","fix":"Integrate prior canon and narrative engines through versioned adapters; report unavailable karmic and art-direction components explicitly."},
+    {"id":"APPROVAL_COMMIT","status":"missing","target":"graphic_novel/runtime.py","fix":"Add authenticated exact-content approval, revision checks, atomic canonical commits and read-back verification; never trust authority_claim."},
+    {"id":"PRODUCTION_OPERATIONS","status":"missing","target":"graphic_novel/README.md","fix":"Provision authorized services; configure least-privilege roles, secrets, backups, restore tests, monitoring and external-effect idempotency."}
+  ]
+}

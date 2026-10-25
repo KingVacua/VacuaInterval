@@ -1,0 +1,25 @@
+name: Graphic novel foundation checks
+on:
+  push:
+    branches: ['graphic-novel/engine-backbone', 'main']
+    paths: ['graphic_novel/**', '.github/workflows/graphic-novel-checks.yml']
+  pull_request:
+    paths: ['graphic_novel/**', '.github/workflows/graphic-novel-checks.yml']
+permissions:
+  contents: read
+concurrency:
+  group: graphic-novel-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  foundation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Test foundation contracts
+        run: python3 -m unittest discover -s graphic_novel/tests -v
+      - name: Report implementation gaps
+        if: always()
+        run: python3 graphic_novel/check_gaps.py
