@@ -1,0 +1,14 @@
+[
+  {
+    "id": "candidate-1",
+    "kind": "webhook",
+    "direction": "inbound",
+    "target": "example.invalid"
+  },
+  {
+    "id": "local-1",
+    "kind": "local_process",
+    "direction": "none",
+    "target": "local"
+  }
+]
