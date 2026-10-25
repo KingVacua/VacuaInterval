@@ -6,7 +6,7 @@ owner: Vacua
 operator: Apollyon
 file: canon/BRAIN.md
 repo: KingVacua/VacuaInterval
-updated: 2026-10-22
+updated: 2026-10-25
 
 This is the one file. Every project uses it. Projects do not read each other.
 
@@ -67,9 +67,22 @@ Emit one patch per new fact into that project's section. Do not paste the chat. 
 
 status: SEALED
 facts: none
-patches: none
+patches: BOOK-VACUA-0001 (OPEN)
 conflicts: none
 retired: none
+
+### BOOK-VACUA-0001
+
+project: BOOK-VACUA
+role: Brain
+what: The approved recurring visual direction for The Book of Vacua is cinematic painterly realism: naturalistic anatomy, weathered tactile surfaces, atmospheric depth, and soft directional light against deep shadows. Use charcoal, storm-gray, earthy brown, aged gold, and restrained ivory, with selective warmth, luminous highlights, and purposeful ruby-red accents. Preserve approved character likeness and design continuity; adapt lighting, palette, and composition to each scene rather than making every image identical.
+where: Book_of_Vacua_Visual_Direction_v1.0.md, Approved recurring art direction
+how: ADD
+overlap-with: none
+hybrid-element: none
+source-project: THIS
+vacua-ref: BOV-VIS-001; Vacua requested routing this proposal to GitHub and confirmed the three-item scope on 2026-10-25
+status: OPEN
 
 ## BOOK-GRAPHIC
 
