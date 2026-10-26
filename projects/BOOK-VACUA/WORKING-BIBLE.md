@@ -1,8 +1,7 @@
----
 Bible: The Book of Vacua Working Bible
-Version: 1
-Updated: 2026-10-25 19:25 CDT
-Change: Initial compilation of all working notes, plus Scene One v1 and v2 change log
+Version: 2
+Updated: 2026-10-25 19:42 CDT
+Change: Vacua arc stages plus proposed merge point, random event, and Chapter One discovery order
 Consistency: Pass (no conflicts flagged)
 Storage: Repo projects/BOOK-VACUA/WORKING-BIBLE.md; Project Files copy is a snapshot
 Status: OPEN. Working notes, not canon. Not part of BRAIN.md.
@@ -17,8 +16,12 @@ Status: OPEN. All entries are proposals and user statements, not LOCKED canon.
 ### Vacua (main character)
 - Role: Main character, co-written with the user.
 - Likeness: Based on user-supplied photos (user statement; identity not verified from images). Likeness record: shaved/bald head, dark skin tone, ear piercings in both ears, forearm tattoos (left and right), fleur-de-lis-style upper-arm tattoo, lean muscular build.
-- Status at start: Ordinary, unaware of powers.
-- Arc: Captured by the Ity cult and used for energy experiments. A forced traumatic experience unlocks ancestral energies and inheritances. Left confused and vulnerable. Rescued or freed by Helena.
+- Status at start: Ordinary and unaware of his powers, but upbeat, motivated, and actively engaged in his daily life.
+- Arc stages (proposed):
+  - Stage 1, before capture: Upbeat and motivated. Motives high. Healthy state, low fatigue, no lingering pain. Routines are full. Motivation drives action without override cost.
+  - Stage 2, during capture: Will, hope, and motivation erode over time. Motive values fall. Fatigue and pain rise. Overrides that once drove him stop working or cost more, and costs compound. Loss of hope shows in what he stops doing, not only in what he says.
+  - Stage 3, after he is freed: Serious and watchful. Old warmth remains, but under control. Seriousness comes from learning what is happening, what he can do, what he can create, and what he is part of. Motives reset to a lower baseline and recover only partly. Thought style turns analytical. A new purpose emerges.
+- Capture and unlock: Captured by the Ity cult and used for energy experiments. A forced traumatic experience unlocks ancestral energies and inheritances. Left confused and vulnerable. Rescued or freed by Helena.
 
 ### Helena Rennick
 - Role: Main character. Cult practitioner who seeks a different life.
@@ -29,7 +32,7 @@ Status: OPEN. All entries are proposals and user statements, not LOCKED canon.
 - Relationship with Vacua: Start as strangers. Her first conversation with Nephra about the new capture piques her interest. Later she frees him, then hides and nurses him in secret, terrified of discovery.
 
 ### Nephra Ity
-- Cult leader. Senses Vacua's power during a random event (to be defined).
+- Cult leader. Senses Vacua's power during a random event (proposed below).
 
 ### Miller Rennick
 - Brother. Temporary role filling emotional support gaps.
@@ -39,17 +42,18 @@ Status: OPEN. All entries are proposals and user statements, not LOCKED canon.
 
 ## 2. Storyline Structure
 - Helena and Vacua have separate threads and separate timelines until they merge.
-- Merge point: To be defined.
+- Merge point (proposed): Helena frees Vacua from the cult's holding space. Their threads join that night, when she hides him in the closed Rennick restaurant.
 - Each thread keeps its own anchor points, injury log, outfit state, and relationship status.
 
 ## 3. Discovery of Vacua's Powers (proposed)
+- Discovery order (proposed): Self-discovery comes first. Vacua notices the headlights and the warmth himself (CL-005, CL-006). The cult lab sensor comes later, after the first experiment session, so the cult's knowledge follows his own.
 - Hospital anomaly: ER monitor shows energy spikes; data sold to a pharmaceutical contractor.
 - Dashcam/phone: Bystander clip of electronics failing around Vacua goes viral; a rival cult tracks it.
-- Cult lab sensor: Nephra's equipment logs an unexpected reading; Helena assigned to review logs.
+- Cult lab sensor: Nephra's equipment logs an unexpected reading; Helena assigned to review logs. Follows self-discovery and the first experiment session.
 - Government sensor network: Electromagnetic station flags a local signal traced to Vacua.
 - Gang fallout: Gang member witnesses something and sells the story to a billionaire's security firm.
 - Billionaire data trade: Wearable device readings flagged by a tech firm's AI.
-- Self-discovery: Vacua notices a physical reaction first.
+- Self-discovery: Vacua notices a physical reaction first. This is the Chapter One path.
 
 ## 4. Chapter Format
 - Length: About 10 pages (roughly 2,500 to 3,000 words in manuscript form, or 10 image pages).
@@ -96,6 +100,7 @@ Status: OPEN. All entries are proposals and user statements, not LOCKED canon.
 - Inner thoughts: Small nudges to motive and relationship values. Visibility from subtle to shown. Logged with scene. Overridable.
 - Shown sparingly at turning points, dramatic irony, and breakdowns. Implied in everyday nudges and relationships.
 - Visions: Few per character, orchestrated, anchored to visible signs. Can help or harm. Must be acknowledged on page. Cannot solve a crisis alone. Each logged with its cost. Meaning stays partly open.
+- Vacua thought styles by arc (proposed): Stage 1 optimistic. Stage 2 guarded, then emptied. Stage 3 analytical. Early visions may offer hope. Later visions carry weight and cost.
 
 ## 10. Timeline and Logs
 - Timeline: Story events set time, not a fixed calendar. Named anchor points per thread.
@@ -133,19 +138,23 @@ Status: OPEN. All entries are proposals and user statements, not LOCKED canon.
 | CL-004 | Vacua | Day 0, Hour 0 | Ch1 p2 | Core (belief) | Ordinary sense of safety | Suspects something is wrong | Thought box: "Nothing is wrong yet." | Proposed |
 | CL-005 | Vacua | Day 0, Hour 0 | Ch1 p2 | Capability (activation) | No response to unseen forces | First unexplained warmth at forearm | Visual sign: tattoo warmth | Proposed |
 | CL-006 | Vacua | Day 0, Hour 0 | Ch1 p2 | State | Walking calmly | Looking back, alert | Headlights flicker and die | Proposed |
+| CL-007 | Vacua | Before capture | Arc design | Core (motive) | Not yet staged | Upbeat, motivated, actively engaged | User arc direction, stage 1 | Proposed |
+| CL-008 | Vacua | During capture | Arc design | Core (motive) | High will and hope | Will, hope, and motivation erode | Capture and experiments, stage 2 | Proposed |
+| CL-009 | Vacua | After freedom | Arc design | State | Pre-capture warmth without weight | Serious and watchful; warmth under control | Learns what is happening and what he can do, stage 3 | Proposed |
 
 ## 14. Open Questions
 - What is the "something vastly different" Helena wants to join?
 - What is the forced traumatic experience that unlocks Vacua's powers?
 - What are the ancestral energies and inheritances, and what is Vacua's lineage?
-- What is the random event where Nephra senses Vacua?
+- Random event (proposed): During Vacua's first experiment session, a ruby-marked instrument touches his forearm tattoo and the tattoo flares. Nephra senses the flare. This pays off CL-005 and the ruby motif.
 - What are Helena's convictions, specifically, and where do they clash with the cult?
 - What do the cult's energy experiments do, and what do they want from Vacua?
-- What event is the merge point for the two threads?
+- Merge point (proposed): Helena frees Vacua from the cult's holding space. Threads join that night at the closed Rennick restaurant.
 - Should Helena's nursing reduce Vacua's pain directly, or only through rest and treatment?
 - Should the robbery remain unsolved, or connect to the cult?
 - Should overrides be limited to one at a time, or stack freely? (Currently: stack, with compounding costs.)
-- Should the change log and exception log live in the GitHub repo or only in this thread?
+- Should the change log and exception log live in the GitHub repo or only in this thread? (Currently: GitHub repo, this file.)
 - Should Vacua's visions appear first, since his powers are unknown to him?
 - Which line of Helena's arc is the first reversion trigger?
 - Should the story timeline use named anchors or day counts?
+- Chapter One discovery order (proposed): Self-discovery first. Cult lab sensor later, after the experiment session.
