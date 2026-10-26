@@ -26,6 +26,17 @@ def blob_sha(text):
 def text(value):
     return isinstance(value, str) and bool(value.strip())
 
+
+def finite_time(value):
+    """Reject booleans and numbers outside the supported finite range.
+
+    This is a technical numeric bound, not a story-time threshold.
+    Integer comparisons avoid converting a huge integer to float.
+    """
+    if type(value) is int:
+        return -sys.float_info.max <= value <= sys.float_info.max
+    return type(value) is float and math.isfinite(value)
+
 def evaluate(request):
     gaps = []
     warnings = []
@@ -71,7 +82,11 @@ def evaluate(request):
             if not isinstance(ref, dict):
                 gap(name, "Invalid excerpt reference")
                 continue
-            source = verified.get(ref.get("source_id"))
+            source_id = ref.get("source_id")
+            if not text(source_id):
+                gap(name, "Evidence source_id must be a nonblank string")
+                continue
+            source = verified.get(source_id)
             if not source or ref.get("blob_sha") != source["blob_sha"]:
                 gap(name, "Excerpt revision is not a verified selected snapshot")
                 continue
@@ -100,13 +115,13 @@ def evaluate(request):
             if not text(anchor): gap("timeline", "Missing named anchor: " + eid)
             if offset is None:
                 warnings.append("Unknown time offset: " + eid)
-            elif type(offset) not in (int, float) or not math.isfinite(offset):
+            elif not finite_time(offset):
                 gap("timeline", "Invalid time offset: " + eid)
             parents = event.get("after", [])
             if not isinstance(parents, list) or any(not text(p) for p in parents):
                 gap("timeline", "Invalid prerequisites: " + eid)
                 continue
-            for parent in set(parents):
+            for parent in sorted(set(parents)):
                 if parent not in nodes:
                     gap("timeline", "Unknown prerequisite: " + parent)
                     continue
@@ -115,8 +130,8 @@ def evaluate(request):
                 previous = nodes[parent]
                 earlier = previous.get("offset_hours")
                 if (text(anchor) and previous.get("anchor") == anchor
-                    and type(offset) in (int, float) and type(earlier) in (int, float)
-                    and math.isfinite(offset) and math.isfinite(earlier) and offset < earlier):
+                    and finite_time(offset) and finite_time(earlier)
+                    and offset < earlier):
                     gap("timeline", "Child precedes prerequisite on same anchor: " + eid)
         queue = [n for n, degree in indegree.items() if degree == 0]
         visited = 0
@@ -128,6 +143,8 @@ def evaluate(request):
         if visited != len(nodes): gap("timeline", "Dependency cycle")
     uncertainty = request.get("interpretation_uncertainty")
     if uncertainty is not None and not text(uncertainty): gap("input", "Invalid interpretation uncertainty")
+    gaps.sort(key=lambda item: (item["area"], item["reason"], item["assistance"]))
+    warnings.sort()
     status = "NOT_READY" if gaps else "CONDITIONAL" if uncertainty else "READY"
     result = {"project_id": "BOOK-VACUA", "status": status, "gaps": gaps,
         "warnings": warnings, "interpretation_uncertainty": uncertainty,

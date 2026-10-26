@@ -32,12 +32,9 @@ jobs:
         run: |
           git -C working rev-parse HEAD > working-commit.txt
           git -C canonical rev-parse HEAD > canonical-commit.txt
-      - name: Run readiness tests
+      - name: Run readiness, inheritance and defect regressions
         working-directory: working/projects/BOOK-VACUA/story-system
-        run: python3 -m unittest -v test_readiness.py
-      - name: Run inheritance tests
-        working-directory: working/projects/BOOK-VACUA/story-system
-        run: python3 -m unittest -v test_inheritance.py
+        run: python3 -m unittest discover -s . -p 'test_*.py' -v
       - name: Build source snapshot
         run: python3 working/projects/BOOK-VACUA/story-system/inherit_sources.py canonical working inheritance-output
       - name: Attach commit receipts

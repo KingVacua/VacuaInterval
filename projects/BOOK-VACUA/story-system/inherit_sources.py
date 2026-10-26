@@ -9,17 +9,25 @@ def blob(data):
 
 def read_safe(root, relative):
     root = Path(root).resolve()
+    relative = Path(relative)
+    if relative.is_absolute() or not relative.parts:
+        raise ValueError("Expected a nonempty relative source path")
+    if any(part in ("..", ".") for part in relative.parts):
+        raise ValueError("Unsafe source path")
     target = root / relative
     current = root
-    for part in Path(relative).parts:
-        if part in ("..", "."):
-            raise ValueError("Unsafe source path")
+    for part in relative.parts:
         current = current / part
         if current.is_symlink():
             raise ValueError("Symlink source denied")
-    if not target.is_file():
-        raise ValueError("Required source missing: " + relative)
-    with target.open("rb") as f:
+    try:
+        resolved = target.resolve(strict=True)
+        resolved.relative_to(root)
+    except (ValueError, OSError, RuntimeError) as exc:
+        raise ValueError("Source missing or outside permitted root") from exc
+    if not resolved.is_file():
+        raise ValueError("Required source is not a regular file: " + str(relative))
+    with resolved.open("rb") as f:
         data = f.read(524289)
     if len(data) > 524288:
         raise ValueError("Source exceeds 512 KiB")
