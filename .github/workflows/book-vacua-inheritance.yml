@@ -1,0 +1,50 @@
+name: BOOK-VACUA information inheritance
+on:
+  push:
+    branches: [book-vacua/memory-bank]
+    paths:
+      - 'BOOK_VACUA_SESSION_ANCHOR.md'
+      - 'Book_of_Vacua_Perplexity_Session_Instructions.md'
+      - 'projects/BOOK-VACUA/**'
+      - 'handoffs/BOOK-VACUA/**'
+      - '.github/workflows/book-vacua-inheritance.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: book-vacua-inheritance-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  inherit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: working
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          path: canonical
+          persist-credentials: false
+      - name: Record exact source commits
+        run: |
+          git -C working rev-parse HEAD > working-commit.txt
+          git -C canonical rev-parse HEAD > canonical-commit.txt
+      - name: Run readiness tests
+        working-directory: working/projects/BOOK-VACUA/story-system
+        run: python3 -m unittest -v test_readiness.py
+      - name: Run inheritance tests
+        working-directory: working/projects/BOOK-VACUA/story-system
+        run: python3 -m unittest -v test_inheritance.py
+      - name: Build source snapshot
+        run: python3 working/projects/BOOK-VACUA/story-system/inherit_sources.py canonical working inheritance-output
+      - name: Attach commit receipts
+        run: cp working-commit.txt canonical-commit.txt inheritance-output/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: book-vacua-inheritance-${{ github.run_id }}-${{ github.run_attempt }}
+          path: inheritance-output/
+          if-no-files-found: error
+          retention-days: 30

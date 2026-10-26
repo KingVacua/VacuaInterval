@@ -1,0 +1,9 @@
+# BOOK-VACUA saved-information inheritance
+
+Eligible relevant pushes on book-vacua/memory-bank run readiness/inheritance tests and build an artifact from current main Brain/Bible/trusted sources plus feature-branch instructions and saved Markdown/JSON records in handoffs/BOOK-VACUA/ and projects/BOOK-VACUA/records/. Source statuses remain unchanged. No canon promotion or generated-file commits occur.
+
+Save new durable information through exact-write approval first. Unsaved chat is not received. The successful run artifact contains source_snapshot.json, manifest.json and source commit receipts. Use explicit source selections for readiness assessments; changed references require reassessment. This does not automatically produce judgments or feed artifacts into Perplexity threads.
+
+Feature-only installation does not trigger on main-only changes; a later feature push samples current main. Manual dispatch requires default-branch availability. No schedule/default-branch installation is claimed. GITHUB_TOKEN-originated pushes may not trigger another run. Actions must be enabled and actual run success verified. Runner usage may consume Actions allowance.
+
+Permissions are contents:read; no pull_request_target, secrets, model calls or writeback. Action major tags are not immutable pins; vet/pin before stronger production use. Artifact retention is 30 days, not a backup. Artifacts contain project material under repository access controls. Brain projection hashes differ from the original file: blob_sha is the selected content, repository_blob_sha is the full original. Other sections are excluded from output. Checksums do not prove truth or authorship. Output limits: 512 KiB per file, 1 MiB total, 500 sources. Missing required sources fail visibly. No live memory service or synchronization between sessions is installed by this workflow.
