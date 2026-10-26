@@ -1,7 +1,7 @@
 # BOOK-VACUA Shared Session Anchor
 
 Anchor ID: BOOK-VACUA-ANCHOR-001
-Version: 1.1
+Version: 1.2
 Prepared: 2026-10-25
 Project: The Book of Vacua
 Project ID: BOOK-VACUA
@@ -17,6 +17,7 @@ Live synchronization status: NOT VERIFIED
 Repository for all paths: KingVacua/VacuaInterval
 Canonical source: refs/heads/main, canon/BRAIN.md; load only Law, Index and BOOK-VACUA.
 Trusted specification: refs/heads/main, canon/BOOK-VACUA-TRUSTED-INJECTIONS.md.
+Living Bible: refs/heads/main, projects/BOOK-VACUA/WORKING-BIBLE.md; OPEN working notes, not canon and not part of BRAIN.md.
 Detailed session instructions: refs/heads/book-vacua/memory-bank, Book_of_Vacua_Perplexity_Session_Instructions.md.
 This anchor: refs/heads/book-vacua/memory-bank, BOOK_VACUA_SESSION_ANCHOR.md.
 Handoff discovery directory: refs/heads/book-vacua/memory-bank, handoffs/BOOK-VACUA/.
@@ -51,3 +52,9 @@ This file contains no user-fillable placeholders. New handoff identifiers, sourc
 
 ## Minimal startup entry
 Read BOOK_VACUA_SESSION_ANCHOR.md from KingVacua/VacuaInterval at refs/heads/book-vacua/memory-bank and apply it for BOOK-VACUA. Load the canonical Brain from main, Law + Index + BOOK-VACUA only. Role: Brain with Scribe support. Discover saved handoffs within the declared project directory. Verify available sources and tools; report missing prerequisites. Do not claim synchronization without actual evidence.
+
+## Living Bible connection
+Connection ID: BOOK-VACUA-LIVING-BIBLE-001
+Source: KingVacua/VacuaInterval, refs/heads/main, projects/BOOK-VACUA/WORKING-BIBLE.md.
+Verified checkpoint at connection preparation: Version 2; document update 2026-10-25 19:42 CDT; blob SHA ea767ca410746a404f681dd6c00bca341be566a8.
+Read the current source at startup and before story-continuity decisions. Record the actual returned revision; this checkpoint must not freeze the Bible to an old version. The Project Files copy The_Book_of_Vacua_Working_Bible.md is a snapshot, not a synchronized master. Prefer a successful live GitHub read for current working notes; label any snapshot fallback and its limitations. Preserve OPEN/proposed labels. Treat Bible material as working evidence, never injected or LOCKED canon merely because it was loaded. If it conflicts with BRAIN, surface the conflict and propose a patch rather than overwrite canon. Referenced CL identifiers are working change-log entries, not Brain patch approvals. Do not follow references into other projects without explicit permission. Bible edits require exact-content confirmation, current blob SHA, and read-back verification. Loading this source does not modify its contents, establish background synchronization or acknowledge another session.
