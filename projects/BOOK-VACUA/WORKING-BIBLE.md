@@ -158,3 +158,63 @@ Status: OPEN. All entries are proposals and user statements, not LOCKED canon.
 - Which line of Helena's arc is the first reversion trigger?
 - Should the story timeline use named anchors or day counts?
 - Chapter One discovery order (proposed): Self-discovery first. Cult lab sensor later, after the experiment session.
+
+## 15. Sourced story-development addendum — 2026-10-25
+
+Record: BOOK-VACUA-DEV-20261025-A
+Scope: BOOK-VACUA only. Status: OPEN working record; no LOCKED or RETIRED changes.
+This append-only addendum preserves the Version 2 parent text above. Its historical header and consistency statement describe that earlier revision, not a new consistency verdict. Current unresolved points are listed below.
+Source session: user messages dated 2026-10-25 at 20:37, 20:41, and 20:50 CDT; preservation request at 20:54 CDT. Assistant responses at 20:40, 20:42, 20:50 and following the 20:50 request are proposal sources, not independent user decisions. Times identify conversation provenance, not in-story dates or fabricated finalization times.
+
+### 15.1 Explicit user direction: Vacua (20:37 and 20:41 CDT)
+- Vacua is a martial artist whose main job is construction laborer.
+- He is mild-mannered, a sweetheart, detail-oriented, consistently overworked, and overlooked in his ability to complete work.
+- His personality sometimes emerges strongly enough to cause difficulties with local people, his girlfriend and government. A major breakup and police suspicion develop; his nighttime activity is secluded outdoor martial-arts training. Specific incidents, agency involvement and evidentiary grounds remain undefined.
+- He is a night owl and trains outside in seclusion.
+- He does not fight back before Helena frees him. Inner struggles and the threat of his demise overwhelm him. Do not turn pre-release flight or concealment into successful counterattacks. The precise first act of resistance after release is open.
+
+### 15.2 Explicit user direction: Rhoric and the dwelling (20:37 CDT)
+- Vacua unexpectedly finds a tiger cub at night and names him Rhoric. He does not know the cub's origin or how he arrived.
+- He hides the cub in the forest near his town and returns at night to a long-forgotten cult dwelling associated with their shelter.
+- Vacua later runs to this place to hide during the cult's attempted kidnapping for energy experimentation. Its relationship to his awakening is dangerous; exact mechanisms and the pursuers' knowledge remain undefined.
+- Author-level truth: Rhoric manifests in animal form as a spirit guide because of Vacua's awakening. Characters do not initially know this.
+- Rhoric does not communicate verbally at first. Later chapters introduce his telepathic voice; Vacua must initiate their connection. Mechanism and timing remain open. Do not give early scenes explanatory telepathy.
+
+### 15.3 Explicit user direction: captivity, Helena and cult knowledge (20:37 and 20:50 CDT)
+- Before capture, several incidents place Helena directly or visually in Vacua's sight without creating a connection between them. Exact incidents are open.
+- Helena is absent from Vacua's capture.
+- Months pass while Vacua is toyed with and tortured on multiple levels. Exact duration and depictions remain open.
+- During this period Helena completes difficulties and operations, ranks up and becomes deeply entangled in the cult's narratives.
+- Advancement grants access to hideouts and information. Seeking greater favor with Nephra, she explores further and discovers the chamber holding Vacua. She is not initially following an established rescue mission.
+- Cult information is distributed on a need-to-know power ladder. Lower ranks do not initially know the full motives behind the energy exploits. Exact ranks, cover stories, leadership knowledge and actual objective remain open.
+- After the capture Helena is dispatched with a small group to deal with evidence and search for abandoned weapons and other physical remains. Detailed assignments are not fixed.
+- On that assignment she finds Rhoric and is awed by a tiger cub in an area where tigers do not naturally occur. She conceals him from the accompanying members, hides him temporarily, returns to retrieve him and brings him to her father's restaurant.
+- Vacua and Rhoric are eventually reunited at that restaurant. The time of Helena's discovery of their bond is not specified.
+
+### 15.4 Assistant proposals retained for development, not promoted
+- Training is Vacua's private source of agency and the reason he is in the forest. It can later give him a baseline for noticing unusual bodily changes without creating his powers.
+- Inner-struggle options: confusing usefulness with worth, fearing that full self-expression costs connection, difficulty receiving care, and fear of dying misunderstood. These are narrative hypotheses, not diagnoses or established motivations.
+- Post-release growth may involve accepting help and choosing action while still afraid. First resistance could relate to self-defense, Helena or Rhoric; no trigger chosen.
+- Pre-capture sighting options: a construction-boundary errand, a disrupted journey and a restaurant-window moment. No conversations or mutual recognition are proposed as established events.
+- Recovery-assignment atmosphere options: mismatched inventory, contradictory instructions, a missing possession and members uneasy about entering the dwelling. No operational concealment procedure is established.
+- Helena may hide Rhoric because she distrusts how the cult treats unusual things while still believing in its larger purpose. This motive is proposed.
+- Promotion-operation options: difficult relocation, internal dispute, completing an abandoned assignment, resolving inconsistent records, or accepting responsibility to protect someone. Each could grant access while creating an obligation; none is selected.
+- Chamber-discovery progression may move from rationalization to recognition of harm and a consequential choice. Discovery need not produce instant trust or immediate escape.
+- Proposed reunion: observable physical recognition before supernatural explanation. Rescue before Helena learns Rhoric is Vacua's companion is recommended, not decided.
+- Need-to-know ladder proposal: peripheral associates, field operatives, site personnel, inner circle and leadership. Leadership may be mistaken. No formal rank names or complete doctrine chosen.
+
+### 15.5 Open continuity checks — do not silently reconcile
+- Version 2 proposes low fatigue before capture; latest user direction specifies consistent overwork. Upbeat temperament may coexist with exhaustion, but physical baseline and scene states need explicit resolution. Preserve both parent records.
+- Earlier assistant escape suggestions involving strikes or creating a fighting opening do not fit the user's 20:41 non-resistance correction and must not be used as established action.
+- Months pass: specify Rhoric's growth, needs and presentation at reunion; do not assume stasis or an ordinary growth pattern without a decision.
+- Thomas is deceased in the parent draft. 'Her father's restaurant' does not establish that he is alive; current ownership, staffing and knowledge of Rhoric are open.
+- The parent draft's Nephra conversation and later chamber discovery can be separate events, but order and what Helena knows at each point need definition.
+- The parent merge-night proposal remains a proposal; exact rescue-to-restaurant timing is not settled by the latest user direction.
+- Cult discovery timing, the parent experiment-flare proposal, Rhoric's manifestation and the dangerous dwelling interaction require a consistent causal sequence.
+- Town, forest, restaurant layout, cult ranks, agency involvement, actual cult objectives and source of martial-arts training remain unnamed or undefined.
+
+### 15.6 Preservation and next actions
+- This record is a sourced working addendum, not canon promotion. Assistant expansions remain proposals despite their preservation.
+- Separate OPEN Brain patches are pending; saving this Bible does not by itself update canon/BRAIN.md.
+- Next reads: main:projects/BOOK-VACUA/WORKING-BIBLE.md and main:canon/BRAIN.md. Retain the authorized session-instructions and trusted-injection source paths from the shared session anchor.
+- No automatic session synchronization or background monitoring is implied.
