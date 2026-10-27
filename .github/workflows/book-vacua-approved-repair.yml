@@ -32,15 +32,15 @@ jobs:
         run: python3 projects/BOOK-VACUA/reconciliation/document_checks.py --self-test
       - name: Test approved repair boundaries
         run: python3 -m unittest discover -s projects/BOOK-VACUA/reconciliation/tests -v
-      - name: Apply only approved content
+      - name: Apply approved content with bounded recovery
         env:
           REPAIR_TOKEN: ${{ github.token }}
-        run: python3 projects/BOOK-VACUA/reconciliation/approved_repair.py
-      - name: Preserve execution receipt
+        run: python3 projects/BOOK-VACUA/reconciliation/resilient_repair.py
+      - name: Preserve execution receipt and checkpoints
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: book-vacua-approved-repair-receipt
-          path: approved-repair-report.json
+          path: approved-repair-*.json
           if-no-files-found: warn
           retention-days: 7
