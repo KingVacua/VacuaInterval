@@ -1,0 +1,32 @@
+name: BOOK-VACUA reconciliation review
+on:
+  workflow_dispatch:
+  push:
+    paths: ['canon/BRAIN.md', 'projects/BOOK-VACUA/**', '.github/workflows/book-vacua-reconciliation.yml']
+  pull_request:
+    paths: ['canon/BRAIN.md', 'projects/BOOK-VACUA/**', '.github/workflows/book-vacua-reconciliation.yml']
+permissions:
+  contents: read
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Run checker regression tests
+        run: python3 projects/BOOK-VACUA/reconciliation/document_checks.py --self-test
+      - name: Inspect actual source snapshots
+        if: always()
+        run: python3 projects/BOOK-VACUA/reconciliation/document_checks.py --event-name "$GITHUB_EVENT_NAME" --event-file "$GITHUB_EVENT_PATH"
+      - name: Preserve diagnostic report
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: book-vacua-reconciliation-report
+          path: reconciliation-report.json
+          if-no-files-found: warn
+          retention-days: 7
