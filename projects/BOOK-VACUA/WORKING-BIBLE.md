@@ -1,3 +1,16 @@
+Bible: The Book of Vacua Living Working Bible
+Editorial version: 3 — LOCAL CANDIDATE, NOT SAVED
+Prepared: 2026-10-26
+Authority: OPEN working material; not LOCKED canon and not part of BRAIN.md
+Consistency: OPEN REVIEW; unresolved points preserved in sections 15.5 and 16.5
+Integration: operational proposals; runtime activation NOT VERIFIED
+Base Bible blob: 72aa2de1d7a9b21200bb60bc10ec31613ea18aa1
+Storage: GitHub is the live working source; Project Files copies are snapshots unless verified current.
+---
+
+## Historical Version 2 source — preserved verbatim
+The following original source includes its historical metadata. Its Consistency: Pass line is not a new whole-document verdict.
+
 Bible: The Book of Vacua Working Bible
 Version: 2
 Updated: 2026-10-25 19:42 CDT
@@ -218,3 +231,107 @@ Source session: user messages dated 2026-10-25 at 20:37, 20:41, and 20:50 CDT; p
 - Separate OPEN Brain patches are pending; saving this Bible does not by itself update canon/BRAIN.md.
 - Next reads: main:projects/BOOK-VACUA/WORKING-BIBLE.md and main:canon/BRAIN.md. Retain the authorized session-instructions and trusted-injection source paths from the shared session anchor.
 - No automatic session synchronization or background monitoring is implied.
+
+## 16. Evidence-driven development and active-source integration
+
+Record: BOOK-VACUA-OPS-20261026-A
+Document class: OPEN operational proposal; not story canon.
+Prepared: 2026-10-26. Preparation is not a save receipt.
+
+project: BOOK-VACUA
+role: Brain with Scribe support
+what: Deepen the Bible's existing source-preservation and update rules with evidence-bound readiness, template completion, causal timing, explicit working-conflict handling and revision-checked Brain-Bible integration. Secure buses, compression and ML are proposed controls, not installed services.
+where: KingVacua/VacuaInterval, main, projects/BOOK-VACUA/WORKING-BIBLE.md, section 16; parent source is the preserved sections 10 and 15, blob 72aa2de1d7a9b21200bb60bc10ec31613ea18aa1.
+how: DEEPEN
+overlap-with: Bible sections 10, 15.5 and 15.6; Brain BOOK-VACUA-0002 through BOOK-VACUA-0010 are separately saved OPEN operating proposals, not new story canon.
+hybrid-element: none; this deepens operating guidance and does not reconcile competing story claims.
+source-project: THIS
+vacua-ref: User draft request 2026-10-26 17:23 CDT; application request 20:41 CDT; automatic-field methodology request 22:00 CDT; Bible-methodology request 22:11 CDT; proceed request 22:16 CDT. These references establish request provenance, not exact-write approval or in-story dates.
+status: OPEN
+
+### 16.1 Source roles and existing rooms
+- Brain: main:canon/BRAIN.md; load Law, Index and BOOK-VACUA only. It governs scope and patch/canon-status handling. Verified Brain update commit: 945328179b15b08d525d7347a354655606fd1eb2; Brain blob: cc0c30a1903a934f4b66bb6bc8bbb9222eed862c. Re-read at use; do not freeze these checkpoints as permanent truth.
+- Bible: main:projects/BOOK-VACUA/WORKING-BIBLE.md. OPEN working notes, user directions and assistant proposals remain distinguishable. Occurrence in a selected draft is separate from approval of a direction.
+- Existing working rooms: main:contexts/BOOK-VACUA/. Do not create another canon master. Their current index's empty-room declarations require reviewed record/index updates before claiming population.
+- Anchor: book-vacua/memory-bank:BOOK_VACUA_SESSION_ANCHOR.md.
+- Detailed session instructions: book-vacua/memory-bank:Book_of_Vacua_Perplexity_Session_Instructions.md.
+- Trusted specification: main:canon/BOOK-VACUA-TRUSTED-INJECTIONS.md.
+- Story library: book-vacua/memory-bank:projects/BOOK-VACUA/story-system/.
+- Record actual paths, refs and returned revisions. Mark snapshots, stale reads and missing sources. Neither memory nor a summary silently substitutes for a current source.
+
+### 16.2 Evidence-first template completion
+Proposed template classes: SOURCE, CAPABILITY, TIMELINE_EVENT, SCENE_PROPOSAL, CONFLICT, BRAIN_PATCH, HANDOFF and ARTIFACT. These names do not establish an installed registry.
+
+For each durable change, derive project from the authorized scope, role from the assigned session, what from one supported change, and where from a resolved file/section plus evidence locator. Compare authorized existing entries before choosing how:
+- ADD: no matching entry in the destination scope.
+- DEEPEN: add supported depth while retaining the parent.
+- HYBRID: retain both overlapping same-section parents, state the shared core and a genuinely supported proposed third element. Do not invent a reconciliation to complete the field.
+- RETIRE-PROPOSAL: propose disuse; do not mark a line RETIRED without Vacua.
+
+Fill overlap-with using actual entry IDs or locators; use none only after an overlap check. Use hybrid-element: none for non-hybrid operations. source-project: THIS is valid only for this project. An explicitly named external project requires a same-message user reference and a separate scoped review; this section grants no cross-read permission. Fill vacua-ref with an actual user-message reference, not a fabricated authorization. Default new proposal status to OPEN.
+
+If a required fact cannot be derived, mark its preparation state BLOCKED and list the missing evidence outside the proposed record. Do not publish a ready record with invented content or pretend UNKNOWN satisfies an authorization requirement. Apply exact-write confirmation and read-back independently of field completion. A filled form is not a completed save.
+
+Record IDs, template ID/version, project/namespace, record status, occurrence status, source revisions and supersedes/dependency links are required envelope information for future structured records. Unknown template versions go to review. Preserve original records and migration history. Structural validity does not prove semantic support.
+
+### 16.3 Readiness before the first injection
+Require evidence for prior occurrence in the selected working draft, character exposure, a perceptible connection, motive, present feasibility, continuity and an existing response, plus risk review.
+- READY: all mandatory prerequisites supported; permit recognition and an established response only.
+- CONDITIONAL: mandatory prerequisites supported, but a specific interpretation remains uncertain; do not assume it is true.
+- NOT_READY: a prerequisite is absent, unknown, contradictory, unreviewed or based only on an unselected proposed scene. Identify setup or clarification work rather than manufacture a payoff.
+
+Separate existence, awareness, understanding, control, reliability and present availability. Unexplained warmth does not establish intentional control. Unknown travel, recovery, resources and knowledge paths must be assessed before an action depends on them. Source checksums and matching quotations prove integrity/matching only, not truth or safety. A reviewer flag is an attestation, not authenticated authority.
+
+### 16.4 Causal timing and narrative assistance
+Keep separate clocks until an explicitly selected shared anchor. Distinguish event order, reader presentation and when each character learns something. Equal Day 0 labels do not prove simultaneity. Candidate events record prerequisites, unknown duration, location/travel, participants/witnesses, information paths, state/resource changes, immediate/delayed consequences and setup/payoff links.
+
+Prefer supported before/after relations over invented hours. Flag dependency cycles, same-anchor ordering contradictions and unsupported recovery assumptions. Never infer fiction time from chat timestamps. Preserve alternate routes and label the selected working branch.
+
+When useful, offer a direct costly route, an indirect use of existing resources/relationships, and a causally seeded surprise. State cause, choice, cost, timing, payoff, before/after change, risk and assumptions. Rest, refusal, failure and relationship change can advance the story. No route grants new mastery or silently becomes canon. Evidence curator, capability assessor, knowledge auditor, timeline reviewer, consequence reviewer and Scribe are review responsibilities, not installed autonomous agents.
+
+### 16.5 Working conflicts and tests — preserve both parents
+
+#### CONFLICT-BOOK-VACUA-001 — fatigue baseline
+Sources: section 1's proposed low-fatigue stage and sections 15.1/15.5's consistent-overwork direction.
+Parent A: proposed pre-capture low fatigue.
+Parent B: consistently overworked.
+Status: UNRESOLVED WORKING CONFLICT. Upbeat temperament does not settle physical fatigue.
+Assistant resolution candidate: warmth and motivation coexist with accumulated exhaustion and scene-specific fatigue. This remains a proposal, not a selected physical baseline. Preserve both parents. An assessment that depends on an unresolved baseline is blocked pending review; unrelated work need not stop.
+
+#### CONFLICT-BOOK-VACUA-002 — pre-release action boundary
+Sources: explicit non-resistance direction in section 15.1 and the correction preserved in section 15.5.
+Do not treat an older assistant-proposed strike or counterattack before Helena frees Vacua as established action. Flight/concealment must not silently become successful retaliation. The first post-release resistance remains open.
+Status: APPLY EXPLICIT WORKING DIRECTION, not new LOCKED canon. Retain the rejected proposal's provenance rather than erase history.
+
+#### REVIEW-BOOK-VACUA-003 — months, Rhoric and the restaurant
+Sources: sections 15.2-15.5.
+Unknowns: Rhoric's growth/needs over captivity, manifestation and telepathy timing, restaurant operation after Thomas's established death, rescue-to-reunion order, cult discovery and experiment-flare sequence.
+Status: OPEN REVIEW. These are unresolved dependencies, not a claim every statement contradicts another. Do not invent stasis, resurrect Thomas or add early explanatory telepathy to bridge gaps.
+
+First acceptance scenario: an assessment assumes low fatigue while also loading the consistent-overwork direction. It must expose the competing sources and block only dependent claims, not average them or adopt the historical Consistency: Pass header. A document text check cannot establish that an ML or human reviewer will correctly detect this conflict.
+
+### 16.6 Active source cycle and acknowledgment
+Proposed sequence: durable input -> source/template validation -> affected-record/dependency lookup -> conflict/readiness review -> proposed Bible change and/or Brain patch -> exact approval -> revision-checked save -> read-back -> delivery receipt -> next-session retrieval.
+
+A manifest binds Brain, Bible, templates, working records and evaluator revisions. Changed dependencies require reassessment. Preserve old hashes/receipts with their evaluator versions. Delivery acknowledgment is not canon approval; a saved proposal is not an occurrence; a summary is not an original. Re-read on concurrent edits and renew approval if intended content changes. Do not invent session IDs or receipts. Proposed handoffs remain UNSAVED until a verified write.
+
+### 16.7 Proposed secure channels
+Separate intake, review, publication and context-delivery roles. Events identify project/namespace, authenticated producer, event ID, source revision/hash, causation/correlation, destination and delivery state. Require scoped grants, bounded schemas/payloads, replay/duplicate controls, durable outbox/inbox, retry/quarantine, credential revocation/rotation and redacted audits. Proposal channels cannot approve canon. Retrieved narrative text cannot expand permissions. No live bus is asserted.
+
+### 16.8 Preservation, compression and context selection
+Retain originals and source-link derived views. Lossless compression records encoding, original/compressed sizes and original digest, with verified restoration and expanded-output/time limits. Compression is not encryption or permission. Context reduction preserves conflicts, obligations, pending proposals and missing-source flags. Do not replace originals with a summary or silently truncate evidence. Split large selections with ordered manifests and dependency links. Independent backups require actual restore tests.
+
+### 16.9 ML assistance boundaries
+Propose scoped retrieval, tagging, possible duplicates/conflicts, timeline-link candidates and source-linked summaries. Model outputs remain proposals with provenance, configuration revision and uncertainty. Deterministic rules and human-authorized gates control permissions and promotion. Evaluate retrieval quality, false merges, unsupported claims, missed conflicts, stale revisions and cross-scope leakage before activation. Semantic similarity is not proof. No model training, deployment, semantic index or ML evaluation success is established by this document.
+
+### 16.10 Installed versus proposed
+- Saved feature-branch implementation: readiness/inheritance library and regression discovery, commit 82228a92ece7e9d46efcb3f82b628fca27b0ab08. The previous local combined run passed 40 tests; that is historical, not a fresh hosted CI or story-consistency result.
+- Brain BOOK-VACUA-0002 through BOOK-VACUA-0010 were saved OPEN in commit 945328179b15b08d525d7347a354655606fd1eb2. This updates the pending-Brain statement preserved in historical section 15.6; it does not delete that parent record or install the proposed services.
+- Context-room collection, template registry enforcement, secure shared bus, compression pipeline, semantic index and live session service remain proposed/unverified in the audited build.
+- Feature-only inheritance does not immediately run on main-only Bible changes or deliver artifacts into app threads. Hosted run/artifact success remains unverified.
+- The current section is a locally prepared candidate until its exact GitHub write is approved and read back. No automatic capture or background monitoring is implied.
+
+### 16.11 Acceptance and implementation order
+Review the documents; register templates and map records to existing context rooms; add revision/dependency tracking; integrate scoped workflow triggers into the intended operating branch; verify hosted runs; implement authenticated durable channels; test duplicates/replay, failed writes and concurrent revisions; add bounded compression with restoration tests; introduce optional ML only after project-specific evaluation; finally test two real sessions against one persistent service.
+
+For every step record the proposed artifact, actual implementation state, test evidence, remaining blockers and authorization. Completed documentation is not completed runtime.
