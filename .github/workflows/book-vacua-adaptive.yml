@@ -1,0 +1,83 @@
+name: BOOK-VACUA adaptive operations
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['canon/BRAIN.md', 'canon/BOOK-VACUA-TRUSTED-INJECTIONS.md', 'projects/BOOK-VACUA/**', 'contexts/BOOK-VACUA/**', 'handoffs/BOOK-VACUA/**', '.github/workflows/book-vacua-adaptive.yml']
+  schedule:
+    - cron: '7,22,37,52 * * * *'
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: book-vacua-adaptive-main
+  cancel-in-progress: false
+jobs:
+  adapt:
+    if: github.repository == 'KingVacua/VacuaInterval' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          path: working
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          path: support
+          ref: 82228a92ece7e9d46efcb3f82b628fca27b0ab08
+          persist-credentials: false
+      - name: Locate prior successful state
+        id: prior
+        env:
+          GH_READ_TOKEN: ${{ github.token }}
+        run: python3 working/projects/BOOK-VACUA/adaptive/automation.py discover
+      - name: Recover validated-run baseline
+        if: steps.prior.outputs.has_baseline == 'true'
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: book-vacua-adaptive-state
+          run-id: ${{ steps.prior.outputs.baseline_run }}
+          github-token: ${{ github.token }}
+          path: baseline
+      - name: Detect changes and derive bounded operations
+        env:
+          HAS_BASELINE: ${{ steps.prior.outputs.has_baseline }}
+        run: |
+          previous='-'
+          if [ "$HAS_BASELINE" = 'true' ]; then previous='baseline/manifest.json'; fi
+          python3 working/projects/BOOK-VACUA/adaptive/automation.py run working support "$previous" adaptive-output
+      - name: Add private artifact viewer configuration
+        run: cp working/projects/BOOK-VACUA/adaptive/dashboard.html working/projects/BOOK-VACUA/adaptive/dashboard.json adaptive-output/
+      - name: Execute fixed automated validation loop
+        id: checks
+        run: |
+          python3 -m unittest discover -s working/projects/BOOK-VACUA/adaptive -p 'test_*.py' -v
+          python3 working/projects/BOOK-VACUA/reconciliation/document_checks.py --self-test
+          python3 -m unittest discover -s working/projects/BOOK-VACUA/reconciliation/tests -p 'test_*.py' -v
+          python3 -m unittest discover -s support/projects/BOOK-VACUA/story-system -p 'test_*.py' -v
+      - name: Finalize monitoring status
+        if: always()
+        env:
+          CHECK_OUTCOME: ${{ steps.checks.outcome }}
+        run: |
+          if [ -f adaptive-output/status.json ]; then
+            python3 working/projects/BOOK-VACUA/adaptive/automation.py finalize adaptive-output "$CHECK_OUTCOME"
+          fi
+      - name: Publish successful baseline
+        if: success()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: book-vacua-adaptive-state
+          path: adaptive-output/
+          if-no-files-found: error
+          retention-days: 30
+      - name: Preserve blocked-run diagnostics
+        if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: book-vacua-adaptive-failure
+          path: adaptive-output/
+          if-no-files-found: warn
+          retention-days: 30
