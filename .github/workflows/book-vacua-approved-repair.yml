@@ -1,0 +1,46 @@
+name: BOOK-VACUA apply approved repair
+on:
+  workflow_dispatch:
+    inputs:
+      repair_plan:
+        description: Exact reviewed JSON plan; no credentials
+        required: true
+        type: string
+      plan_sha256:
+        description: SHA-256 of exact repair_plan UTF-8 text
+        required: true
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: book-vacua-approved-repair
+  cancel-in-progress: false
+jobs:
+  apply:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.actor_id == '331126179' && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Test installed structural gate
+        run: python3 projects/BOOK-VACUA/reconciliation/document_checks.py --self-test
+      - name: Test approved repair boundaries
+        run: python3 -m unittest discover -s projects/BOOK-VACUA/reconciliation/tests -v
+      - name: Apply only approved content
+        env:
+          REPAIR_TOKEN: ${{ github.token }}
+        run: python3 projects/BOOK-VACUA/reconciliation/approved_repair.py
+      - name: Preserve execution receipt
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: book-vacua-approved-repair-receipt
+          path: approved-repair-report.json
+          if-no-files-found: warn
+          retention-days: 7
