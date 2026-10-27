@@ -67,8 +67,8 @@ Emit one patch per new fact into that project's section. Do not paste the chat. 
 
 status: SEALED
 facts: none
-patches: BOOK-VACUA-0001 (OPEN), BOOK-VACUA-0002 (OPEN), BOOK-VACUA-0003 (OPEN), BOOK-VACUA-0004 (OPEN), BOOK-VACUA-0005 (OPEN), BOOK-VACUA-0006 (OPEN), BOOK-VACUA-0007 (OPEN), BOOK-VACUA-0008 (OPEN), BOOK-VACUA-0009 (OPEN), BOOK-VACUA-0010 (OPEN)
-conflicts: none
+patches: BOOK-VACUA-0001 (OPEN), BOOK-VACUA-0002 (OPEN), BOOK-VACUA-0003 (OPEN), BOOK-VACUA-0004 (OPEN), BOOK-VACUA-0005 (OPEN), BOOK-VACUA-0006 (OPEN), BOOK-VACUA-0007 (OPEN), BOOK-VACUA-0008 (OPEN), BOOK-VACUA-0009 (OPEN), BOOK-VACUA-0010 (OPEN), BOOK-VACUA-0011 (OPEN)
+conflicts: Source-preservation ID collision addressed by proposed reference 0011; story uncertainty remains OPEN in the Bible. No story-canon resolution or promotion is implied.
 retired: none
 
 ### BOOK-VACUA-0001
@@ -200,6 +200,20 @@ hybrid-element: none
 source-project: THIS
 vacua-ref: Vacua's BOOK-VACUA development requests in this thread, 2026-10-25 through 2026-10-26; draft request 2026-10-26 17:23 CDT
 status: OPEN
+
+### BOOK-VACUA-0011 — Concrete Bible anchor and source-preserving reconciliation
+
+project: BOOK-VACUA
+role: Brain with Scribe support
+what: Deepen BOOK-VACUA-0007 with a revision-bound reference to the saved story-development record BOOK-VACUA-DEV-20261025-A in Working Bible section 15. Keep explicit user directions, assistant proposals and unresolved questions distinct. Preserve Brain patches 0001-0010 and the Bible's existing records; the earlier unsaved reference-only draft using occupied ID 0002 must not replace the saved capability-ledger patch. This pointer does not inject its source details as story canon, resolve narrative uncertainty, or establish automatic synchronization. Retrieve the referenced source before using its details. Individual story-fact proposals and any canon-status decision remain separate.
+where: KingVacua/VacuaInterval at source commit 8b7d01a041f88f536229449da014a997d23510a0; projects/BOOK-VACUA/WORKING-BIBLE.md section 15, blob 8b20d5e5f99e88d8effd659d72330a14e25d6104; historical section-15 preservation commit ea27dcfab6cc519bed8174124e2f66df825451aa; Brain parent blob cc0c30a1903a934f4b66bb6bc8bbb9222eed862c
+how: DEEPEN
+overlap-with: BOOK-VACUA-0007; BOOK-VACUA-0004 and BOOK-VACUA-0010 review boundaries remain unchanged
+hybrid-element: none; source-preserving deepening, not a fabricated synthesis
+source-project: THIS
+vacua-ref: User story directions 2026-10-25 20:37, 20:41 and 20:50 CDT; preservation request 20:54 CDT and Bible confirmation 23:24 CDT; reconciliation direction 2026-10-26 22:06 CDT and application request 22:09 CDT; exact repair-plan preparation request 23:33 CDT. Preparation is not write approval or a LOCKED/RETIRED decision.
+status: OPEN
+
 
 ## BOOK-GRAPHIC
 
