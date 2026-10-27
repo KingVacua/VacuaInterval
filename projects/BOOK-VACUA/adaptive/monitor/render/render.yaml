@@ -1,0 +1,38 @@
+# Proposed paid single-worker deployment. Creating this file creates no Render resource.
+services:
+  - type: worker
+    name: book-vacua-actions-observer
+    runtime: python
+    repo: https://github.com/KingVacua/VacuaInterval
+    branch: main
+    plan: 0.5c-512mb
+    numInstances: 1
+    autoDeployTrigger: checksPass
+    buildCommand: python3 projects/BOOK-VACUA/adaptive/monitor/render/build_checks.py
+    startCommand: python3 projects/BOOK-VACUA/adaptive/monitor/render/render_worker.py
+    buildFilter:
+      paths:
+        - projects/BOOK-VACUA/adaptive/monitor/**
+        - .github/workflows/book-vacua-run-monitor-tests.yml
+        - .github/workflows/book-vacua-render-tests.yml
+    disk:
+      name: book-vacua-observer-state
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: GH_MONITOR_TOKEN
+        sync: false
+      - key: ALERT_WEBHOOK_URL
+        sync: false
+      - key: ALERT_WEBHOOK_HOST
+        sync: false
+      - key: ALERT_HMAC_KEY
+        sync: false
+      - key: MONITOR_STATE_DIR
+        value: /var/data/book-vacua
+      - key: POLL_SECONDS
+        value: '60'
+      - key: INCLUDE_REDACTED_EXCERPTS
+        value: '0'
+      - key: PYTHONUNBUFFERED
+        value: '1'
