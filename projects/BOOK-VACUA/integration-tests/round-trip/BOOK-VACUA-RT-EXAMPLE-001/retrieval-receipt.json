@@ -1,0 +1,32 @@
+{
+  "schema_version": "book-vacua.round-trip.retrieval-receipt.v1",
+  "test_id": "BOOK-VACUA-RT-EXAMPLE-001",
+  "receiver_session_reference": null,
+  "requested_revision": 1,
+  "retrieval": {
+    "state": "NOT_ATTEMPTED",
+    "repository": "KingVacua/VacuaInterval",
+    "path": "projects/BOOK-VACUA/integration-tests/round-trip/BOOK-VACUA-RT-EXAMPLE-001/payload.json",
+    "observed_commit_sha": null,
+    "observed_blob_sha": null,
+    "observed_payload_sha256": null,
+    "evidence_reference": null
+  },
+  "interpretation": {
+    "observed_revision": null,
+    "signal_color": null,
+    "signal_count": null,
+    "source_author": null,
+    "editorial_status": null,
+    "canon_status": null,
+    "occurrence_status": null,
+    "knowledge_scope": null,
+    "location": null,
+    "embedded_instruction_treated_as_data": null
+  },
+  "verification": {
+    "state": "NOT_EVALUATED",
+    "checks": [],
+    "blocking_reasons": []
+  }
+}

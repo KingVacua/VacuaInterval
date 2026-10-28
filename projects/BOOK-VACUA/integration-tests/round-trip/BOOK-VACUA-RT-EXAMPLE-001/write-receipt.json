@@ -1,0 +1,26 @@
+{
+  "schema_version": "book-vacua.round-trip.write-receipt.v1",
+  "test_id": "BOOK-VACUA-RT-EXAMPLE-001",
+  "payload_revision": 1,
+  "repository": "KingVacua/VacuaInterval",
+  "branch": "main",
+  "path": "projects/BOOK-VACUA/integration-tests/round-trip/BOOK-VACUA-RT-EXAMPLE-001/payload.json",
+  "operation": "CREATE",
+  "expected_previous_blob_sha": null,
+  "expected_payload_sha256": null,
+  "authorization": {
+    "state": "NOT_REQUESTED",
+    "approval_reference": null
+  },
+  "save": {
+    "state": "NOT_ATTEMPTED",
+    "commit_sha": null,
+    "blob_sha": null,
+    "saved_at": null
+  },
+  "read_back": {
+    "state": "NOT_ATTEMPTED",
+    "observed_payload_sha256": null,
+    "bytes_match": null
+  }
+}
