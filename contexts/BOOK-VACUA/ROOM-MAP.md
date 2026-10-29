@@ -11,6 +11,7 @@ Execution status: DOCUMENTED GUIDANCE; no unattended writer or new runtime routi
 | BOOK-VACUA/characters/VACUA | characters | characters/VACUA.md | CHARACTER | OPEN working draft |
 | BOOK-VACUA/scenes/VACUA-PRECAPTURE-WORK-HANDOFF | scenes | scenes/VACUA-PRECAPTURE-WORK-HANDOFF.md | SCENE_PROPOSAL | OPEN; not selected or established |
 | BOOK-VACUA/sources/VACUA-ORDINARY-LIFE-AND-ARC | sources | sources/VACUA-ORDINARY-LIFE-AND-ARC.md | SOURCE_EXCERPT | OPEN; Bible attribution inherited, original transcript not independently retrieved |
+| BOOK-VACUA/conflicts/CANON-CONTINUITY-REVIEW-2026-10-28 | conflicts | conflicts/CANON-CONTINUITY-REVIEW-2026-10-28.md | CONFLICT_REVIEW | OPEN; findings unresolved and proposed resolutions not adopted |
 
 Identifiers are path-based working-record IDs, not Brain patch IDs. Use explicit room names and paths rather than assuming conversational room numbers are a global numbering scheme.
 
@@ -44,6 +45,8 @@ This preference does not disable the connected tool’s required exact-action co
 ## Source traceability
 
 The source-excerpt record preserves Bible passages and links the corresponding character and scene records. Those derivative records continue to cite the Bible. Linking them does not create independent corroboration, authenticate the original conversation or convert the proposed scene into an occurrence.
+
+The canon/continuity review in the Conflicts room preserves OPEN findings and suggested resolutions. Saving it does not adopt those resolutions, resolve story uncertainty or change Brain/Bible authority.
 
 ## Index consistency
 
