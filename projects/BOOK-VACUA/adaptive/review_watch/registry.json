@@ -1,0 +1,69 @@
+{
+  "schema_version": 1,
+  "project_id": "BOOK-VACUA",
+  "review_path": "contexts/BOOK-VACUA/conflicts/CANON-CONTINUITY-REVIEW-2026-10-28.md",
+  "review_blob": "e3068616ef8ccd84296f9cae1ae9e371477b2d9e",
+  "source_commit": "c27f8ad3757e9c8b466730507184857b046c3b4b",
+  "scope_complete": false,
+  "sources": {
+    "canon/BRAIN.md": "7779d1ce39ca7c266ad68c1f45a2584591911953",
+    "projects/BOOK-VACUA/WORKING-BIBLE.md": "8b20d5e5f99e88d8effd659d72330a14e25d6104",
+    "canon/BOOK-VACUA-TRUSTED-INJECTIONS.md": "95da7e4f84175fe818326bba976eaeaa180c3e01",
+    "contexts/BOOK-VACUA/characters/VACUA.md": "15d1e1d73a27cbb950ada7084ed6960bc7017a13",
+    "contexts/BOOK-VACUA/scenes/VACUA-PRECAPTURE-WORK-HANDOFF.md": "78bf8f01ae7c908d4d9bd26a42482ba26b0113e7",
+    "contexts/BOOK-VACUA/sources/VACUA-ORDINARY-LIFE-AND-ARC.md": "9624de8df8148340826ee923b223a5faeeabe992"
+  },
+  "findings": [
+    {
+      "id": "C01",
+      "editorial_status": "OPEN",
+      "dependencies": [
+        "projects/BOOK-VACUA/WORKING-BIBLE.md",
+        "contexts/BOOK-VACUA/characters/VACUA.md",
+        "contexts/BOOK-VACUA/scenes/VACUA-PRECAPTURE-WORK-HANDOFF.md",
+        "contexts/BOOK-VACUA/sources/VACUA-ORDINARY-LIFE-AND-ARC.md"
+      ]
+    },
+    {
+      "id": "C02",
+      "editorial_status": "OPEN",
+      "dependencies": [
+        "projects/BOOK-VACUA/WORKING-BIBLE.md",
+        "canon/BRAIN.md"
+      ]
+    },
+    {
+      "id": "C03",
+      "editorial_status": "OPEN",
+      "dependencies": [
+        "projects/BOOK-VACUA/WORKING-BIBLE.md",
+        "canon/BRAIN.md"
+      ]
+    },
+    {
+      "id": "C04",
+      "editorial_status": "OPEN",
+      "dependencies": [
+        "projects/BOOK-VACUA/WORKING-BIBLE.md",
+        "contexts/BOOK-VACUA/characters/VACUA.md"
+      ]
+    },
+    {
+      "id": "C05",
+      "editorial_status": "OPEN",
+      "dependencies": [
+        "projects/BOOK-VACUA/WORKING-BIBLE.md",
+        "contexts/BOOK-VACUA/characters/VACUA.md"
+      ]
+    },
+    {
+      "id": "C06",
+      "editorial_status": "OPEN",
+      "dependencies": [
+        "projects/BOOK-VACUA/WORKING-BIBLE.md",
+        "canon/BRAIN.md",
+        "contexts/BOOK-VACUA/scenes/VACUA-PRECAPTURE-WORK-HANDOFF.md"
+      ]
+    }
+  ]
+}
