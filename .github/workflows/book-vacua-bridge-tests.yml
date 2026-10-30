@@ -1,0 +1,30 @@
+name: BOOK-VACUA MCP bridge tests
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['projects/BOOK-VACUA/bridge/**', '.github/workflows/book-vacua-bridge-tests.yml']
+  pull_request:
+    paths: ['projects/BOOK-VACUA/bridge/**', '.github/workflows/book-vacua-bridge-tests.yml']
+permissions:
+  contents: read
+jobs:
+  bridge:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: python3 -m pip install -r projects/BOOK-VACUA/bridge/requirements.txt
+      - name: Run scoped bridge tests
+        run: |
+          python3 - <<'PY'
+          import sys, unittest
+          suite=unittest.TestLoader().discover('projects/BOOK-VACUA/bridge',pattern='test_*.py')
+          if suite.countTestCases()<25:raise SystemExit('Required bridge tests missing')
+          result=unittest.TextTestRunner(verbosity=2).run(suite)
+          sys.exit(0 if result.wasSuccessful() else 1)
+          PY
+      - run: python3 projects/BOOK-VACUA/bridge/bridge_core.py
+      - run: python3 projects/BOOK-VACUA/bridge/smoke.py
