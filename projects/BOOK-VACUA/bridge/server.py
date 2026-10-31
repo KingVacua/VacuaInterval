@@ -8,6 +8,7 @@ from starlette.applications import Starlette
 from starlette.responses import JSONResponse
 from starlette.routing import Mount,Route
 from bridge_core import Guard,context,validate_packet
+from request_limits import RequestLimits
 packet_path=Path(__file__).with_name('context_snapshot.json')
 if packet_path.is_symlink() or packet_path.stat().st_size>4194304:raise RuntimeError('Unsafe snapshot file')
 packet=validate_packet(json.loads(packet_path.read_text(encoding='utf-8')))
@@ -32,4 +33,4 @@ async def lifespan(app):
     async with mcp.session_manager.run():yield
 async def health(request):
     return JSONResponse({'status':'up','mcp_configured':re.fullmatch('[0-9a-f]{64}',os.environ.get('MCP_API_KEY_SHA256','')) is not None})
-app=Starlette(routes=[Route('/healthz',health),Mount('/',app=Guard(inner))],lifespan=lifespan)
+app=Starlette(routes=[Route('/healthz',health),Mount('/',app=Guard(RequestLimits(inner)))],lifespan=lifespan)
