@@ -9,8 +9,8 @@ Pointer:
 - Repo: KingVacua/VacuaInterval
 - Branch: main
 - Bible path: projects/BOOK-VACUA/WORKING-BIBLE.md
-- Last known bible SHA: c3132cf8ef11f2f523c0e4298e192dee8381523a
-- Bible version: 1
+- Last known bible SHA: 8b20d5e5f99e88d8effd659d72330a14e25d6104
+- Bible editorial version: 3 (as declared in the current file; OPEN working material)
 
 Session checklist:
 1. Read the bible from the repo.
@@ -25,3 +25,12 @@ Scope:
 
 Update rule:
 Whenever this file or the bible changes, update the last known SHA above in the same approved write.
+
+## Revision checkpoint reconciliation — 2026-10-31
+- User request: reconcile the Working Bible revision discrepancy, 2026-10-31 15:12 CDT.
+- Previous bootstrap checkpoint: Bible SHA c3132cf8ef11f2f523c0e4298e192dee8381523a; version 1.
+- Verified live Bible checkpoint: main:projects/BOOK-VACUA/WORKING-BIBLE.md, blob 8b20d5e5f99e88d8effd659d72330a14e25d6104; declared editorial version 3.
+- Reconciliation scope: refresh this bootstrap checkpoint only. No Bible text, story decision, canon status, or runtime configuration is changed by this update.
+- Metadata caveat: the live Bible still labels editorial version 3 as LOCAL CANDIDATE, NOT SAVED. Retrieval from main verifies that this blob is stored on GitHub; it does not verify editorial approval or runtime activation. Preserve that header pending a separate reviewed metadata correction.
+- The embedded Historical Version 2 source remains historical material, not a competing current checkpoint. OPEN continuity questions remain unresolved.
+- This checkpoint is a verified reference, not a claim of automatic synchronization. Re-read and compare on future use.
