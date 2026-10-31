@@ -6,7 +6,7 @@ These are working shelves, not a second canon master. Record status and narrativ
 |---|---|---|
 | canon | Pointers to the sealed BRAIN section | No local canon copy |
 | patches | Proposed patch slips for this book only | None stored here |
-| visual | Scene art direction after it is approved into this room | Pointer only |
+| visual | Approved direction pointer and working production methods | Style pointer remains; 1 OPEN [scene-orchestration protocol and panel template](visual/SCENE-ORCHESTRATION.md); no automated detector or runtime installed |
 | characters | Named persons and likeness constraints | 1 OPEN character working record: [Vacua](characters/VACUA.md); new likeness constraints not established |
 | scenes | Scene records | 1 OPEN proposal: [The Work Handoff](scenes/VACUA-PRECAPTURE-WORK-HANDOFF.md); no selected occurrence or chapter assignment |
 | sources | Source notes that are not canon | 1 OPEN source-excerpt record: [Vacua — Ordinary Life and Arc](sources/VACUA-ORDINARY-LIFE-AND-ARC.md); original conversation transcript not independently archived |
