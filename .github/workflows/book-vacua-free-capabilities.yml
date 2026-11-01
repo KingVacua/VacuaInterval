@@ -1,0 +1,75 @@
+name: BOOK-VACUA Free Acceptance
+on:
+  workflow_dispatch:
+  push:
+    branches: [book-vacua/writing-pipeline-integration]
+    paths:
+      - 'projects/BOOK-VACUA/writing-pipeline/free_pipeline.py'
+      - 'projects/BOOK-VACUA/writing-pipeline/test_free_pipeline.py'
+      - 'projects/BOOK-VACUA/writing-pipeline/example.free.json'
+      - 'projects/BOOK-VACUA/writing-pipeline/real-scene-readiness-input.json'
+      - '.github/workflows/book-vacua-free-capabilities.yml'
+permissions:
+  contents: read
+concurrency:
+  group: book-vacua-free-capabilities
+  cancel-in-progress: false
+jobs:
+  acceptance:
+    if: vars.BOOK_VACUA_FREE_RUNS_APPROVED == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: projects/BOOK-VACUA/writing-pipeline
+        shell: bash
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+      VACUA_LLM_API_KEY: ''
+      OPENAI_API_KEY: ''
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.11'
+      - name: Acceptance tests
+        run: python -m unittest -v test_free_pipeline
+      - name: Illustrative preparation
+        env:
+          SOURCE_REVISION: ${{ github.sha }}
+        run: >-
+          python free_pipeline.py prepare --input example.free.json
+          --out runs/free --source-revision "$SOURCE_REVISION"
+      - name: Real proposal must remain blocked
+        run: |
+          set +e
+          python free_pipeline.py prepare --input real-scene-readiness-input.json --out runs/real-readiness --source-revision 78bf8f01ae7c908d4d9bd26a42482ba26b0113e7
+          status=$?
+          set -e
+          test "$status" -eq 2
+          test ! -e runs/real-readiness/packets.json
+      - name: Verify bounded zero-inference outputs
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          files = [Path('runs/free') / n for n in ('report.json', 'packets.json', 'wardrobe.csv')]
+          files.append(Path('runs/real-readiness/report.json'))
+          if sum(p.stat().st_size for p in files) > 1000000:
+              raise SystemExit('Artifact exceeds 1 MB')
+          if json.loads(files[0].read_text())['provider_calls'] != 0:
+              raise SystemExit('Provider calls prohibited')
+          PY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: book-vacua-free-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            projects/BOOK-VACUA/writing-pipeline/runs/free/report.json
+            projects/BOOK-VACUA/writing-pipeline/runs/free/packets.json
+            projects/BOOK-VACUA/writing-pipeline/runs/free/wardrobe.csv
+            projects/BOOK-VACUA/writing-pipeline/runs/real-readiness/report.json
+          if-no-files-found: error
+          retention-days: 1
