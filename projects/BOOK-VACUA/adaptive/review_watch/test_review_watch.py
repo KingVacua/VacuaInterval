@@ -4,11 +4,17 @@ import review_watch as w
 class Tests(unittest.TestCase):
  def setUp(self):
   self.c=json.loads(Path(__file__).with_name('registry.json').read_text());self.base={p:{'blob':h,'regular':True} for p,h in self.c['sources'].items()};self.now=copy.deepcopy(self.base);self.now[self.c['review_path']]={'blob':self.c['review_blob'],'regular':True}
+ def fresh_source_path(self):
+  n=0
+  while True:
+   p='projects/BOOK-VACUA/UNREVIEWED-HILT-FIXTURE-'+str(n)+'.md'
+   if p not in self.base and p!=self.c['review_path']:return p
+   n+=1
  def assess(self):return w.evaluate(self.c,self.base,self.now,'a'*40)
  def test_unchanged_is_not_publication_approval(self):
   r=self.assess();self.assertEqual(r['status'],'CURRENT_WITHIN_DECLARED_SCOPE');self.assertFalse(r['publication_ready']);self.assertTrue(all(f['editorial_status']=='OPEN' for f in r['findings']))
  def test_new_hilt_addendum_reopens_coverage(self):
-  p='projects/BOOK-VACUA/WORKING-BIBLE-HILT-CONFLICT.md';self.now[p]={'blob':'b'*40,'regular':True};r=self.assess();self.assertIn(p,r['added_sources']);self.assertTrue(all(f['freshness']=='REASSESSMENT_REQUIRED' for f in r['findings']))
+  p=self.fresh_source_path();self.assertNotIn(p,self.base);self.now[p]={'blob':'b'*40,'regular':True};r=self.assess();self.assertIn(p,r['added_sources']);self.assertTrue(all(f['freshness']=='REASSESSMENT_REQUIRED' for f in r['findings']))
  def test_deleted_source_blocks(self):
   del self.now['projects/BOOK-VACUA/WORKING-BIBLE.md'];self.assertEqual(self.assess()['status'],'BLOCKED_MISSING_SOURCE')
  def test_changed_policy_invalidates(self):
@@ -55,7 +61,7 @@ class Tests(unittest.TestCase):
    rows=w.tree(root,git('rev-parse','HEAD'));self.assertTrue(rows['projects/BOOK-VACUA/a.md']['regular'])
 
  def test_new_source_revision_changes_task_identity(self):
-  p='projects/BOOK-VACUA/WORKING-BIBLE-HILT-CONFLICT.md';self.now[p]={'blob':'b'*40,'regular':True};first=self.assess()['findings'][0]['task_id'];self.now[p]['blob']='c'*40;self.assertNotEqual(first,self.assess()['findings'][0]['task_id'])
+  p=self.fresh_source_path();self.assertNotIn(p,self.base);self.now[p]={'blob':'b'*40,'regular':True};first=self.assess()['findings'][0]['task_id'];self.now[p]['blob']='c'*40;self.assertNotEqual(first,self.assess()['findings'][0]['task_id'])
  def test_new_structured_note_detected(self):
   p='contexts/BOOK-VACUA/sources/new.json';self.now[p]={'blob':'b'*40,'regular':True};self.assertIn(p,self.assess()['added_sources'])
 
