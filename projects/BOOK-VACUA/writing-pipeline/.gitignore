@@ -1,0 +1,11 @@
+.env
+.env.*
+!.env.example
+config.live.toml
+runs/
+.venv/
+__pycache__/
+*.pyc
+*.egg-info/
+build/
+dist/
