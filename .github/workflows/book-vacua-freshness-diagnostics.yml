@@ -1,0 +1,96 @@
+name: BOOK-VACUA freshness diagnostics
+on:
+  pull_request:
+    branches: [main]
+    paths: ['.github/workflows/book-vacua-freshness-diagnostics.yml', '.github/workflows/book-vacua-review-watch.yml', 'projects/BOOK-VACUA/adaptive/review_watch/**']
+permissions:
+  contents: read
+jobs:
+  diagnose:
+    if: github.repository == 'KingVacua/VacuaInterval' && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'book-vacua/bridge-readonly-status-fix'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      report: ${{ steps.report.outputs.report }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Reproduce freshness evaluation and collect bounded evidence
+        id: report
+        run: |
+          python3 - <<'PY'
+          import json, os, platform, re, subprocess
+          from pathlib import Path
+          target = Path('review-watch-report.json')
+          if target.is_symlink():
+              raise SystemExit('Refusing symlink report')
+          if target.exists():
+              target.unlink()
+          test_code = "import sys,unittest; s=unittest.TestLoader().discover('projects/BOOK-VACUA/adaptive/review_watch',pattern='test_*.py'); sys.exit(3 if s.countTestCases()<20 else (0 if unittest.TextTestRunner(verbosity=2).run(s).wasSuccessful() else 1))"
+          tests = subprocess.run(['python3', '-c', test_code], capture_output=True, timeout=120)
+          report = {'kind': 'NEW_DIAGNOSTIC_RUN_NOT_HISTORICAL_LOG', 'python': platform.python_version(), 'tests_exit': tests.returncode}
+          if tests.returncode == 0:
+              evaluation = subprocess.run(['python3', 'projects/BOOK-VACUA/adaptive/review_watch/review_watch.py'], capture_output=True, timeout=120)
+              report['evaluation_exit'] = evaluation.returncode
+          else:
+              report['evaluation_exit'] = None
+              report['diagnostic'] = 'TESTS_FAILED_OR_REQUIRED_TESTS_MISSING; evaluation not run, matching original step ordering'
+          if target.exists() and not target.is_symlink() and target.stat().st_size <= 262144:
+              try:
+                  raw = json.loads(target.read_text(encoding='utf-8'))
+                  for key in ('status', 'error_code', 'observed_commit', 'review_source_commit'):
+                      value = raw.get(key)
+                      if isinstance(value, str):
+                          report[key] = value[:160]
+                  for key in ('added_sources', 'changed_sources', 'removed_sources', 'missing_registered_sources'):
+                      values = raw.get(key, [])
+                      if isinstance(values, list):
+                          report[key] = [p for p in values if isinstance(p, str) and len(p)<240 and re.fullmatch(r'[A-Za-z0-9_./-]+', p)][:30]
+                  report['findings'] = [{'id': f.get('finding_id'), 'freshness': f.get('freshness'), 'reasons': f.get('reasons')} for f in raw.get('findings', [])[:20] if isinstance(f, dict)]
+              except (ValueError, OSError, TypeError):
+                  report['report_parse_error'] = True
+          else:
+              report['report_available'] = False
+          encoded = json.dumps(report, ensure_ascii=True, separators=(',', ':'))
+          if len(encoded)>16000:
+              encoded = json.dumps({'diagnostic': 'REPORT_TOO_LARGE', 'tests_exit': tests.returncode})
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
+              output.write('report=' + encoded + '\n')
+          print(encoded)
+          PY
+  publish:
+    needs: diagnose
+    if: always() && needs.diagnose.result == 'success' && github.repository == 'KingVacua/VacuaInterval' && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'book-vacua/bridge-readonly-status-fix'
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    permissions:
+      pull-requests: write
+    steps:
+      - name: Publish diagnostic evidence without checking out PR code
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPORT: ${{ needs.diagnose.outputs.report }}
+        run: |
+          python3 - <<'PY'
+          import json, os, urllib.request
+          with open(os.environ['GITHUB_EVENT_PATH']) as source:
+              event = json.load(source)
+          repository = os.environ['GITHUB_REPOSITORY']
+          assert repository == 'KingVacua/VacuaInterval'
+          assert event['pull_request']['head']['repo']['full_name'] == repository
+          assert event['pull_request']['head']['ref'] == 'book-vacua/bridge-readonly-status-fix'
+          report = os.environ['REPORT']
+          assert len(report)<=16000
+          parsed = json.loads(report)
+          assert isinstance(parsed, dict)
+          run = os.environ['GITHUB_RUN_ID']
+          attempt = os.environ['GITHUB_RUN_ATTEMPT']
+          head = event['pull_request']['head']['sha']
+          body = '## Freshness diagnostic evidence\n\nNew diagnostic execution; not the historical job log. Existing freshness gate and checkpoint are unchanged. A successful diagnostic workflow means evidence was collected, not that freshness passed.\n\nHead: ' + head + '\nRun: ' + run + ', attempt: ' + attempt + '\n\n<pre>' + __import__('html').escape(json.dumps(parsed, indent=2)) + '</pre>'
+          url = 'https://api.github.com/repos/' + repository + '/issues/' + str(int(event['number'])) + '/comments'
+          request = urllib.request.Request(url, data=json.dumps({'body': body}).encode(), headers={'Authorization': 'Bearer ' + os.environ['GH_TOKEN'], 'Accept': 'application/vnd.github+json', 'Content-Type': 'application/json', 'X-GitHub-Api-Version': '2022-11-28'}, method='POST')
+          with urllib.request.urlopen(request, timeout=30) as response:
+              assert response.status == 201
+          PY
