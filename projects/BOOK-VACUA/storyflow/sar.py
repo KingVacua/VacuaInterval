@@ -80,6 +80,10 @@ class SAR:
             raise SALError("content_hash does not match content")
         if self.origin not in ("user", "assistant-proposal"):
             raise SALError(f"bad origin: {self.origin!r}")
+        if type(self.user_approved) is not bool:
+            raise SALError("user_approved must be a boolean")
+        if self.user_approved and self.origin != "user":
+            raise SALError("assistant proposals cannot grant approval")
         anchor = self.time_anchor
         if anchor is not None:
             if not isinstance(anchor, dict):
@@ -115,7 +119,21 @@ class SAR:
 
     @classmethod
     def from_dict(cls, d: Dict[str, Any]) -> "SAR":
-        return cls(
+        if type(d) is not dict:
+            raise SALError("SAR envelope must be an object")
+        approved = d.get("user_approved", False)
+        origin = d.get("origin", "assistant-proposal")
+        if type(approved) is not bool:
+            raise SALError("user_approved must be a boolean")
+        if origin not in ("user", "assistant-proposal"):
+            raise SALError("invalid origin")
+        if approved and origin != "user":
+            raise SALError("approval requires explicit user origin")
+        if type(d.get("entities")) is not list or any(
+            type(entity) is not str or not entity.strip() for entity in d["entities"]
+        ):
+            raise SALError("entities must be a list of nonempty strings")
+        result = cls(
             sar_id=d["sar_id"],
             session_id=d["session_id"],
             base_ledger_rev=d.get("base_ledger_rev", ""),
@@ -123,12 +141,14 @@ class SAR:
             entities=list(d["entities"]),
             content=d["content"],
             time_anchor=d.get("time_anchor"),
-            origin=d.get("origin", "user"),
-            user_approved=bool(d.get("user_approved", False)),
+            origin=origin,
+            user_approved=approved,
             supersedes=d.get("supersedes"),
             changes=d.get("changes"),
             content_hash=d.get("content_hash", ""),
         )
+        result.validate()
+        return result
 
     def inbox_path(self) -> str:
         safe_session = re.sub(r"[^a-zA-Z0-9_.-]", "_", self.session_id)
