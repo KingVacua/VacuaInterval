@@ -26,6 +26,9 @@ jobs:
     name: Coordinated evidence gate
     needs: [regression, security, freshness]
     if: always()
+    permissions:
+      contents: read
+      actions: read
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
@@ -42,6 +45,11 @@ jobs:
         env:
           CI_JOB_STATES: '{"regression":"${{ needs.regression.result }}","security":"${{ needs.security.result }}","freshness":"${{ needs.freshness.result }}"}'
         run: python3 projects/BOOK-VACUA/ci_reporting/report.py aggregate ci-evidence --out ci-summary/summary.json
+      - name: Track historical failures as diagnostic data
+        if: success() || failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 projects/BOOK-VACUA/ci_reporting/history.py ci-evidence --out ci-summary/history.json
       - name: Preserve combined evidence
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
