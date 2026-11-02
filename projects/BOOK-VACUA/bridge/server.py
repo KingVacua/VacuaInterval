@@ -8,7 +8,9 @@ from mcp.server.transport_security import TransportSecuritySettings
 from starlette.applications import Starlette
 from starlette.responses import JSONResponse
 from starlette.routing import Mount,Route
-from bridge_core import Guard,context,validate_packet
+from bridge_core import Guard,context,Denied
+from context_routing import find_context,validate_routing_packet as validate_packet
+from mcp.server.fastmcp.exceptions import ToolError
 packet_path=Path(__file__).with_name('context_snapshot.json')
 if packet_path.is_symlink() or packet_path.stat().st_size>4194304:raise RuntimeError('Unsafe snapshot file')
 packet=validate_packet(json.loads(packet_path.read_text(encoding='utf-8')))
@@ -27,6 +29,13 @@ def get_project_context(path:str,offset:int=0,limit:int=8000)->dict:
 def get_connection_status()->dict:
     """Report this bridge's actual read-only scope; do not infer complete synchronization."""
     return {'project_id':'BOOK-VACUA','snapshot_commit':packet['commit'],'github_writes_enabled':False,'automatic_chat_capture':False,'webhook_inbox_deployed':False,'live_head_verified':False,'source_delivery':'ON_TOOL_CALL','git_refresh':'ON_RENDER_DEPLOY','canonical_authority':'UNCHANGED'}
+@mcp.tool(annotations=ToolAnnotations(readOnlyHint=True,destructiveHint=False,idempotentHint=True,openWorldHint=False))
+def find_project_context(query:str,category:str='all',offset:int=0,limit:int=5)->dict:
+    """Discover authorized snapshot sources; excerpts are partial, not full source delivery."""
+    try:
+        return find_context(packet,query,category,offset,limit)
+    except Denied as exc:
+        raise ToolError(str(exc)) from None
 inner=mcp.streamable_http_app()
 @asynccontextmanager
 async def lifespan(app):
