@@ -8,7 +8,7 @@ class Tests(unittest.TestCase):
  def test_unchanged_is_not_publication_approval(self):
   r=self.assess();self.assertEqual(r['status'],'CURRENT_WITHIN_DECLARED_SCOPE');self.assertFalse(r['publication_ready']);self.assertTrue(all(f['editorial_status']=='OPEN' for f in r['findings']))
  def test_new_hilt_addendum_reopens_coverage(self):
-  p='projects/BOOK-VACUA/WORKING-BIBLE-HILT-CONFLICT.md';self.now[p]={'blob':'b'*40,'regular':True};r=self.assess();self.assertIn(p,r['added_sources']);self.assertTrue(all(f['freshness']=='REASSESSMENT_REQUIRED' for f in r['findings']))
+  p='projects/BOOK-VACUA/WORKING-BIBLE-HILT-SYNTHETIC-NEW.md';self.now[p]={'blob':'b'*40,'regular':True};r=self.assess();self.assertIn(p,r['added_sources']);self.assertTrue(all(f['freshness']=='REASSESSMENT_REQUIRED' for f in r['findings']))
  def test_deleted_source_blocks(self):
   del self.now['projects/BOOK-VACUA/WORKING-BIBLE.md'];self.assertEqual(self.assess()['status'],'BLOCKED_MISSING_SOURCE')
  def test_changed_policy_invalidates(self):
