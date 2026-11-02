@@ -1,0 +1,49 @@
+name: BOOK-VACUA CI security audit
+
+on:
+  push:
+    branches: [main, book-vacua/secure-ingress-v1]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: book-vacua-security-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  security-audit:
+    name: Workflow security policy
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Check out candidate without persisted credentials
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Install version-pinned YAML parser
+        run: python3 -m pip install --disable-pip-version-check --only-binary=:all: -r projects/BOOK-VACUA/security_audit/requirements.txt
+      - name: Run scanner regression fixtures
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p security-results
+          python3 -m unittest discover -s projects/BOOK-VACUA/security_audit -p 'test_*.py' -v 2>&1 | tee security-results/self-tests.log
+      - name: Scan all repository workflows
+        if: success() || failure()
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p security-results
+          python3 projects/BOOK-VACUA/security_audit/audit.py .github/workflows --report security-results/findings.json 2>&1 | tee security-results/scan.log
+      - name: Retain audit evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: book-vacua-security-${{ github.run_id }}-${{ github.run_attempt }}
+          path: security-results/
+          if-no-files-found: error
+          retention-days: 14
