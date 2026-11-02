@@ -1,0 +1,37 @@
+name: BOOK-VACUA evidence lane
+on:
+  workflow_call:
+    inputs:
+      lane:
+        required: true
+        type: string
+permissions:
+  contents: read
+jobs:
+  evidence:
+    name: ${{ inputs.lane }} evidence
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Install security parser only for security lane
+        if: inputs.lane == 'security'
+        run: |
+          python3 -m pip install --disable-pip-version-check --only-binary=:all: -r projects/BOOK-VACUA/security_audit/requirements.txt
+      - name: Verify reporting code
+        run: python3 -m unittest discover -s projects/BOOK-VACUA/ci_reporting -p 'test_*.py' -v
+      - name: Run lane and write structured evidence
+        env:
+          CI_LANE: ${{ inputs.lane }}
+        run: python3 projects/BOOK-VACUA/ci_reporting/report.py run "$CI_LANE" --out "ci-results/$CI_LANE"
+      - name: Preserve lane evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: book-vacua-ci-${{ inputs.lane }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ci-results/${{ inputs.lane }}/
+          if-no-files-found: error
+          retention-days: 14

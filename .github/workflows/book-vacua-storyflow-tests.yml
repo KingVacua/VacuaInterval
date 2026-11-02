@@ -1,96 +1,52 @@
-name: BOOK-VACUA Storyflow tests
-
+name: BOOK-VACUA coordinated CI
 on:
   push:
     branches: [main, book-vacua/secure-ingress-v1]
   pull_request:
     branches: [main]
   workflow_dispatch:
-
 permissions:
   contents: read
-
 concurrency:
-  group: book-vacua-storyflow-${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
+  group: book-vacua-coordinated-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
-
 jobs:
-  storyflow:
+  regression:
     name: Storyflow regression gate
+    uses: ./.github/workflows/book-vacua-ci-lane.yml
+    with:
+      lane: regression
+  security:
+    name: Workflow security policy
+    uses: ./.github/workflows/book-vacua-security-audit.yml
+  freshness:
+    name: Review freshness
+    uses: ./.github/workflows/book-vacua-review-watch.yml
+  report:
+    name: Coordinated evidence gate
+    needs: [regression, security, freshness]
+    if: always()
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 5
     steps:
-      - name: Check out tested revision
-        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
-
-      - name: Run committed regressions and verify discovery
-        shell: bash
-        run: |
-          set -euo pipefail
-          mkdir -p test-results
-          python3 -u - <<'PY' 2>&1 | tee test-results/storyflow.log
-          import json
-          import platform
-          import subprocess
-          import sys
-          import unittest
-          from pathlib import Path
-
-          root = Path('projects/BOOK-VACUA/storyflow')
-          commit = subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip()
-          environment = {
-              'tested_commit': commit,
-              'python': sys.version,
-              'platform': platform.platform(),
-              'scope': 'committed Storyflow and intake unittest files only',
-          }
-          Path('test-results/environment.json').write_text(json.dumps(environment, indent=2))
-          print(json.dumps(environment, indent=2), flush=True)
-          if sys.version_info < (3, 10):
-              raise SystemExit('Python 3.10 or newer is required')
-
-          suites = {}
-          counts = {}
-          for pattern, minimum in [('test_storyflow.py', 22), ('test_intake.py', 5)]:
-              loader = unittest.TestLoader()
-              suite = loader.discover(str(root), pattern=pattern)
-              if loader.errors:
-                  raise SystemExit('Test import failed: ' + '\n'.join(loader.errors))
-              count = suite.countTestCases()
-              if count < minimum:
-                  raise SystemExit(f'{pattern}: expected at least {minimum} tests, found {count}')
-              suites[pattern] = suite
-              counts[pattern] = count
-
-          loader = unittest.TestLoader()
-          additional = loader.discover(str(root), pattern='test_*.py')
-          if loader.errors:
-              raise SystemExit('Test import failed: ' + '\n'.join(loader.errors))
-          print('Required suite counts:', json.dumps(counts), flush=True)
-          result = unittest.TextTestRunner(verbosity=2).run(additional)
-          summary = {
-              'tested_commit': commit,
-              'required_suite_counts': counts,
-              'tests_run': result.testsRun,
-              'failures': len(result.failures),
-              'errors': len(result.errors),
-              'skipped': len(result.skipped),
-              'expected_failures': len(result.expectedFailures),
-              'unexpected_successes': len(result.unexpectedSuccesses),
-              'success': result.wasSuccessful() and not result.skipped and not result.expectedFailures,
-          }
-          Path('test-results/summary.json').write_text(json.dumps(summary, indent=2))
-          print(json.dumps(summary, indent=2), flush=True)
-          raise SystemExit(0 if summary['success'] else 1)
-          PY
-
-      - name: Retain logs and tested revision
+      - name: Collect same-run evidence as data only
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          pattern: book-vacua-ci-*-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ci-evidence
+      - name: Summarize lane outcomes and enforce completeness
+        if: success() || failure()
+        env:
+          CI_JOB_STATES: '{"regression":"${{ needs.regression.result }}","security":"${{ needs.security.result }}","freshness":"${{ needs.freshness.result }}"}'
+        run: python3 projects/BOOK-VACUA/ci_reporting/report.py aggregate ci-evidence --out ci-summary/summary.json
+      - name: Preserve combined evidence
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: book-vacua-storyflow-${{ github.run_id }}-${{ github.run_attempt }}
-          path: test-results/
+          name: book-vacua-ci-summary-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ci-summary/
           if-no-files-found: error
           retention-days: 14
