@@ -1,19 +1,12 @@
-"""Storyflow kernel, part 2: the ledger.
+"""Storyflow ledger with defensive copies at ingestion and packet boundaries.
 
-The ledger is the shared story record. Sessions never write it; only the
-integrator does, and only through an atomic save after a fully successful
-processing run. A failed run leaves the ledger file untouched, so the ledger
-revision never advances on top of a failure.
-
-Entry statuses:
-  OPEN        proposed, awaiting checkpoint approval
-  CANON       user-approved and integrated
-  LOCKED      frozen; protected from all automatic edits
-  RETIRED     withdrawn from use, history preserved
-  SUPERSEDED  replaced by a newer version, kept for provenance
+Internal data, entries(), get(), and write-method return values remain mutable
+for resolver compatibility. This is alias isolation, not an authorization or
+concurrency boundary. Only the integrator should persist ledger changes.
 """
 from __future__ import annotations
 
+from copy import deepcopy
 import difflib
 import json
 import os
@@ -22,19 +15,17 @@ from typing import Any, Dict, List, Optional
 from .sar import SAR, SALError
 
 LEDGER_PATH = os.path.join("storyflow", "ledger", "ledger.json")
-FOLD_SIMILARITY = 0.82  # same entities + kind above this ratio reads as the same beat
-
+FOLD_SIMILARITY = 0.82
 STATUSES = ("OPEN", "CANON", "LOCKED", "RETIRED", "SUPERSEDED")
 
 
 class Ledger:
-    """In-memory view of the ledger file with atomic persistence."""
+    """In-memory ledger; external input and packet snapshots are detached."""
 
     def __init__(self, driver, data: Optional[Dict[str, Any]] = None):
         self.driver = driver
-        self.data = data or _empty_ledger()
+        self.data = deepcopy(data) if data else _empty_ledger()
 
-    # -- lifecycle -----------------------------------------------------------
     @classmethod
     def load(cls, driver) -> "Ledger":
         if driver.exists(LEDGER_PATH):
@@ -44,9 +35,9 @@ class Ledger:
         return cls(driver)
 
     def save(self) -> None:
-        """Atomic write; readers never observe a torn ledger."""
-        data = dict(self.data)
-        data["processed_sars"] = sorted(self.data["processed_sars"])
+        """Serialize a detached snapshot; not a concurrent-writer lock."""
+        data = deepcopy(self.data)
+        data["processed_sars"] = sorted(data["processed_sars"])
         self.driver.write_atomic(LEDGER_PATH, json.dumps(data, indent=2))
 
     @property
@@ -57,7 +48,6 @@ class Ledger:
         self.data["rev"] = self.rev + 1
         return self.rev
 
-    # -- lookups --------------------------------------------------------------
     def entries(self) -> Dict[str, Dict[str, Any]]:
         return self.data["entries"]
 
@@ -71,7 +61,6 @@ class Ledger:
         return None
 
     def find_similar(self, sar: SAR) -> Optional[Dict[str, Any]]:
-        """Same entities + kind with near-identical normalized content."""
         for entry in self.entries().values():
             if set(entry["entities"]) & set(sar.entities) and entry["kind"] == sar.kind:
                 ratio = difflib.SequenceMatcher(
@@ -82,17 +71,16 @@ class Ledger:
         return None
 
     def variants_for(self, entry_id: str) -> List[Dict[str, Any]]:
-        return [v for v in self.data["variants"].values() if v["base"] == entry_id]
+        return deepcopy([v for v in self.data["variants"].values() if v["base"] == entry_id])
 
-    # -- writes (integrator only) ---------------------------------------------
     def _new_entry(self, sar: SAR, status: str) -> Dict[str, Any]:
         entry_id = f"bov-{sar.sar_id}"
         entry = {
             "entry_id": entry_id,
             "kind": sar.kind,
-            "entities": list(sar.entities),
+            "entities": deepcopy(sar.entities),
             "content": sar.content,
-            "time_anchor": sar.time_anchor,
+            "time_anchor": deepcopy(sar.time_anchor),
             "status": status,
             "provenance": [sar.sar_id],
             "details": [],
@@ -117,7 +105,6 @@ class Ledger:
         return entry
 
     def fold(self, sar: SAR, target: Dict[str, Any]) -> Dict[str, Any]:
-        """Attach as a detail; keep the target's text unchanged."""
         target["details"].append(
             {"sar_id": sar.sar_id, "content": sar.content,
              "origin": sar.origin, "approved": sar.user_approved}
@@ -127,7 +114,6 @@ class Ledger:
         return target
 
     def echo(self, sar: SAR, original: Dict[str, Any], status: str = "CANON") -> Dict[str, Any]:
-        """Keep the reusable beat and cross-link both directions."""
         entry = self._new_entry(sar, status)
         entry["links"].append(original["entry_id"])
         original["links"].append(entry["entry_id"])
@@ -147,7 +133,6 @@ class Ledger:
         return entry
 
     def fast_forward(self, sar: SAR) -> Dict[str, Any]:
-        """Replace a superseded entry; the old one is retained, linked back."""
         old = self.get(sar.supersedes)
         assert old is not None
         old["status"] = "SUPERSEDED"
@@ -159,15 +144,14 @@ class Ledger:
         return entry
 
     def add_variant(self, sar: SAR, base: Dict[str, Any], reason: str) -> Dict[str, Any]:
-        """Parallel version. Canon is never overwritten."""
         variant_id = f"var-{sar.sar_id}"
         variant = {
             "variant_id": variant_id,
             "base": base["entry_id"],
             "reason": reason,
             "content": sar.content,
-            "changes": sar.changes,
-            "entities": list(sar.entities),
+            "changes": deepcopy(sar.changes),
+            "entities": deepcopy(sar.entities),
             "provenance": [sar.sar_id],
             "approved": sar.user_approved,
         }
@@ -182,7 +166,6 @@ class Ledger:
         return sar_id in self.data["processed_sars"]
 
     def packet(self, entities: List[str]) -> Dict[str, Any]:
-        """Pull packet: only entries and variants touching the given entities."""
         wanted = set(entities)
         entries = {
             eid: e for eid, e in self.entries().items()
@@ -195,13 +178,13 @@ class Ledger:
         }
         unplaced = [u for u in self.data["unplaced"]
                     if u["entry_id"] in entry_ids]
-        return {
+        return deepcopy({
             "rev": self.rev,
             "entries": entries,
             "variants": variants,
             "unplaced": unplaced,
-            "notices": list(self.data["notices"]),
-        }
+            "notices": self.data["notices"],
+        })
 
 
 def _empty_ledger() -> Dict[str, Any]:
@@ -216,7 +199,6 @@ def _empty_ledger() -> Dict[str, Any]:
 
 
 def _placement_candidates(sar: SAR, ledger: "Ledger") -> List[str]:
-    """Ranked guesses for where an unplaced beat belongs. Suggestions only."""
     hits = []
     for entry in ledger.entries().values():
         if set(entry["entities"]) & set(sar.entities) and entry["kind"] == sar.kind:
