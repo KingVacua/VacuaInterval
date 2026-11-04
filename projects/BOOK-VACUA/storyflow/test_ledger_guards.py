@@ -49,7 +49,7 @@ class TestLedgerGuards(ResolverFixture):
         before = copy.deepcopy(self.base)
         variant = self.ledger.add_variant(self.revision(), self.base, "review")
         self.assertEqual(self.base, before)
-        self.assertEqual(variant["base"], self.id)
+        self.assertEqual(variant["base"], self.entry_id)
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

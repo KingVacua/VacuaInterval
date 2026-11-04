@@ -42,11 +42,12 @@ class ResolverFixture(unittest.TestCase):
         self.driver = LocalFS(self.tmp.name)
         self.ledger = Ledger(self.driver)
         self.base = self.ledger.append(record("base", user_approved=True), "CANON")
-        self.id = self.base["entry_id"]
+        self.entry_id = self.base["entry_id"]
+        self.assertTrue(callable(self.id), "Fixture must preserve unittest.TestCase.id()")
         self.before = copy.deepcopy(self.base)
 
     def revision(self, **kw):
-        data = dict(kind="revision", supersedes=self.id,
+        data = dict(kind="revision", supersedes=self.entry_id,
                     content="Helena waits in the snow.", changes={"content": "snow"})
         data.update(kw)
         return record(**data)
@@ -101,12 +102,12 @@ class TestResolverSafeguards(ResolverFixture):
 
     def test_forged_fast_forward_rejected(self):
         with self.assertRaises(ValueError):
-            apply(self.revision(), self.ledger, Decision("FAST_FORWARD", self.id))
+            apply(self.revision(), self.ledger, Decision("FAST_FORWARD", self.entry_id))
         self.assertEqual(self.base, self.before)
 
     def test_forged_merge_rejected(self):
         with self.assertRaises(ValueError):
-            apply(self.revision(), self.ledger, Decision("MERGE", self.id))
+            apply(self.revision(), self.ledger, Decision("MERGE", self.entry_id))
         self.assertEqual(self.base, self.before)
 
     def test_changed_target_policy_rechecked(self):
@@ -150,7 +151,7 @@ class TestResolverSafeguards(ResolverFixture):
         self.assertEqual(second.applied, 0)
         self.assertEqual(second.ledger_rev_after, first.ledger_rev_after)
         saved = Ledger.load(self.driver)
-        self.assertEqual(saved.get(self.id), self.before)
+        self.assertEqual(saved.get(self.entry_id), self.before)
         self.assertIn("var-new", saved.data["variants"])
 
 

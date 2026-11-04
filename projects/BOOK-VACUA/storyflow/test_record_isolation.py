@@ -22,18 +22,18 @@ class TestRecordIsolation(ResolverFixture):
     def test_constructor_detached_from_supplied_data(self):
         source = copy.deepcopy(self.ledger.data)
         detached = Ledger(self.driver, source)
-        source["entries"][self.id]["entities"].append("injected")
+        source["entries"][self.entry_id]["entities"].append("injected")
         source["processed_sars"].add("injected")
-        self.assertEqual(detached.get(self.id), self.before)
+        self.assertEqual(detached.get(self.entry_id), self.before)
         self.assertNotIn("injected", detached.data["processed_sars"])
 
     def test_packet_mutation_cannot_change_ledger(self):
         self.ledger.add_variant(self.revision(), self.base, "test")
-        self.ledger.data["unplaced"].append({"entry_id": self.id, "candidates": ["original"]})
+        self.ledger.data["unplaced"].append({"entry_id": self.entry_id, "candidates": ["original"]})
         self.ledger.notice("original")
         before = copy.deepcopy(self.ledger.data)
         packet = self.ledger.packet(["Helena"])
-        packet["entries"][self.id]["entities"].append("injected")
+        packet["entries"][self.entry_id]["entities"].append("injected")
         packet["variants"]["var-new"]["changes"]["content"] = "injected"
         packet["unplaced"][0]["candidates"].append("injected")
         packet["notices"].append("injected")
@@ -41,7 +41,7 @@ class TestRecordIsolation(ResolverFixture):
 
     def test_variant_lookup_returns_detached_snapshot(self):
         self.ledger.add_variant(self.revision(), self.base, "test")
-        variants = self.ledger.variants_for(self.id)
+        variants = self.ledger.variants_for(self.entry_id)
         variants[0]["changes"]["content"] = "injected"
         self.assertEqual(self.ledger.data["variants"]["var-new"]["changes"]["content"], "snow")
 
