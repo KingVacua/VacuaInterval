@@ -1,0 +1,43 @@
+name: Run approved hygiene task
+on:
+  workflow_dispatch:
+    inputs:
+      task:
+        description: Choose a bounded hygiene operation
+        type: choice
+        options: [test, audit]
+        default: test
+        required: true
+permissions:
+  contents: read
+  actions: write
+concurrency:
+  group: hygiene-setup-administration
+  cancel-in-progress: false
+jobs:
+  launch:
+    if: >-
+      github.repository == 'KingVacua/VacuaInterval' &&
+      github.ref == format('refs/heads/{0}', github.event.repository.default_branch) &&
+      vars.HYGIENE_TASK_LAUNCHER_ENABLED == 'true'
+    environment:
+      name: db-hygiene-audit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Submit exactly one allowlisted task
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TASK: ${{ inputs.task }}
+        run: python3 projects/BOOK-VACUA/operations_setup/setup_tool.py run --task "$TASK" --apply --report task-request.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: hygiene-task-request-${{ github.run_id }}-${{ github.run_attempt }}
+          path: task-request.json
+          retention-days: 7
+          if-no-files-found: warn

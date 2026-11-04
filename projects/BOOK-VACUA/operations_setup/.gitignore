@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+setup-report.json
+*-maintenance.json
+*-readiness.json
+.env
+*.env
