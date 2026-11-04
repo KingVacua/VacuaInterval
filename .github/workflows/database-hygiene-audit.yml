@@ -3,7 +3,8 @@ on:
   schedule:
     - cron: '17 3 * * *'
   workflow_dispatch:
-permissions: {}
+permissions:
+  contents: read
 concurrency:
   group: database-hygiene-audit
   cancel-in-progress: false
@@ -12,24 +13,50 @@ jobs:
     if: >-
       vars.DB_HYGIENE_AUDIT_ENABLED == 'true' &&
       github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
-    runs-on: [self-hosted, linux, ingress-maintenance]
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     env:
-      DB_HYGIENE_REPORT_DIR: /var/lib/db-hygiene/reports/${{ github.run_id }}-${{ github.run_attempt }}
+      DB_HYGIENE_ENV: test
+      DB_HYGIENE_DATABASE: ${{ vars.DB_HYGIENE_DATABASE }}
+      DB_HYGIENE_REPORT_DIR: ${{ runner.temp }}/db-hygiene-reports
     steps:
-      - name: Execute installed audit-only tooling
+      - name: Check out reviewed revision
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Install audit tooling in temporary environment
         shell: bash
         run: |
           set -Eeuo pipefail
-          set -a
-          source /etc/db-hygiene/audit.env
-          set +a
-          /bin/bash /opt/db-hygiene/scripts/audit.sh
+          python3 -m venv "$RUNNER_TEMP/db-hygiene-venv"
+          "$RUNNER_TEMP/db-hygiene-venv/bin/python" -m pip install \
+            ./projects/BOOK-VACUA/ci_reporting/system_hygiene
+      - name: Run read-only inventory and cleanup preview
+        shell: bash
+        env:
+          INGRESS_TEST_DATABASE_URL: ${{ secrets.DB_HYGIENE_AUDIT_DATABASE_URL }}
+        run: |
+          set -Eeuo pipefail
+          unset ALLOW_INGRESS_TEST_DDL
+          mkdir -p "$DB_HYGIENE_REPORT_DIR"
+          if [[ -z "${INGRESS_TEST_DATABASE_URL:-}" || -z "${DB_HYGIENE_DATABASE:-}" ]]; then
+            echo "::error::Configure the audit database secret and database-name variable before activation."
+            exit 1
+          fi
+          cli="$RUNNER_TEMP/db-hygiene-venv/bin/db-hygiene"
+          status=0
+          "$cli" inventory --fail-on-findings \
+            --report "$DB_HYGIENE_REPORT_DIR/inventory.json" || status=$?
+          if [[ "$status" -eq 0 || "$status" -eq 2 ]]; then
+            "$cli" plan --report "$DB_HYGIENE_REPORT_DIR/plan.json"
+          fi
+          exit "$status"
       - name: Publish current-run summary
         if: always()
         shell: bash
         run: |
-          /opt/db-hygiene/venv/bin/python - <<'PY'
+          python3 - <<'PY'
           import json, os
           from pathlib import Path
           report = Path(os.environ['DB_HYGIENE_REPORT_DIR']) / 'inventory.json'
@@ -46,7 +73,7 @@ jobs:
           PY
       - name: Preserve current-run reports
         if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: database-hygiene-${{ github.run_id }}-${{ github.run_attempt }}
           path: ${{ env.DB_HYGIENE_REPORT_DIR }}/*.json
