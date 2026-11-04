@@ -147,18 +147,39 @@ class TestCircuits(Base):
         self.assertIsNone(list(ledger.entries().values())[0]["time_anchor"])
 
     def test_rule6_fast_forward(self):
+        """Legacy fast-forward revisions stay variants pending reviewed promotion."""
         base = make_sar()
         self.push_one(base)
         old_id = f"bov-{base.sar_id}"
+        before = Ledger.load(self.driver).get(old_id)
+        self.assertEqual(before["status"], "CANON")
         rev = make_sar(kind="revision", supersedes=old_id,
                        content="Helena trains in the snow at the old mill.",
                        changes={"content": "snow"})
+        decision = classify(rev, Ledger.load(self.driver))
+        self.assertEqual(decision.action, "VARIANT")
+        self.assertEqual(decision.target_id, old_id)
         self.push_one(rev)
         ledger = Ledger.load(self.driver)
-        self.assertEqual(ledger.get(old_id)["status"], "SUPERSEDED")
-        head = ledger.get(f"bov-{rev.sar_id}")
-        self.assertEqual(head["status"], "CANON")
-        self.assertIn("snow", head["content"])
+        self.assertEqual(ledger.get(old_id), before)
+        self.assertEqual(len(ledger.entries()), 1)
+        self.assertIsNone(ledger.get(f"bov-{rev.sar_id}"))
+        variants = ledger.variants_for(old_id)
+        self.assertEqual(len(variants), 1)
+        variant = variants[0]
+        self.assertEqual(variant["variant_id"], f"var-{rev.sar_id}")
+        self.assertEqual(variant["base"], old_id)
+        self.assertEqual(variant["content"], rev.content)
+        self.assertEqual(variant["changes"], rev.changes)
+        self.assertEqual(variant["provenance"], [rev.sar_id])
+        self.assertTrue(ledger.sar_processed(rev.sar_id))
+        retry = self.integrate()
+        self.assertTrue(retry.ok())
+        self.assertEqual(retry.applied, 0)
+        after = Ledger.load(self.driver)
+        self.assertEqual(after.rev, ledger.rev)
+        self.assertEqual(after.get(old_id), before)
+        self.assertEqual(after.variants_for(old_id), variants)
 
     def test_rule7_concurrent_disjoint_merges(self):
         base = make_sar()
