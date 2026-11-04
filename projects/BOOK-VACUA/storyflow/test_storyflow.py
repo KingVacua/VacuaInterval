@@ -181,42 +181,90 @@ class TestCircuits(Base):
         self.assertEqual(after.get(old_id), before)
         self.assertEqual(after.variants_for(old_id), variants)
 
+    def _assert_revision_variants(self, before, revisions, action="VARIANT"):
+        ledger = Ledger.load(self.driver)
+        old_id = before["entry_id"]
+        self.assertEqual(ledger.get(old_id), before)
+        self.assertEqual(set(ledger.entries()), {old_id})
+        variants = {v["variant_id"]: v for v in ledger.variants_for(old_id)}
+        expected_ids = {f"var-{sar.sar_id}" for sar in revisions}
+        self.assertEqual(set(variants), expected_ids)
+        self.assertEqual(set(ledger.data["variants"]), expected_ids)
+        for sar in revisions:
+            decision = classify(sar, ledger)
+            self.assertEqual(decision.action, action)
+            self.assertEqual(decision.target_id, old_id)
+            self.assertIsNone(ledger.get(f"bov-{sar.sar_id}"))
+            variant = variants[f"var-{sar.sar_id}"]
+            self.assertEqual(variant["base"], old_id)
+            self.assertEqual(variant["content"], sar.content)
+            self.assertEqual(variant["changes"], sar.changes)
+            self.assertEqual(variant["provenance"], [sar.sar_id])
+            self.assertIs(variant["approved"], sar.user_approved)
+            self.assertTrue(ledger.sar_processed(sar.sar_id))
+        if action == "LOCKED_VARIANT":
+            self.assertTrue(any("LOCKED" in n for n in ledger.data["notices"]))
+        retry = self.integrate()
+        self.assertTrue(retry.ok())
+        self.assertEqual(retry.applied, 0)
+        self.assertEqual(Ledger.load(self.driver).data, ledger.data)
+
     def test_rule7_concurrent_disjoint_merges(self):
-        base = make_sar()
+        """Disjoint changes are preserved separately, not automatically merged."""
+        base = make_sar(sar_id="rule7-base")
         self.push_one(base)
         old_id = f"bov-{base.sar_id}"
-        first = make_sar(kind="revision", supersedes=old_id,
+        before = Ledger.load(self.driver).get(old_id)
+        first = make_sar(sar_id="rule7-first", kind="revision", supersedes=old_id,
                          content="Helena trains in the snow at the old mill.",
                          changes={"content": "snow"})
         self.push_one(first)
-        second = make_sar(kind="revision", supersedes=old_id,
+        self._assert_revision_variants(before, [first])
+        second = make_sar(sar_id="rule7-second", kind="revision", supersedes=old_id,
                           content="Helena trains in the rain at the mill at dusk.",
                           changes={"time_anchor": conf("later")})
         self.push_one(second)
-        ledger = Ledger.load(self.driver)
-        head = ledger.get(f"bov-{first.sar_id}")
-        self.assertIn("snow", head["content"])          # first edit kept
-        self.assertEqual(head["time_anchor"]["thread"], "later")  # second merged
+        self._assert_revision_variants(before, [first, second])
 
     def test_rule7_clash_becomes_variant(self):
-        base = make_sar()
-        self.push_one(base)
-        old_id = f"bov-{base.sar_id}"
-        first = make_sar(kind="revision", supersedes=old_id,
-                         content="Helena trains in the snow.",
-                         changes={"content": "snow"})
-        self.push_one(first)
-        second = make_sar(kind="revision", supersedes=old_id,
-                          content="Helena trains in the fog.",
-                          changes={"content": "fog"})
-        self.push_one(second)
-        ledger = Ledger.load(self.driver)
-        head = ledger.get(f"bov-{first.sar_id}")
-        self.assertIn("snow", head["content"])  # canon untouched
-        self.assertEqual(len(ledger.data["variants"]), 1)
-        variant = list(ledger.data["variants"].values())[0]
-        self.assertEqual(variant["base"], head["entry_id"])
-        self.assertIn("fog", variant["content"])
+        """Preserve both proposals across status, approval flags and arrival order."""
+        original_driver = self.driver
+        original_tmp = self.tmp
+        try:
+            for status in ("OPEN", "CANON", "LOCKED", "RETIRED", "SUPERSEDED"):
+                for first_approved in (False, True):
+                    for second_approved in (False, True):
+                        for reverse in (False, True):
+                            with self.subTest(status=status, first_approved=first_approved,
+                                              second_approved=second_approved, reverse=reverse):
+                                case_tmp = tempfile.TemporaryDirectory()
+                                with case_tmp as root:
+                                    self.tmp = case_tmp
+                                    self.driver = LocalFS(root)
+                                    base = make_sar(sar_id="rule7-base")
+                                    self.push_one(base)
+                                    old_id = f"bov-{base.sar_id}"
+                                    ledger = Ledger.load(self.driver)
+                                    ledger.get(old_id)["status"] = status
+                                    ledger.save()  # Explicit fixture state, not a promotion path.
+                                    before = Ledger.load(self.driver).get(old_id)
+                                    first = make_sar(
+                                        sar_id="rule7-first", kind="revision", supersedes=old_id,
+                                        content="Helena trains in the snow.",
+                                        changes={"content": "snow"}, approved=first_approved)
+                                    second = make_sar(
+                                        sar_id="rule7-second", kind="revision", supersedes=old_id,
+                                        content="Helena trains in the fog.",
+                                        changes={"content": "fog"}, approved=second_approved)
+                                    proposals = [second, first] if reverse else [first, second]
+                                    action = "LOCKED_VARIANT" if status == "LOCKED" else "VARIANT"
+                                    self.push_one(proposals[0])
+                                    self._assert_revision_variants(before, proposals[:1], action)
+                                    self.push_one(proposals[1])
+                                    self._assert_revision_variants(before, proposals, action)
+        finally:
+            self.driver = original_driver
+            self.tmp = original_tmp
 
     def test_rule9_locked_entry_untouched(self):
         base = make_sar()
