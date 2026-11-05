@@ -22,9 +22,14 @@ jobs:
   freshness:
     name: Review freshness
     uses: ./.github/workflows/book-vacua-review-watch.yml
+  properties:
+    name: Validator property tests
+    uses: ./.github/workflows/book-vacua-validator-properties.yml
+    with:
+      profile: book_ci
   report:
     name: Coordinated evidence gate
-    needs: [regression, security, freshness]
+    needs: [regression, security, freshness, properties]
     if: always()
     permissions:
       contents: read
@@ -45,6 +50,40 @@ jobs:
         env:
           CI_JOB_STATES: '{"regression":"${{ needs.regression.result }}","security":"${{ needs.security.result }}","freshness":"${{ needs.freshness.result }}"}'
         run: python3 projects/BOOK-VACUA/ci_reporting/report.py aggregate ci-evidence --out ci-summary/summary.json
+      - name: Enforce validator property result in combined evidence
+        if: success() || failure()
+        env:
+          VALIDATOR_JOB_RESULT: ${{ needs.properties.result }}
+        run: |
+          python3 - <<'PY'
+          import json, os
+          from pathlib import Path
+          path = Path("ci-summary/summary.json")
+          try:
+              if path.is_symlink() or path.stat().st_size > 1048576:
+                  raise ValueError("Unsafe coordinated summary")
+              result = json.loads(path.read_text())
+              if (type(result) is not dict or result.get("schema_version") != 1
+                      or result.get("status") not in ("PASS", "FAIL")
+                      or type(result.get("problems")) is not list):
+                  raise ValueError("Invalid coordinated summary")
+          except (OSError, ValueError):
+              result = {"schema_version": 1, "status": "FAIL",
+                        "problems": ["Coordinated lane summary missing or invalid"]}
+          state = os.environ.get("VALIDATOR_JOB_RESULT", "missing")
+          result["validator_properties"] = {
+              "job_result": state, "status": "PASS" if state == "success" else "FAIL"}
+          if state != "success":
+              result["status"] = "FAIL"
+              result["problems"].append("Validator property job not successful: " + state)
+          path.parent.mkdir(parents=True, exist_ok=True)
+          path.write_text(json.dumps(result, indent=2))
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as summary:
+              summary.write("\n## Validator property gate\n\nProperties: "
+                            + result["validator_properties"]["status"]
+                            + "\n\nCombined CI: " + result["status"] + "\n")
+          raise SystemExit(0 if result["status"] == "PASS" else 1)
+          PY
       - name: Track historical failures as diagnostic data
         if: success() || failure()
         env:
