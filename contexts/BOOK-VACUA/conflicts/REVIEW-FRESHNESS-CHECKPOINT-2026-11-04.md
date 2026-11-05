@@ -39,3 +39,20 @@ The six previously registered source blobs are unchanged at the source commit ab
 The active registry binds this checkpoint's exact Git blob to the source commit above. It retains the original six source bindings and adds the original review plus the four reassessed documents. Each finding retains its previous dependencies and adds those five shared review dependencies conservatively, so future changes trigger reassessment rather than silently treating this checkpoint as current.
 
 Scope completeness remains false, including the original Bible retrieval limitation. Even complete enumeration of the gate's declared file scope is not a complete semantic audit. No finding is resolved, no canon or Bible is amended, and publication readiness remains false. A successful freshness test would establish only that the declared source tree matches this reviewed checkpoint. Hosted CI results, a saved commit, merge, deployment and editorial approval remain separate evidence.
+
+## Merge reconciliation — 2026-11-04
+
+This section supersedes only the active freshness-baseline and source-count statements above; the original assessment is retained as history.
+
+Merged-tree baseline: 91504bb936bda78b33c3304804475f2394333d8d.
+Main incorporated: e6ab5984f1ee26f3c74eae833144798082ffe183.
+Prepared feature parent: 6becc6ed9748772853e2812a38b9cffdc64168bc.
+Previous tested feature checkpoint: 382c9a394e112e6ff6813eca4be82689e185eecc.
+
+Main's preserved reassessment, contexts/BOOK-VACUA/conflicts/CANON-CONTINUITY-REASSESSMENT-2026-11-01.md (blob f1c5c18603c002bbb05652d413c22633514d500f), was read for reconciliation. It evaluates Hilt, scene orchestration and bootstrap provenance while retaining C01–C06 as OPEN, preserving the October 28 review and carrying forward incomplete Bible coverage. It adopts no story resolution, new power, selected chronology, publication readiness or canon change. Its finding-by-finding analysis is compatible with this partial November 4 assessment; neither review is discarded or treated as approval.
+
+The registry now binds 12 source blobs from the actual merged tree: the prior 11 registered sources plus the preserved November 1 reassessment. It combines both sides' dependencies without removing a source or declaring a finding resolved. All six findings conservatively depend on the preserved reassessment as well.
+
+Main's read-only MCP metadata, bounded context discovery, bridge tests and Python 3.13 setup are retained. Synthetic evaluator rules remain byte-for-byte preserved in test_review_watch_rules.py; real registry/Git checks remain in test_review_watch_integration.py. The transitional live-registry-coupled test body is retired, not used to weaken the independent rules or the live checkout gate.
+
+This is a reviewed Git/source reconciliation, not automatic story capture, a writable-inbox activation, deployment authorization or a claim of live GitHub synchronization. Scope completeness remains false. The real evaluator and hosted tests must verify the final commit before release.
