@@ -8,11 +8,16 @@ async def probe(url,key):
     async with streamablehttp_client(url,headers={'Authorization':'Bearer '+key}) as (read,write,_):
         async with ClientSession(read,write) as session:
             await session.initialize();tools=await session.list_tools()
-            if {t.name for t in tools.tools}!={'get_project_manifest','get_project_context','get_connection_status'}:raise RuntimeError('Unexpected tool surface')
+            if {t.name for t in tools.tools}!={'get_project_manifest','get_project_context','get_connection_status','find_project_context'}:raise RuntimeError('Unexpected tool surface')
             result=await session.call_tool('get_project_manifest',{})
             if result.isError:raise RuntimeError('Manifest call failed')
             result=await session.call_tool('get_project_context',{'path':'projects/BOOK-VACUA/WORKING-BIBLE.md','offset':0,'limit':100})
             if result.isError:raise RuntimeError('Context call failed')
+            result=await session.call_tool('find_project_context',{'query':'WORKING-BIBLE','category':'working_bible','limit':1})
+            if result.isError:raise RuntimeError('Discovery call failed')
+            import json
+            payload=json.loads(next(c.text for c in result.content if c.type=='text'))
+            if not payload['matches'] or payload['content_complete'] is not False:raise RuntimeError('Invalid discovery result')
 def main():
     here=Path(__file__).resolve().parent
     key=secrets.token_urlsafe(32);env={**os.environ,'MCP_API_KEY_SHA256':hashlib.sha256(key.encode()).hexdigest()}
