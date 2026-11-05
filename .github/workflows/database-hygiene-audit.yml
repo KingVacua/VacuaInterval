@@ -1,0 +1,83 @@
+name: Database hygiene audit
+on:
+  schedule:
+    - cron: '17 3 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: database-hygiene-audit
+  cancel-in-progress: false
+jobs:
+  audit:
+    if: >-
+      vars.DB_HYGIENE_AUDIT_ENABLED == 'true' &&
+      github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    environment:
+      name: db-hygiene-audit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      DB_HYGIENE_ENV: test
+      DB_HYGIENE_DATABASE: ${{ vars.DB_HYGIENE_DATABASE }}
+      DB_HYGIENE_REPORT_DIR: ${{ runner.temp }}/db-hygiene-reports
+    steps:
+      - name: Check out reviewed revision
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Install audit tooling in temporary environment
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          python3 -m venv "$RUNNER_TEMP/db-hygiene-venv"
+          "$RUNNER_TEMP/db-hygiene-venv/bin/python" -m pip install \
+            ./projects/BOOK-VACUA/ci_reporting/system_hygiene
+      - name: Run read-only inventory and cleanup preview
+        shell: bash
+        env:
+          INGRESS_TEST_DATABASE_URL: ${{ secrets.DB_HYGIENE_AUDIT_DATABASE_URL }}
+        run: |
+          set -Eeuo pipefail
+          unset ALLOW_INGRESS_TEST_DDL
+          mkdir -p "$DB_HYGIENE_REPORT_DIR"
+          if [[ -z "${INGRESS_TEST_DATABASE_URL:-}" || -z "${DB_HYGIENE_DATABASE:-}" ]]; then
+            echo "::error::Configure the audit database secret and database-name variable before activation."
+            exit 1
+          fi
+          cli="$RUNNER_TEMP/db-hygiene-venv/bin/db-hygiene"
+          status=0
+          "$cli" inventory --fail-on-findings \
+            --report "$DB_HYGIENE_REPORT_DIR/inventory.json" || status=$?
+          if [[ "$status" -eq 0 || "$status" -eq 2 ]]; then
+            "$cli" plan --report "$DB_HYGIENE_REPORT_DIR/plan.json"
+          fi
+          exit "$status"
+      - name: Publish current-run summary
+        if: always()
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import json, os
+          from pathlib import Path
+          report = Path(os.environ['DB_HYGIENE_REPORT_DIR']) / 'inventory.json'
+          with open(os.environ['GITHUB_STEP_SUMMARY'], 'a') as out:
+              out.write('## Database hygiene audit\n\n')
+              if report.exists():
+                  data = json.loads(report.read_text())
+                  out.write('Outcome: ' + data.get('outcome', 'UNKNOWN') + '\n\n')
+                  for finding in data.get('findings', [])[:20]:
+                      out.write('- `' + finding['schema'] + '`: ' + finding['reason'] + '\n')
+              else:
+                  out.write('UNKNOWN: this run produced no inventory report.\n')
+              out.write('\nNo destructive cleanup is scheduled.\n')
+          PY
+      - name: Preserve current-run reports
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: database-hygiene-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ env.DB_HYGIENE_REPORT_DIR }}/*.json
+          retention-days: 14
+          if-no-files-found: warn

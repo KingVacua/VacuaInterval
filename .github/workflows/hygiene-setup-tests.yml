@@ -1,0 +1,24 @@
+name: Hygiene setup toolkit tests
+on:
+  pull_request:
+    paths:
+      - 'projects/BOOK-VACUA/operations_setup/**'
+      - '.github/workflows/hygiene-setup-*.yml'
+      - '.github/workflows/hygiene-secret-maintenance.yml'
+      - '.github/workflows/hygiene-run-task.yml'
+  push:
+    branches: ['book-vacua/secure-ingress-v1']
+    paths: ['projects/BOOK-VACUA/operations_setup/**', '.github/workflows/hygiene-setup-tests.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Test fake API and synthetic credentials only
+        run: python3 -m unittest discover -s projects/BOOK-VACUA/operations_setup -p test_setup_tool.py -v

@@ -1,0 +1,10 @@
+{
+  "repository": "KingVacua/VacuaInterval",
+  "environment": "db-hygiene-audit",
+  "deployment_branch": "REPLACE_WITH_VERIFIED_DEFAULT_BRANCH",
+  "required_reviewers": ["SELECT_AN_ELIGIBLE_INDEPENDENT_REVIEWER_IN_GITHUB"],
+  "prevent_self_review": true,
+  "administrator_bypass": "DISABLE_IN_SETTINGS_IF_SUPPORTED_AND_VERIFY",
+  "activation": false,
+  "note": "Documentation template only; not a GitHub API payload."
+}

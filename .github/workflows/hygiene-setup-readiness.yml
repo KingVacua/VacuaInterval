@@ -1,0 +1,48 @@
+name: Hygiene setup readiness
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: hygiene-setup-administration
+  cancel-in-progress: false
+jobs:
+  check:
+    if: >-
+      github.repository == 'KingVacua/VacuaInterval' &&
+      github.ref == format('refs/heads/{0}', github.event.repository.default_branch) &&
+      vars.HYGIENE_SETUP_ENABLED == 'true'
+    environment:
+      name: db-hygiene-audit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Inspect setup metadata without changing settings
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 projects/BOOK-VACUA/operations_setup/setup_tool.py doctor --report setup-readiness.json
+      - name: Check effective audit configuration
+        if: always()
+        env:
+          AUDIT_URL: ${{ secrets.DB_HYGIENE_AUDIT_DATABASE_URL }}
+          AUDIT_DB: ${{ vars.DB_HYGIENE_DATABASE }}
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          [[ -n "${AUDIT_URL:-}" && -n "${AUDIT_DB:-}" ]] || {
+            echo '::error::Audit secret or database-name variable is unavailable.'
+            exit 1
+          }
+          echo 'Effective configuration present; scope and connectivity are not proven.' >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: hygiene-setup-readiness-${{ github.run_id }}-${{ github.run_attempt }}
+          path: setup-readiness.json
+          retention-days: 7
+          if-no-files-found: warn
