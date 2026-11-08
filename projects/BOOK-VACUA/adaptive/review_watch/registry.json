@@ -93,7 +93,7 @@
   "review_path": "contexts/BOOK-VACUA/conflicts/REVIEW-FRESHNESS-CHECKPOINT-2026-11-04.md",
   "schema_version": 1,
   "scope_complete": false,
-  "source_commit": "e86fa5e15cf8520e69f27350d5991a4d94898fd8",
+  "source_commit": "0b6e4d68e094c33ad9081bbef7a4a99336f1b6d8",
   "sources": {
     "canon/BOOK-VACUA-TRUSTED-INJECTIONS.md": "95da7e4f84175fe818326bba976eaeaa180c3e01",
     "canon/BRAIN.md": "7779d1ce39ca7c266ad68c1f45a2584591911953",

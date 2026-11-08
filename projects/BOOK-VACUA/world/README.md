@@ -79,3 +79,19 @@ structure), advances world time, and encrypts everything.
 
 ## Tests
 `test_kernel.py` (21) + `test_pipeline.py` (7) + `test_crypto.py` (13) + `test_assistant.py` (11) = 52 tests.
+
+## Art pipeline (`art.py`)
+Runs concurrently with chapter production. As chapters are produced, art
+specs, character designs, scene compositions, and image-generation prompts
+are generated in parallel, all encrypted.
+```python
+from world.art import concurrent_chapter_and_art
+r = concurrent_chapter_and_art(passphrase, brief, sources)
+# r['chapter'] — encrypted chapter packet
+# r['art'] — encrypted art package (designs, scene specs, image prompts)
+```
+Maintains consistent art style (ART_STYLE) and character designs
+(DEFAULT_DESIGNS) across the entire build.
+
+## Tests
+52 + 10 art = 62 tests total.
