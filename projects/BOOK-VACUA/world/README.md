@@ -51,3 +51,31 @@ Stages: brief validation -> world boot -> presences -> event proposal -> review/
 
 ## Tests
 `test_kernel.py` (21) + `test_pipeline.py` (7) = 28 tests.
+
+## End-to-end encryption (`crypto.py`)
+AES-256-GCM with PBKDF2-HMAC-SHA256 key derivation (600k iterations).
+The passphrase never leaves the local process. Salt is safe to store.
+```python
+from world.crypto import new_vault
+vault = new_vault("your-passphrase")
+enc = vault.encrypt({"chapter": 1})   # base64 string
+obj = vault.decrypt(enc)               # original dict
+```
+
+## Chapter assistant (`assistant.py`)
+One call from brief to encrypted chapter packet:
+```python
+from world.assistant import quick_chapter
+r = quick_chapter("your-passphrase",
+                   "Vacua tends the restaurant while Rhoric rests",
+                   ["WORKING-BIBLE.md#sec7"])
+# r["encrypted_packet"] -> AES-256-GCM encrypted story packet
+# r["encrypted_chapter_structure"] -> encrypted chapter outline
+# r["encrypted_sar_proposal"] -> encrypted unapproved SAR
+```
+Auto-detects entities, auto-proposes events from brief keywords, runs the
+full pipeline (world boot, presences, sampling, 25-lens review, chapter
+structure), advances world time, and encrypts everything.
+
+## Tests
+`test_kernel.py` (21) + `test_pipeline.py` (7) + `test_crypto.py` (13) + `test_assistant.py` (11) = 52 tests.
