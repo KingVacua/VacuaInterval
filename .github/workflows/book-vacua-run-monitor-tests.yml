@@ -16,15 +16,15 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
-      - name: Test observer without credentials or external delivery
+      - name: Test observer and status surface without credentials or external delivery
         working-directory: projects/BOOK-VACUA/adaptive/monitor
         run: |
           python3 - <<'PY'
           import sys, unittest
-          suite = unittest.defaultTestLoader.discover('.', pattern='test_run_monitor.py')
+          suite = unittest.defaultTestLoader.discover('.', pattern='test_*.py')
           count = suite.countTestCases()
-          if count < 19:
-              raise SystemExit('Test coverage missing: fewer than 19 discovered tests')
+          if count < 31:
+              raise SystemExit('Test coverage missing: fewer than 31 discovered tests')
           result = unittest.TextTestRunner(verbosity=2).run(suite)
           sys.exit(0 if result.wasSuccessful() else 1)
           PY
