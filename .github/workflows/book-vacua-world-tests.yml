@@ -17,4 +17,4 @@ jobs:
         with:
           python-version: '3.13'
       - name: Run world kernel tests
-        run: python -m unittest discover -s projects/BOOK-VACUA -p 'test_kernel.py' -v
+        run: python -m unittest discover -s projects/BOOK-VACUA -p 'test_kernel.py' -v && python -m unittest discover -s projects/BOOK-VACUA -p 'test_pipeline.py' -v

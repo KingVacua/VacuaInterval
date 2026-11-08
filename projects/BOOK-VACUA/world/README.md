@@ -32,3 +32,22 @@ print(sample(w, e, seed=42))
 
 ## Tests
 `python -m unittest discover -s projects/BOOK-VACUA -p 'test_kernel.py' -v` (21 tests).
+
+## Holistic pipeline (`pipeline.py`)
+Connects the kernel to the storyflow SAR system:
+```python
+from world.pipeline import holistic_run
+result = holistic_run(brief="...", sources=["WORKING-BIBLE.md#sec7"],
+                       presences=[{"id": "vacua", "kind": "person", "limits": ["cannot_fight"]}],
+                       events=[{"event_id": "ev1", "kind": "quiet", "description": "...",
+                                 "probability": {"value": 0.7, "basis": "fiction-calibrated",
+                                                  "interval": "per-day"}}],
+                       seed=42)
+# result["packet"] -> OPEN story packet with world snapshot
+# result["sar_proposal"] -> unapproved SAR proposal for storyflow
+```
+Stages: brief validation -> world boot -> presences -> event proposal -> review/sampling
+-> 25-lens interdisciplinary review -> story packet -> SAR proposal (never auto-approved).
+
+## Tests
+`test_kernel.py` (21) + `test_pipeline.py` (7) = 28 tests.
