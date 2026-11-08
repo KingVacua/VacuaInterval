@@ -31,7 +31,7 @@ class Tests(unittest.TestCase):
   with patch.object(m.socket,'getaddrinfo',return_value=[(0,0,0,'',('127.0.0.1',443))]):
    with self.assertRaises(ValueError):m.public_dns('hooks.example.org')
  def test_hmac_and_idempotency(self):
-  with patch.dict(os.environ,{'ALERT_WEBHOOK_URL':'https://hooks.example.org/a','ALERT_WEBHOOK_HOST':'hooks.example.org','ALERT_HMAC_KEY':'key'}),patch.object(m,'public_dns'),patch.object(m,'request',return_value=b'') as request:
+  with patch.dict(os.environ,{'ALERT_WEBHOOK_URL':'https://hooks.example.org/a','ALERT_WEBHOOK_HOST':'hooks.example.org','ALERT_HMAC_KEY':'k'*32}),patch.object(m,'public_dns'),patch.object(m,'request',return_value=b'') as request:
    m.webhook('event-1',b'{}');headers=request.call_args.args[1]
    self.assertEqual(headers['Idempotency-Key'],'event-1');self.assertTrue(headers['X-Monitor-Signature'].startswith('sha256='))
  def test_run_attempts_are_distinct(self):
