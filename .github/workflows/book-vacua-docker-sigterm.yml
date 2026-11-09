@@ -1,0 +1,70 @@
+name: BOOK-VACUA Docker SIGTERM forwarding
+on:
+  push:
+    branches: [book-vacua/cross-session-sync-validation]
+    paths: [.github/workflows/book-vacua-docker-sigterm.yml]
+  workflow_dispatch:
+permissions: {}
+jobs:
+  isolated-docker-signal-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Verify PID 1 and init forwarding without production access
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json,os,subprocess,tempfile,time,uuid
+          from pathlib import Path
+
+          def docker(*args,timeout=120):
+              return subprocess.run(['docker',*args],check=True,capture_output=True,text=True,timeout=timeout).stdout.strip()
+
+          base='python:3.13-slim'
+          suffix=uuid.uuid4().hex[:12]
+          image='book-vacua-sigterm-probe:'+suffix
+          containers=[]
+          with tempfile.TemporaryDirectory(prefix='sigterm-probe-') as directory:
+              root=Path(directory)
+              try:
+                  docker('info')
+                  docker('pull',base)
+                  digest=json.loads(docker('image','inspect',base))[0]['RepoDigests'][0]
+                  (root/'probe.py').write_text("import json,os,signal,threading\nstop=threading.Event()\nreceived=[]\ndef terminate(signum,frame):\n    received.append(signum)\n    stop.set()\nsignal.signal(signal.SIGTERM,terminate)\nprint(json.dumps({'event':'ready','pid':os.getpid(),'ppid':os.getppid()}),flush=True)\nif not stop.wait(90):raise SystemExit(2)\nrecord={'event':'checkpoint','pid':os.getpid(),'ppid':os.getppid(),'signals':received,'checkpoint_count':1}\nwith open('/tmp/sigterm-checkpoint.json','w') as stream:\n    json.dump(record,stream);stream.flush();os.fsync(stream.fileno())\nprint(json.dumps(record),flush=True)\nprint(json.dumps({'event':'drained','exit_code':0}),flush=True)\n")
+                  (root/'Dockerfile').write_text('FROM '+digest+'\nCOPY probe.py /probe.py\nUSER 10001:10001\nSTOPSIGNAL SIGTERM\nENTRYPOINT ["python","-u","/probe.py"]\n')
+                  docker('build','--tag',image,str(root))
+                  reports=[]
+                  for mode in ['pid1','init']:
+                      args=['run','--detach','--network','none','--cap-drop','ALL','--security-opt','no-new-privileges']
+                      if mode=='init':args.append('--init')
+                      cid=docker(*args,image);containers.append(cid)
+                      deadline=time.monotonic()+20
+                      while True:
+                          lines=[json.loads(line) for line in docker('logs',cid).splitlines() if line.startswith('{')]
+                          ready=next((line for line in lines if line.get('event')=='ready'),None)
+                          if ready:break
+                          if time.monotonic()>deadline:raise RuntimeError('container readiness deadline')
+                          time.sleep(.1)
+                      if mode=='pid1':assert ready['pid']==1,ready
+                      else:assert ready['pid']!=1 and ready['ppid']==1,ready
+                      started=time.monotonic()
+                      docker('stop','--time','5',cid,timeout=15)
+                      state=json.loads(docker('inspect',cid))[0]['State']
+                      assert state['Status']=='exited' and state['ExitCode']==0 and not state['OOMKilled'],state
+                      saved=root/(mode+'-checkpoint.json')
+                      docker('cp',cid+':/tmp/sigterm-checkpoint.json',str(saved))
+                      checkpoint=json.loads(saved.read_text())
+                      lines=[json.loads(line) for line in docker('logs',cid).splitlines() if line.startswith('{')]
+                      assert checkpoint['signals']==[15] and checkpoint['checkpoint_count']==1,checkpoint
+                      assert [line['event'] for line in lines]==['ready','checkpoint','drained'],lines
+                      reports.append({'mode':mode,'status':'PASS','pid':ready['pid'],'ppid':ready['ppid'],'exit_code':state['ExitCode'],'sigterm':checkpoint['signals'],'checkpoint_count':1,'seconds_to_stop':round(time.monotonic()-started,3)})
+                  result={'test':'synthetic Docker SIGTERM forwarding','source_commit':os.environ.get('GITHUB_SHA'),'base_digest':digest,'cases':reports,'production_handler_tested':False,'render_tested':False}
+                  output=json.dumps(result,indent=2)
+                  print(output)
+                  with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as summary:summary.write('# Docker SIGTERM forwarding\n```json\n'+output+'\n```\n')
+              finally:
+                  for cid in containers:
+                      subprocess.run(['docker','rm','--force',cid],capture_output=True,timeout=15)
+                  subprocess.run(['docker','image','rm','--force',image],capture_output=True,timeout=30)
+          PY
