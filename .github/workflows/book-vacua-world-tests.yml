@@ -24,3 +24,4 @@ jobs:
           python -m unittest discover -s projects/BOOK-VACUA -p 'test_pipeline.py' -v
           python -m unittest discover -s projects/BOOK-VACUA -p 'test_crypto.py' -v
           python -m unittest discover -s projects/BOOK-VACUA -p 'test_assistant.py' -v
+          python -m unittest discover -s projects/BOOK-VACUA -p 'test_art.py' -v
