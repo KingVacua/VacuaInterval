@@ -44,3 +44,5 @@ jobs:
         run: python projects/BOOK-VACUA/transport/test_postgres_sessions.py
       - name: Exercise stable owner-bound delivery pages
         run: python projects/BOOK-VACUA/transport/test_postgres_delivery.py
+      - name: Exercise atomic owner-bound acknowledgment
+        run: python projects/BOOK-VACUA/transport/test_postgres_acknowledgments.py
