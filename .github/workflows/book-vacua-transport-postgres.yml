@@ -42,3 +42,5 @@ jobs:
         run: python projects/BOOK-VACUA/transport/test_postgres_journal.py
       - name: Exercise durable owner-scoped session registration
         run: python projects/BOOK-VACUA/transport/test_postgres_sessions.py
+      - name: Exercise stable owner-bound delivery pages
+        run: python projects/BOOK-VACUA/transport/test_postgres_delivery.py
