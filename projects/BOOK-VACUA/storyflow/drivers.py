@@ -1,76 +1,145 @@
-"""Storyflow drivers: storage adapters.
-
-The same kernel code runs against three drivers:
-  LocalFS  - tests and single-checkout use
-  GitFS    - real cross-session transport: a branch checkout, committed pushes
-  (remote) - future: GitHub contents API without a checkout
-
-All writes are atomic (temp file + rename), which is what makes the
-append-only inbox safe to read concurrently: a reader either sees the whole
-file or no file, never a torn one.
+"""Linux/POSIX descriptor-relative storage; no implicit Git commits or pushes.
+Trusted single-owner root required. Not a sandbox against a hostile same-UID
+process renaming directory trees. Symlink traversal is rejected at each open.
 """
-from __future__ import annotations
-
+from contextlib import contextmanager
+import errno
 import os
+import stat
 import subprocess
-from typing import List
+import uuid
 
+DIRECTORY = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW
+MAX_READ_BYTES = 4194304
 
 class LocalFS:
-    """Filesystem driver over a root directory."""
+    def __init__(self, root='.'):
+        self.root = os.path.abspath(root)
+        if not all(hasattr(os, k) for k in ('O_NOFOLLOW', 'O_DIRECTORY')):
+            raise RuntimeError('POSIX no-follow storage support required')
 
-    def __init__(self, root: str = "."):
-        self.root = root
+    def _parts(self, path):
+        if type(path) is not str or not path or path.startswith('/') or '\\' in path or '\x00' in path:
+            raise ValueError('invalid relative path')
+        parts = path.split('/')
+        if len(parts)>64 or any(p in ('', '.', '..') or len(p.encode())>255 for p in parts):
+            raise ValueError('unsafe path components')
+        return parts
 
-    def _path(self, path: str) -> str:
-        root = os.path.abspath(self.root)
-        full = os.path.abspath(os.path.join(self.root, path))
-        if full != root and not full.startswith(root + os.sep):
-            raise ValueError(f"path escapes driver root: {path!r}")
-        return full
+    def _path(self, path):
+        return os.path.join(self.root, *self._parts(path))
 
-    def exists(self, path: str) -> bool:
-        return os.path.exists(self._path(path))
+    @contextmanager
+    def _parent(self, path, create=False):
+        parts = self._parts(path)
+        fd = os.open('/', DIRECTORY)
+        try:
+            for name in [p for p in self.root.split('/') if p] + parts[:-1]:
+                if create:
+                    try:
+                        os.mkdir(name, mode=0o700, dir_fd=fd)
+                    except FileExistsError:
+                        pass
+                child = os.open(name, DIRECTORY, dir_fd=fd)
+                os.close(fd)
+                fd = child
+            yield fd, parts[-1]
+        except OSError as exc:
+            if exc.errno in (errno.ELOOP, errno.ENOTDIR):
+                raise ValueError('symlink or non-directory path denied') from exc
+            raise
+        finally:
+            os.close(fd)
 
-    def read(self, path: str) -> str:
-        with open(self._path(path), "r", encoding="utf-8") as fh:
-            return fh.read()
+    def _stat(self, fd, name):
+        value = os.stat(name, dir_fd=fd, follow_symlinks=False)
+        if stat.S_ISLNK(value.st_mode):
+            raise ValueError('symlink denied')
+        return value
 
-    def list_dir(self, path: str) -> List[str]:
-        full = self._path(path)
-        if not os.path.isdir(full):
+    def exists(self, path):
+        try:
+            with self._parent(path) as (fd, name):
+                self._stat(fd, name)
+                return True
+        except FileNotFoundError:
+            return False
+
+    def read(self, path):
+        with self._parent(path) as (fd, name):
+            try:
+                file_fd = os.open(name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=fd)
+            except OSError as exc:
+                if exc.errno == errno.ELOOP:
+                    raise ValueError('symlink denied') from exc
+                raise
+            with os.fdopen(file_fd, 'r', encoding='utf-8') as source:
+                if not stat.S_ISREG(os.fstat(source.fileno()).st_mode):
+                    raise ValueError('nonregular file denied')
+                if os.fstat(source.fileno()).st_size > MAX_READ_BYTES:
+                    raise ValueError('file exceeds read bound')
+                raw = source.read(MAX_READ_BYTES + 1)
+                if len(raw.encode('utf-8')) > MAX_READ_BYTES:
+                    raise ValueError('file exceeds read bound')
+                return raw
+
+    def list_dir(self, path):
+        try:
+            with self._parent(path) as (fd, name):
+                child = os.open(name, DIRECTORY, dir_fd=fd)
+                try:
+                    return sorted(n for n in os.listdir(child) if not n.startswith('.'))
+                finally:
+                    os.close(child)
+        except FileNotFoundError:
             return []
-        names = sorted(os.listdir(full))
-        return [n for n in names if not n.startswith(".")]
 
-    def mtime(self, path: str) -> float:
-        return os.path.getmtime(self._path(path))
+    def mtime(self, path):
+        with self._parent(path) as (fd, name):
+            return self._stat(fd, name).st_mtime
 
-    def write_atomic(self, path: str, content: str) -> None:
-        full = self._path(path)
-        os.makedirs(os.path.dirname(full), exist_ok=True)
-        tmp = f"{full}.tmp.{os.getpid()}"
-        with open(tmp, "w", encoding="utf-8") as fh:
-            fh.write(content)
-            fh.flush()
-            os.fsync(fh.fileno())
-        os.replace(tmp, full)
+    def _write(self, path, content, exclusive):
+        if type(content) is not str:
+            raise ValueError('text required')
+        with self._parent(path, create=True) as (fd, name):
+            try:
+                old = self._stat(fd, name)
+                if not stat.S_ISREG(old.st_mode):
+                    raise ValueError('nonregular destination denied')
+            except FileNotFoundError:
+                pass
+            temp = '.tmp-' + uuid.uuid4().hex
+            try:
+                raw_fd = os.open(temp, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600, dir_fd=fd)
+                with os.fdopen(raw_fd, 'w', encoding='utf-8') as output:
+                    output.write(content)
+                    output.flush()
+                    os.fsync(output.fileno())
+                if exclusive:
+                    os.link(temp, name, src_dir_fd=fd, dst_dir_fd=fd, follow_symlinks=False)
+                else:
+                    os.replace(temp, name, src_dir_fd=fd, dst_dir_fd=fd)
+                os.fsync(fd)
+            finally:
+                try:
+                    os.unlink(temp, dir_fd=fd)
+                except FileNotFoundError:
+                    pass
 
+    def write_atomic(self, path, content):
+        self._write(path, content, False)
+
+    def write_once(self, path, content):
+        self._write(path, content, True)
 
 class GitFS(LocalFS):
-    """A checkout-based driver. Writes land in the worktree; committing is
-    the caller's decision (the integrator never commits mid-run)."""
-
-    def __init__(self, root: str):
+    def __init__(self, root):
         super().__init__(root)
-        git = os.path.join(root, ".git")
-        if not os.path.exists(git):
-            raise ValueError(f"{root} is not a git checkout")
+        if not self.exists('.git'):
+            raise ValueError('not a git checkout')
 
-    def git(self, *args: str) -> str:
-        out = subprocess.run(
-            ["git", *args], cwd=self.root, capture_output=True, text=True
-        )
-        if out.returncode != 0:
-            raise RuntimeError(out.stderr.strip())
-        return out.stdout
+    def git(self, *args):
+        result = subprocess.run(['git', *args], cwd=self.root, capture_output=True, text=True)
+        if result.returncode != 0:
+            raise RuntimeError(result.stderr.strip())
+        return result.stdout

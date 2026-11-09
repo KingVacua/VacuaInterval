@@ -1,0 +1,32 @@
+name: BOOK-VACUA Storyflow boundary verification
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.python-version', 'projects/BOOK-VACUA/storyflow/**', '.github/workflows/book-vacua-storyflow-boundaries.yml']
+  pull_request:
+    paths: ['.python-version', 'projects/BOOK-VACUA/storyflow/**', '.github/workflows/book-vacua-storyflow-boundaries.yml']
+permissions:
+  contents: read
+jobs:
+  boundaries:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.13'
+      - name: Verify runtime and full Storyflow suite
+        run: |
+          python - <<'PY'
+          import sys, unittest
+          assert sys.version_info[:2] == (3, 13), sys.version
+          suite = unittest.defaultTestLoader.discover('projects/BOOK-VACUA/storyflow', pattern='test_*.py')
+          if suite.countTestCases() < 41:
+              raise SystemExit('Expected at least 22 existing and 19 boundary tests')
+          result = unittest.TextTestRunner(verbosity=2).run(suite)
+          sys.exit(0 if result.wasSuccessful() else 1)
+          PY

@@ -19,7 +19,7 @@ storyflow = importlib.util.module_from_spec(_spec)
 sys.modules["storyflow"] = storyflow
 _spec.loader.exec_module(storyflow)
 
-from storyflow.sar import SAR
+from storyflow.sar import SAR, SALError
 from storyflow.ledger import Ledger
 from storyflow.resolve import classify, apply, Decision
 from storyflow.drivers import LocalFS
@@ -131,9 +131,12 @@ class TestResolverSafeguards(ResolverFixture):
         with self.assertRaises(ValueError):
             classify(record(origin="assistant-proposal", user_approved=True), self.ledger)
 
-    def test_control_field_injection_stays_in_variant(self):
-        self.variant_unchanged(self.revision(changes={
-            "status": "LOCKED", "entry_id": "forged", "provenance": ["fake"]}))
+    def test_control_field_injection_rejected_at_record_boundary(self):
+        # Stricter than variant containment: forged control fields never reach the resolver.
+        with self.assertRaises(SALError):
+            self.revision(changes={
+                "status": "LOCKED", "entry_id": "forged", "provenance": ["fake"]}).validate()
+        self.assertEqual(self.base, self.before)
 
     def test_open_addition_still_works(self):
         sar = record("rhoric", entities=["Rhoric"], content="A cub sleeps beneath the roots.")

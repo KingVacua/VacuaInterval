@@ -7,17 +7,17 @@ from storyflow.ledger import Ledger
 
 class TestRecordIsolation(ResolverFixture):
     def test_nested_anchor_detached_on_ingest(self):
-        sar = record("anchor", time_anchor={"thread": "main", "confidence": "high",
-                                              "metadata": {"labels": ["original"]}})
+        # Strict anchors reject unknown keys, so the nested dict itself is mutated.
+        sar = record("anchor", time_anchor={"thread": "main", "confidence": "high"})
         entry = self.ledger.append(sar, "OPEN")
-        sar.time_anchor["metadata"]["labels"].append("mutated")
-        self.assertEqual(entry["time_anchor"]["metadata"]["labels"], ["original"])
+        sar.time_anchor["thread"] = "mutated"
+        self.assertEqual(entry["time_anchor"]["thread"], "main")
 
     def test_nested_variant_changes_detached_on_ingest(self):
-        sar = self.revision(changes={"time_anchor": {"labels": ["original"]}})
+        sar = self.revision(changes={"entities": ["Helena", "original"]})
         variant = self.ledger.add_variant(sar, self.base, "test")
-        sar.changes["time_anchor"]["labels"].append("mutated")
-        self.assertEqual(variant["changes"]["time_anchor"]["labels"], ["original"])
+        sar.changes["entities"].append("mutated")
+        self.assertEqual(variant["changes"]["entities"], ["Helena", "original"])
 
     def test_constructor_detached_from_supplied_data(self):
         source = copy.deepcopy(self.ledger.data)
@@ -46,12 +46,12 @@ class TestRecordIsolation(ResolverFixture):
         self.assertEqual(self.ledger.data["variants"]["var-new"]["changes"]["content"], "snow")
 
     def test_source_mutation_does_not_leak_into_saved_state(self):
-        sar = self.revision(changes={"nested": {"values": ["original"]}})
+        sar = self.revision(changes={"entities": ["original"]})
         self.ledger.add_variant(sar, self.base, "test")
-        sar.changes["nested"]["values"].append("injected")
+        sar.changes["entities"].append("injected")
         self.ledger.save()
         loaded = Ledger.load(self.driver)
-        self.assertEqual(loaded.data["variants"]["var-new"]["changes"]["nested"]["values"],
+        self.assertEqual(loaded.data["variants"]["var-new"]["changes"]["entities"],
                          ["original"])
 
 
