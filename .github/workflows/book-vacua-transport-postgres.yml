@@ -1,0 +1,42 @@
+name: BOOK-VACUA durable transport foundation
+on:
+  push:
+    branches: [book-vacua/cross-session-sync-validation]
+    paths: ['projects/BOOK-VACUA/transport/**', '.github/workflows/book-vacua-transport-postgres.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  actual-postgresql:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: synthetic-ci-only
+          POSTGRES_DB: transport_ci
+        ports: ['5432:5432']
+        options: --health-cmd="pg_isready -U postgres -d transport_ci" --health-interval=5s --health-timeout=3s --health-retries=12
+    env:
+      TRANSPORT_TEST_DISPOSABLE: '1'
+      TRANSPORT_TEST_ADMIN_DSN: postgresql://postgres:synthetic-ci-only@127.0.0.1:5432/transport_ci
+      TRANSPORT_TEST_APP_DSN: postgresql://bv_transport_app:synthetic-app-only@127.0.0.1:5432/transport_ci
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.13'
+      - run: python -m pip install 'psycopg[binary]==3.3.8'
+      - name: Create isolated non-admin runtime identity
+        run: |
+          python - <<'PY'
+          import os,psycopg
+          with psycopg.connect(os.environ['TRANSPORT_TEST_ADMIN_DSN'],autocommit=True) as c:
+              c.execute("CREATE ROLE bv_transport_app LOGIN PASSWORD 'synthetic-app-only' NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION")
+          PY
+      - name: Exercise real durable write boundary
+        run: python projects/BOOK-VACUA/transport/test_postgres_journal.py
