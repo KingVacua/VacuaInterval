@@ -1,0 +1,73 @@
+name: BOOK-VACUA acceptance evidence
+on:
+  push:
+    branches: [main]
+    paths: ['projects/BOOK-VACUA/reconciliation/acceptance_bridge.py', 'projects/BOOK-VACUA/reconciliation/tests/test_acceptance_bridge.py', '.github/workflows/book-vacua-acceptance-evidence.yml']
+  # Poll trusted main-branch metadata instead of a privileged completion trigger.
+  # Four collection runs per day; scheduled runs never dispatch new tests.
+  schedule:
+    - cron: '23 */6 * * *'
+  workflow_dispatch:
+    inputs:
+      dispatch_tests:
+        description: Request fresh read-only repair and property test runs
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: book-vacua-acceptance-evidence
+  cancel-in-progress: false
+jobs:
+  bootstrap:
+    if: github.repository == 'KingVacua/VacuaInterval' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.dispatch_tests))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: write
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Request exactly two read-only workflow_dispatch runs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 - <<'PY'
+          import os,sys
+          sys.path.insert(0,'projects/BOOK-VACUA/reconciliation')
+          from acceptance_bridge import API
+          api=API(os.environ['GH_TOKEN'])
+          for name in ('book-vacua-repair-regression.yml','book-vacua-validator-properties.yml'):
+              api.call('actions/workflows/'+name+'/dispatches',{'ref':'main'})
+              print('Dispatch request submitted for '+name+'; completion not yet verified')
+          PY
+  collect:
+    needs: bootstrap
+    if: always() && github.repository == 'KingVacua/VacuaInterval' && github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch' || github.event_name == 'schedule')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+      issues: write
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Test acceptance classification before publication
+        run: |
+          python3 - <<'PY'
+          import unittest
+          suite=unittest.defaultTestLoader.discover('projects/BOOK-VACUA/reconciliation/tests',pattern='test_acceptance_bridge.py')
+          if suite.countTestCases()<15:raise SystemExit('Acceptance tests missing')
+          result=unittest.TextTestRunner(verbosity=2).run(suite)
+          raise SystemExit(0 if result.wasSuccessful() and not result.skipped else 1)
+          PY
+      - name: Publish metadata evidence to the dedicated repository issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 projects/BOOK-VACUA/reconciliation/acceptance_bridge.py

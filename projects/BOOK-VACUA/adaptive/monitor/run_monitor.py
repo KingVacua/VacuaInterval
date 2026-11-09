@@ -77,6 +77,9 @@ class Store:
     def __init__(self,path):
         self.db=sqlite3.connect(str(path));self.db.execute('PRAGMA journal_mode=WAL')
         self.db.executescript('CREATE TABLE IF NOT EXISTS kv(k TEXT PRIMARY KEY,v TEXT NOT NULL); CREATE TABLE IF NOT EXISTS alerts(k TEXT PRIMARY KEY,body TEXT NOT NULL,attempts INTEGER NOT NULL DEFAULT 0,due REAL NOT NULL DEFAULT 0,sent REAL);')
+        try:
+            with self.db:self.db.execute('ALTER TABLE alerts ADD COLUMN dead REAL')
+        except sqlite3.OperationalError:pass
     def get(self,k,default=None):
         r=self.db.execute('SELECT v FROM kv WHERE k=?',(k,)).fetchone();return json.loads(r[0]) if r else default
     def set(self,k,v):
@@ -84,19 +87,27 @@ class Store:
     def queue(self,key,payload):
         payload={'schema_version':1,'repository':REPO,'alert_id':key,**payload}
         with self.db:self.db.execute('INSERT OR IGNORE INTO alerts(k,body) VALUES (?,?)',(key,json.dumps(payload,sort_keys=True,separators=(',',':'))))
-    def pending(self):return self.db.execute('SELECT COUNT(*) FROM alerts WHERE sent IS NULL').fetchone()[0]
+    def pending(self):return self.db.execute('SELECT COUNT(*) FROM alerts WHERE sent IS NULL AND dead IS NULL').fetchone()[0]
+    def dead_letters(self):return [r[0] for r in self.db.execute('SELECT k FROM alerts WHERE dead IS NOT NULL ORDER BY k')]
     def deliver(self,sender,now=None):
         now=time.time() if now is None else now
-        for key,body,n in self.db.execute('SELECT k,body,attempts FROM alerts WHERE sent IS NULL AND due<=? ORDER BY due LIMIT 20',(now,)).fetchall():
+        for key,body,n in self.db.execute('SELECT k,body,attempts FROM alerts WHERE sent IS NULL AND dead IS NULL AND due<=? ORDER BY due LIMIT 20',(now,)).fetchall():
             try:sender(key,body.encode())
             except Exception as exc:
+                if getattr(exc,'permanent',False) or n+1>=MAX_DELIVERY_ATTEMPTS:
+                    with self.db:self.db.execute('UPDATE alerts SET attempts=attempts+1,dead=? WHERE k=?',(now,key))
+                    continue
                 delay=max(getattr(exc,'retry',0),min(3600,30*2**min(n,7)))+random.uniform(0,5)
                 with self.db:self.db.execute('UPDATE alerts SET attempts=attempts+1,due=? WHERE k=?',(now+delay,key))
             else:
                 with self.db:self.db.execute('UPDATE alerts SET sent=?,attempts=attempts+1 WHERE k=?',(now,key))
+MAX_DELIVERY_ATTEMPTS=12
+def signing_key(env=None):
+    k=(os.environ if env is None else env).get('ALERT_HMAC_KEY','')
+    if len(k)<32:raise ValueError('ALERT_HMAC_KEY must be at least 32 characters')
+    return k
 def webhook(key,body):
-    url=os.environ.get('ALERT_WEBHOOK_URL','');host=os.environ.get('ALERT_WEBHOOK_HOST','');secret=os.environ.get('ALERT_HMAC_KEY','')
-    if not secret:raise ValueError('ALERT_HMAC_KEY required')
+    url=os.environ.get('ALERT_WEBHOOK_URL','');host=os.environ.get('ALERT_WEBHOOK_HOST','');secret=signing_key()
     target(url,host);public_dns(host);ts=str(int(time.time()))
     signature=hmac.new(secret.encode(),ts.encode()+b'.'+body,hashlib.sha256).hexdigest()
     request(url,{'Content-Type':'application/json','Idempotency-Key':key,'X-Monitor-Timestamp':ts,'X-Monitor-Signature':'sha256='+signature},body,limit=65536)

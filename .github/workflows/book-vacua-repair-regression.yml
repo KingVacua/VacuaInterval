@@ -1,0 +1,57 @@
+name: BOOK-VACUA repair regression
+on:
+  push:
+    branches: [main]
+    paths: ['projects/BOOK-VACUA/reconciliation/**', '.github/workflows/book-vacua-*.yml']
+  pull_request:
+    paths: ['projects/BOOK-VACUA/reconciliation/**', '.github/workflows/book-vacua-*.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  regressions:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - name: Test embedded structural checks
+        run: python projects/BOOK-VACUA/reconciliation/document_checks.py --self-test
+      - name: Test all standard-library repair suites
+        shell: bash
+        run: |
+          set -o pipefail
+          python - <<'PY' 2>&1 | tee repair-regression.log
+          import json, os, unittest
+          from pathlib import Path
+          suite=unittest.defaultTestLoader.discover('projects/BOOK-VACUA/reconciliation/tests')
+          def flatten(suite):
+              for item in suite:
+                  if isinstance(item,unittest.TestSuite): yield from flatten(item)
+                  else: yield item
+          tests=list(flatten(suite));names={t.id().split('.')[-1] for t in tests}
+          required={'test_valid','test_stale_base_no_writes','test_read_retry','test_write_not_retried','test_authority_metadata','test_unknown_fields','test_index_missing_record'}
+          receipt={'commit':os.environ['GITHUB_SHA'],'discovered':len(tests),'missing':sorted(required-names)}
+          if len(tests)<33 or required-names:
+              receipt['status']='BLOCKED_TEST_DISCOVERY';ok=False
+          else:
+              result=unittest.TextTestRunner(verbosity=2).run(suite)
+              ok=result.wasSuccessful() and not result.skipped
+              receipt.update(status='PASS' if ok else 'FAIL',tests_run=result.testsRun,failures=len(result.failures),errors=len(result.errors),skipped=len(result.skipped))
+          Path('repair-regression-results.json').write_text(json.dumps(receipt,indent=2),encoding='utf-8')
+          raise SystemExit(0 if ok else 1)
+          PY
+      - name: Preserve regression evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: repair-regression-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            repair-regression.log
+            repair-regression-results.json
+          if-no-files-found: warn
+          retention-days: 14

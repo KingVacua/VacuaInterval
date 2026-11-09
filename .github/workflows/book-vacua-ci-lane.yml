@@ -1,0 +1,69 @@
+name: BOOK-VACUA evidence lane
+on:
+  workflow_call:
+    inputs:
+      lane:
+        required: true
+        type: string
+permissions:
+  contents: read
+jobs:
+  evidence:
+    name: ${{ inputs.lane }} evidence
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      CI_LANE: ${{ inputs.lane }}
+    outputs:
+      diagnostic: ${{ steps.diagnose.outputs.diagnostic }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        id: checkout
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Prepare bounded lane evidence directory
+        id: prepare
+        shell: bash
+        run: |
+          case "$CI_LANE" in
+            security|regression|freshness) mkdir -p "ci-results/$CI_LANE" ;;
+            *) echo 'Unsupported CI lane'; exit 1 ;;
+          esac
+      - name: Install security parser only for security lane
+        id: dependencies
+        if: inputs.lane == 'security'
+        run: |
+          python3 -m pip install --disable-pip-version-check --only-binary=:all: -r projects/BOOK-VACUA/security_audit/requirements.txt
+      - name: Verify reporting code and preserve preflight result
+        id: preflight
+        run: |
+          python3 -m unittest discover -s projects/BOOK-VACUA/ci_reporting -p 'test_*.py' -v > "ci-results/$CI_LANE/preflight.log" 2>&1
+      - name: Run lane and write structured evidence
+        run: python3 projects/BOOK-VACUA/ci_reporting/report.py run "$CI_LANE" --out "ci-results/$CI_LANE"
+      - name: Extract sanitized diagnosis without overriding lane result
+        id: diagnose
+        if: always() && steps.checkout.outcome == 'success' && steps.prepare.outcome == 'success'
+        env:
+          CHECKOUT_OUTCOME: ${{ steps.checkout.outcome }}
+          PREPARE_OUTCOME: ${{ steps.prepare.outcome }}
+          DEPENDENCIES_OUTCOME: ${{ steps.dependencies.outcome }}
+          PREFLIGHT_OUTCOME: ${{ steps.preflight.outcome }}
+        run: python3 projects/BOOK-VACUA/ci_reporting/diagnose.py
+      - name: Preserve lane evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: book-vacua-ci-${{ inputs.lane }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ci-results/${{ inputs.lane }}/
+          if-no-files-found: error
+          retention-days: 14
+  diagnostic:
+    needs: evidence
+    if: always()
+    name: "${{ inputs.lane }} diagnosis - ${{ needs.evidence.outputs.diagnostic || 'DIAGNOSTIC_UNAVAILABLE' }}"
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - name: Retain original failure semantics
+        run: echo 'Diagnostic metadata only; the evidence job and coordinated gate retain their original results.'

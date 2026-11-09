@@ -5,7 +5,7 @@ from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 from approved_repair import parse_plan,text_hash,validate_documents,BRAIN,BIBLE,publish
 
-BRAIN_TEXT = '# BRAIN\n\n## BOOK-VACUA\nstatus: SEALED\n\n## OTHER\nunchanged\n'
+BRAIN_TEXT = '# BRAIN\n\n## BOOK-VACUA\nstatus: SEALED\nfacts: none\npatches: none\nconflicts: none\nretired: none\n\n## OTHER\nunchanged\n'
 class RepairTests(unittest.TestCase):
     def plan(self):
         return {'version':1,'project':'BOOK-VACUA','base_commit':'a'*40,'changes':[{'path':BIBLE,'before_blob':'b'*40,'after_sha256':text_hash('old plus'),'content':'old plus'}]}

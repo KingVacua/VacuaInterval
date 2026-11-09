@@ -1,0 +1,99 @@
+name: BOOK-VACUA coordinated CI
+on:
+  push:
+    branches: [main, book-vacua/secure-ingress-v1]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: book-vacua-coordinated-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  regression:
+    name: Storyflow regression gate
+    uses: ./.github/workflows/book-vacua-ci-lane.yml
+    with:
+      lane: regression
+  security:
+    name: Workflow security policy
+    uses: ./.github/workflows/book-vacua-security-audit.yml
+  freshness:
+    name: Review freshness
+    uses: ./.github/workflows/book-vacua-review-watch.yml
+  properties:
+    name: Validator property tests
+    uses: ./.github/workflows/book-vacua-validator-properties.yml
+    with:
+      profile: book_ci
+  report:
+    name: Coordinated evidence gate
+    needs: [regression, security, freshness, properties]
+    if: always()
+    permissions:
+      contents: read
+      actions: read
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Collect same-run evidence as data only
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          pattern: book-vacua-ci-*-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ci-evidence
+      - name: Summarize lane outcomes and enforce completeness
+        if: success() || failure()
+        env:
+          CI_JOB_STATES: '{"regression":"${{ needs.regression.result }}","security":"${{ needs.security.result }}","freshness":"${{ needs.freshness.result }}"}'
+        run: python3 projects/BOOK-VACUA/ci_reporting/report.py aggregate ci-evidence --out ci-summary/summary.json
+      - name: Enforce validator property result in combined evidence
+        if: success() || failure()
+        env:
+          VALIDATOR_JOB_RESULT: ${{ needs.properties.result }}
+        run: |
+          python3 - <<'PY'
+          import json, os
+          from pathlib import Path
+          path = Path("ci-summary/summary.json")
+          try:
+              if path.is_symlink() or path.stat().st_size > 1048576:
+                  raise ValueError("Unsafe coordinated summary")
+              result = json.loads(path.read_text())
+              if (type(result) is not dict or result.get("schema_version") != 1
+                      or result.get("status") not in ("PASS", "FAIL")
+                      or type(result.get("problems")) is not list):
+                  raise ValueError("Invalid coordinated summary")
+          except (OSError, ValueError):
+              result = {"schema_version": 1, "status": "FAIL",
+                        "problems": ["Coordinated lane summary missing or invalid"]}
+          state = os.environ.get("VALIDATOR_JOB_RESULT", "missing")
+          result["validator_properties"] = {
+              "job_result": state, "status": "PASS" if state == "success" else "FAIL"}
+          if state != "success":
+              result["status"] = "FAIL"
+              result["problems"].append("Validator property job not successful: " + state)
+          path.parent.mkdir(parents=True, exist_ok=True)
+          path.write_text(json.dumps(result, indent=2))
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as summary:
+              summary.write("\n## Validator property gate\n\nProperties: "
+                            + result["validator_properties"]["status"]
+                            + "\n\nCombined CI: " + result["status"] + "\n")
+          raise SystemExit(0 if result["status"] == "PASS" else 1)
+          PY
+      - name: Track historical failures as diagnostic data
+        if: success() || failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 projects/BOOK-VACUA/ci_reporting/history.py ci-evidence --out ci-summary/history.json
+      - name: Preserve combined evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: book-vacua-ci-summary-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ci-summary/
+          if-no-files-found: error
+          retention-days: 14
