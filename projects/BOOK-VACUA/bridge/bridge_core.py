@@ -65,10 +65,10 @@ class Guard:
         if re.fullmatch('[0-9a-f]{64}',expected):
             values=[v for k,v in scope.get('headers',[]) if k.lower()==b'authorization']
             status=401
-            if len(values)==1 and values[0].startswith(b'Bearer '):
+            if len(values)==1 and values[0][:7].lower()==b'bearer ':
                 token=values[0][7:]
                 if 32<=len(token)<=256 and hmac.compare_digest(hashlib.sha256(token).hexdigest(),expected):return await self.app(scope,receive,send)
-        await send({'type':'http.response.start','status':status,'headers':[(b'content-type',b'application/json'),(b'cache-control',b'no-store')]})
+        await send({'type':'http.response.start','status':status,'headers':[(b'content-type',b'application/json'),(b'cache-control',b'no-store')]+([(b'www-authenticate',b'Bearer realm="BOOK-VACUA"')] if status==401 else [])})
         await send({'type':'http.response.body','body':b'{"error":"MCP authentication unavailable or denied"}'})
 if __name__=='__main__':
     try:

@@ -1,0 +1,57 @@
+name: Database hygiene CI
+on:
+  pull_request:
+    paths:
+      - 'projects/BOOK-VACUA/ci_reporting/**'
+      - '.github/workflows/database-hygiene-ci.yml'
+  push:
+    branches: ['book-vacua/secure-ingress-v1']
+    paths:
+      - 'projects/BOOK-VACUA/ci_reporting/system_hygiene/**'
+      - '.github/workflows/database-hygiene-ci.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: projects/BOOK-VACUA/ci_reporting/system_hygiene
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: ci_only
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    env:
+      DB_HYGIENE_ENV: test
+      DB_HYGIENE_DATABASE: hygiene_test
+      ALLOW_INGRESS_TEST_DDL: '1'
+      INGRESS_TEST_DATABASE_URL: postgresql://hygiene_test_owner:ci_test_only@127.0.0.1:5432/hygiene_test
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Install isolated Python environment
+        run: |
+          python3 -m venv .venv
+          .venv/bin/python -m pip install '.[test]'
+      - name: Unit tests
+        run: .venv/bin/python -m unittest discover -s tests -p test_unit.py
+      - name: Provision isolated service role
+        run: .venv/bin/python scripts/provision_ci.py
+      - name: Initialize registry
+        id: initialize_registry
+        run: .venv/bin/db-hygiene init --confirm-database hygiene_test
+      - name: Real PostgreSQL integration tests
+        run: .venv/bin/python -m pytest -q tests/test_postgres.py
+      - name: Final dangling-resource inventory
+        if: ${{ always() && steps.initialize_registry.outcome == 'success' }}
+        run: .venv/bin/db-hygiene inventory --fail-on-findings

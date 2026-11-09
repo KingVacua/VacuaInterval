@@ -56,7 +56,7 @@ class SAR:
     entities: list
     content: str
     time_anchor: dict | None = None
-    origin: str = 'user'
+    origin: str = 'assistant-proposal'  # fail closed: approval needs explicit user origin
     user_approved: bool = False
     supersedes: str | None = None
     changes: dict | None = None
@@ -80,6 +80,8 @@ class SAR:
             raise SALError('content digest mismatch')
         if type(self.user_approved) is not bool:
             raise SALError('user_approved must be a JSON boolean; not an authorization receipt')
+        if self.user_approved and self.origin != 'user':
+            raise SALError('assistant proposals cannot grant approval')
         if type(self.origin) is not str or self.origin not in ('user', 'assistant-proposal'):
             raise SALError('invalid origin')
         check_anchor(self.time_anchor)

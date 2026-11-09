@@ -1,38 +1,10 @@
 name: BOOK-VACUA adaptive review freshness
 on:
-  workflow_dispatch:
-  push:
-    branches: [main]
-    paths: ['canon/BRAIN.md', 'canon/BOOK-VACUA-TRUSTED-INJECTIONS.md', 'projects/BOOK-VACUA/**', 'contexts/BOOK-VACUA/**', '.github/workflows/book-vacua-review-watch.yml']
-  pull_request:
-    paths: ['canon/BRAIN.md', 'canon/BOOK-VACUA-TRUSTED-INJECTIONS.md', 'projects/BOOK-VACUA/**', 'contexts/BOOK-VACUA/**', '.github/workflows/book-vacua-review-watch.yml']
+  workflow_call:
 permissions:
   contents: read
 jobs:
   freshness:
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
-        with:
-          fetch-depth: 0
-          persist-credentials: false
-      - name: Test fail-closed review invalidation
-        run: |
-          python3 - <<'PY'
-          import sys, unittest
-          suite=unittest.TestLoader().discover('projects/BOOK-VACUA/adaptive/review_watch',pattern='test_*.py')
-          if suite.countTestCases()<20:raise SystemExit('Required review-watch tests missing')
-          result=unittest.TextTestRunner(verbosity=2).run(suite)
-          sys.exit(0 if result.wasSuccessful() else 1)
-          PY
-      - name: Evaluate current sources against the reviewed checkpoint
-        run: python3 projects/BOOK-VACUA/adaptive/review_watch/review_watch.py
-      - name: Preserve reassessment evidence
-        if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        with:
-          name: book-vacua-review-watch
-          path: review-watch-report.json
-          if-no-files-found: warn
-          retention-days: 14
+    uses: ./.github/workflows/book-vacua-ci-lane.yml
+    with:
+      lane: freshness

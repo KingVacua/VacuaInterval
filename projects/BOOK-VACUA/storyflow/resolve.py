@@ -32,7 +32,7 @@ class Decision:
     reason: str = ""
 
 
-def classify(sar: SAR, ledger: Ledger) -> Decision:
+def _classify_candidate(sar: SAR, ledger: Ledger) -> Decision:
     """Rules in order. First match wins.
 
     Revisions are classified before hash-dedupe: a revision's identity is its
@@ -103,7 +103,7 @@ def _clashes(sar: SAR, head: dict) -> Optional[str]:
     return ", ".join(sorted(clash)) or None
 
 
-def apply(sar: SAR, ledger: Ledger, decision: Decision) -> dict:
+def _apply_candidate(sar: SAR, ledger: Ledger, decision: Decision) -> dict:
     """Execute a decision against the ledger. Returns the affected record."""
     if decision.action == "DEDUPE":
         return ledger.dedupe(sar)
@@ -146,3 +146,117 @@ def apply(sar: SAR, ledger: Ledger, decision: Decision) -> dict:
         )
         return variant
     raise ValueError(f"unknown action {decision.action!r}")
+
+
+# Protected records cannot receive automatic details, provenance, or links.
+PROTECTED_STATUSES = frozenset({"LOCKED", "RETIRED", "SUPERSEDED"})
+ALLOWED_ORIGINS = frozenset({"user", "assistant-proposal"})
+
+
+def _validate_boundary(sar: SAR) -> None:
+    """Validate structure; do not authenticate approval here."""
+    sar.validate()
+
+    if type(sar.user_approved) is not bool:
+        raise ValueError("user_approved must be a boolean")
+
+    if sar.origin not in ALLOWED_ORIGINS:
+        raise ValueError("unsupported SAR origin")
+
+    if sar.user_approved and sar.origin != "user":
+        raise ValueError("assistant proposals cannot grant approval")
+
+    if sar.kind == "revision":
+        if type(sar.supersedes) is not str or not sar.supersedes.strip():
+            raise ValueError("revision requires a target")
+
+        if type(sar.changes) is not dict or not sar.changes:
+            raise ValueError("revision requires a non-empty changes object")
+
+
+def _revision_proposal(sar: SAR, ledger: Ledger) -> Decision:
+    """Preserve revisions without modifying any existing entry."""
+    target = ledger.get(sar.supersedes)
+
+    if target is None:
+        return Decision(
+            "VARIANT",
+            None,
+            "revision target missing; preserved for review",
+        )
+
+    if target.get("status") == "LOCKED":
+        return Decision(
+            "LOCKED_VARIANT",
+            target["entry_id"],
+            "LOCKED target; explicit reviewed promotion required",
+        )
+
+    return Decision(
+        "VARIANT",
+        target["entry_id"],
+        "revision preserved; automatic promotion and merge disabled "
+        "pending verified approval and base-revision checks",
+    )
+
+
+def classify(sar: SAR, ledger: Ledger) -> Decision:
+    """Classify without allowing proposals to mutate approved records."""
+    _validate_boundary(sar)
+
+    # Never reach the old FAST_FORWARD or MERGE branches.
+    if sar.kind == "revision":
+        return _revision_proposal(sar, ledger)
+
+    decision = _classify_candidate(sar, ledger)
+
+    # These operations all mutate an existing target:
+    # DEDUPE adds provenance, FOLD adds details, ECHO adds a backlink.
+    if decision.action in {"DEDUPE", "FOLD", "ECHO"}:
+        target = ledger.get(decision.target_id)
+        if target is None:
+            raise ValueError("classified target no longer exists")
+
+        status = target.get("status")
+
+        if status == "LOCKED":
+            return Decision(
+                "LOCKED_VARIANT",
+                target["entry_id"],
+                "automatic mutation of LOCKED entry blocked",
+            )
+
+        if status in PROTECTED_STATUSES:
+            return Decision(
+                "VARIANT",
+                target["entry_id"],
+                "protected historical entry; preserved separately",
+            )
+
+        if status == "CANON" and sar.user_approved is not True:
+            return Decision(
+                "VARIANT",
+                target["entry_id"],
+                "unapproved input cannot modify an approved entry",
+            )
+
+    return decision
+
+
+def apply(sar: SAR, ledger: Ledger, decision: Decision) -> dict:
+    """Recheck policy immediately before applying the decision."""
+    expected = classify(sar, ledger)
+
+    if (
+        decision.action != expected.action
+        or decision.target_id != expected.target_id
+    ):
+        raise ValueError(
+            "stale or unauthorized decision; classify again"
+        )
+
+    if expected.action in {"FAST_FORWARD", "MERGE"}:
+        raise ValueError("automatic revision promotion is disabled")
+
+    # Use the newly computed reason, not caller-supplied decision text.
+    return _apply_candidate(sar, ledger, expected)

@@ -5,7 +5,7 @@ import unittest
 from mcp.server.fastmcp import FastMCP
 from mcp.types import ToolAnnotations
 
-NAMES = {'get_connection_status', 'get_project_manifest', 'get_project_context'}
+NAMES = {'get_connection_status', 'get_project_manifest', 'get_project_context', 'find_project_context'}
 
 class ToolAnnotationsTests(unittest.IsolatedAsyncioTestCase):
     async def test_registered_tools_advertise_read_only(self):

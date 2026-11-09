@@ -63,7 +63,7 @@ class BoundaryTests(unittest.TestCase):
         with self.assertRaises(s.SALError): s.load_sar(path,self.driver)
     def test_envelope_collision(self):
         self.record.save(self.driver)
-        other=s.SAR.from_dict(dict(self.record.to_dict(),user_approved=True))
+        other=s.SAR.from_dict(dict(self.record.to_dict(),origin='user',user_approved=True))
         with self.assertRaises(s.SALError): other.save(self.driver)
     def test_revision_authority_denied(self):
         record=s.SAR('rev-1','session-1','0','revision',['vacua'],'Proposed edit.',supersedes='bov-record-1',changes={'status':'LOCKED'})

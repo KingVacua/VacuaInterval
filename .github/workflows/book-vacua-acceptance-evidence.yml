@@ -3,10 +3,10 @@ on:
   push:
     branches: [main]
     paths: ['projects/BOOK-VACUA/reconciliation/acceptance_bridge.py', 'projects/BOOK-VACUA/reconciliation/tests/test_acceptance_bridge.py', '.github/workflows/book-vacua-acceptance-evidence.yml']
-  workflow_run:
-    workflows: ['BOOK-VACUA repair regression', 'BOOK-VACUA validator properties', 'BOOK-VACUA reconciliation review']
-    types: [completed]
-    branches: [main]
+  # Poll trusted main-branch metadata instead of a privileged completion trigger.
+  # Four collection runs per day; scheduled runs never dispatch new tests.
+  schedule:
+    - cron: '23 */6 * * *'
   workflow_dispatch:
     inputs:
       dispatch_tests:
@@ -46,7 +46,7 @@ jobs:
           PY
   collect:
     needs: bootstrap
-    if: always() && github.repository == 'KingVacua/VacuaInterval' && github.ref == 'refs/heads/main' && (github.event_name != 'workflow_run' || github.event.workflow_run.head_repository.full_name == github.repository)
+    if: always() && github.repository == 'KingVacua/VacuaInterval' && github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch' || github.event_name == 'schedule')
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
