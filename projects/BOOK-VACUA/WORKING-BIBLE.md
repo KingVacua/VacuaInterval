@@ -335,3 +335,138 @@ Propose scoped retrieval, tagging, possible duplicates/conflicts, timeline-link 
 Review the documents; register templates and map records to existing context rooms; add revision/dependency tracking; integrate scoped workflow triggers into the intended operating branch; verify hosted runs; implement authenticated durable channels; test duplicates/replay, failed writes and concurrent revisions; add bounded compression with restoration tests; introduce optional ML only after project-specific evaluation; finally test two real sessions against one persistent service.
 
 For every step record the proposed artifact, actual implementation state, test evidence, remaining blockers and authorization. Completed documentation is not completed runtime.
+
+## 17. Helena Rennick — psychological friction linked to conflict rules
+
+Record: BOOK-VACUA-HELENA-FRICTION-20261029
+Status: OPEN adaptive working proposal; not finalized or LOCKED canon.
+Sources: User directions 2026-10-25 19:51 CDT (distrust, solitude, inner narration and cult disillusionment); 2026-10-27 00:00 CDT (intensity, school-history ambiguity and difficulty accepting love); 2026-10-28 23:32 CDT (justice, protection and recruitment); blueprint request 23:39 CDT; friction request 23:57 CDT; mapping request 2026-10-29 00:01 CDT; preservation request 00:47 CDT; recovery preparation request 22:25 CDT; review request 22:31 CDT; application request 22:32 CDT. Assistant scene examples and mechanisms remain proposals, not occurred events. Preparation and preservation references establish scope, not exact-write approval or canon status.
+Parent links: sections 7–10, 15.3–15.5 and 16.3–16.6. Parent records remain unchanged. Earlier preparation/save labels are historical source text; determine current storage state from actual repository receipts. This section does not update BRAIN.md or establish software automation.
+
+### 17.1 Character and continuity conflicts are distinct
+Character conflict is tension between Helena's needs, beliefs, evidence and choices. Develop it through consequences. Continuity conflict is incompatibility between story claims. Preserve competing parent notes and explicitly resolve the affected dependency before finalizing its scene. Wanting affection while distrusting it is character friction; intact total compliance alongside unexplained free refusal is a continuity problem.
+
+Traits are not automatic penalties. Distrust can protect her and intensity can save someone. Assign cost only through a supported event. Psychological language here is character development, not diagnosis.
+
+### 17.2 Psychological pressures and parent-rule mapping
+
+| Friction | Parent rule | Scene evidence | Carry-forward consequence |
+|---|---|---|---|
+| Exclusion feels like helplessness | Section 8: motives and overrides | Actual exclusion; immediate goal; why action matters | Risk, obligation or access change |
+| Care feels like control | Sections 7–8: treatment, recovery, costs | Help offered; interpretation; refusal | Untreated condition, fatigue, isolation or relationship change |
+| Correction feels humiliating | Sections 9–10: thought and change log | Actual words separated from inference | Trust, cooperation or learning changes |
+| Escalation protects self-respect | Section 8: action limits and costs | What escalation achieves that restraint would not | Gain plus injury, exposure or damaged trust |
+| More sacrifice justifies earlier sacrifice | Section 8: obligation/dependency | Unresolved doubt; reason to accept responsibility | Greater entanglement and due consequences |
+| Cult account displaces evidence | Sections 9–10: belief and knowledge | What is known, assumed and avoided | Responsibility changes as knowledge increases |
+| She wants resistance but cannot act | Section 15 access/knowledge; conditioning direction | Awareness, intention and capacity separately | Affected action remains blocked |
+| She restricts Vacua for safety | Section 10: social/core changes | Warning, restriction, his response and her justification | Trust changes independently of immediate safety |
+
+Underlying tensions: justice versus safety; conviction versus belonging; chosen solitude versus imposed isolation; love versus obligation; courage versus escalation; discernment versus certainty; grief versus usefulness; accountability versus self-condemnation. These are proposed organizing interpretations of user-directed traits. Do not make every scene activate every tension.
+
+Distinguish a warning, negotiated boundary, immediate protective intervention and continuing restriction. Assess evidence, urgency, alternatives, duration and whose choice is displaced. Protection is not automatically equivalent to captivity.
+
+### 17.3 Scene-resolution procedure
+Retain section 8's order: injury/pain -> fatigue -> overrides -> feasible action or limit.
+
+Add this surrounding review:
+1. Evidence: what actually happened?
+2. Interpretation: what does Helena believe it means?
+3. Motive: what is she protecting or obtaining?
+4. Feasibility: what do condition, knowledge, resources, access and active conditioning permit?
+5. Response: what is chosen, compelled or unavailable?
+6. Cost: what follows immediately and later?
+7. After-state: what changes and what remains unresolved?
+
+Ordinary determination is not an override. A documented override pushes past a supported limit. Cult compulsion must be recorded separately from voluntary action; enforced compliance is not a freely chosen override. Record the precise scope of compulsion: one enforced command does not make every surrounding action involuntary, and lack of choice must not be recorded as free choice. A response may be useful in one situation and harmful in another.
+
+### 17.4 Deferred costs and breaking points
+Apply section 8's windows only to a concrete deferred strain: default three scenes or two story days, whichever comes first; active danger one scene; safety may extend to five scenes or three days. Record origin, stored cost, pressure trigger, due window, severity and recovery requirement. Do not attach a countdown to every painful emotion.
+
+Proposed example: Helena accepts further duty while exhausted because rest feels like losing advancement. Obligation/dependency drives action past an established fatigue limit. Completion is the immediate gain; impaired attention is a cost. A later demand exposes it through error, withdrawal or inability to continue. Actual rest, help or justified resolution is required; insight alone does not restore condition. Explanation does not erase consequences for others.
+
+Distinguish:
+- CAPACITY BREAK: she cannot sustain performance; track condition, action limits and recovery.
+- BELIEF BREAK: her explanation fails against evidence; track old belief, contradiction, attempted rationalization and revised uncertainty or understanding.
+- ALLEGIANCE BREAK: she wants and becomes able to oppose the organization; track rejected demand, enabling mechanism, feasible choice and cost.
+
+These thresholds need not coincide. Distress, moral clarity and desire cannot independently remove conditioning or supply escape logistics.
+
+### 17.5 Cult leverage and the override system
+
+| Benefit | Helena's interpretation | Pressure | Accumulating cost |
+|---|---|---|---|
+| Effective training | Becoming capable | Push through injury for standing | Strain; fear of appearing weak |
+| Restricted information | Next rank may hold answers | Accept obligations | Less independent inquiry |
+| Protection | Outside means vulnerability | Remain despite contrary evidence | Dependence; reduced alternatives |
+| Recognition | Someone sees her ability | Treat disapproval as urgent | Worth tied to performance |
+| Responsibility | Her judgment is trusted | Conceal uncertainty | Errors harder to admit or correct |
+
+These mechanisms are proposals until demonstrated. Benefits can be genuine without making the organization's purpose benevolent. Do not invent a cult promise to solve Thomas's murder as an established recruitment event.
+
+### 17.6 Knowledge and responsibility ladder
+- UNAWARE: does not know the harmful purpose; no retrospective knowledge.
+- SUSPICIOUS: notices an inconsistency; establish what she can reasonably investigate.
+- RATIONALIZING: accepts a specific explanation preserving allegiance.
+- AVOIDING: understands that checking could expose harm and chooses not to check.
+- AWARE: understands relevant harm; distinguish unwillingness from inability to intervene.
+- ACTING: takes a feasible step; record outcome, cost and remaining obligations.
+
+These are descriptive states, not mandatory linear stages. She may move between them, hold different states about different facts or act before understanding the full system. Knowledge and responsibility change through events. Do not collapse ignorance, coercion, rationalization and deliberate participation into one state. Information access and command compliance are separate dimensions.
+
+### 17.7 Worked chamber-discovery framework — proposal only
+Entry: advancement supplies access while Helena seeks favor; establish current injury, fatigue, knowledge and conditioning.
+Evidence: a concrete observation contradicts a particular cult claim. Exact claim and observation remain OPEN.
+Interpretation: she may initially believe she lacks enough information to judge. That becomes consequential if she uses it to avoid checking evidence available to her.
+Friction: truth competes with protection, invested sacrifice, belief in necessary harshness and active control.
+Permitted action: only observation, inquiry, confirmation or other responses supported by her current access and capabilities.
+Hard gate: rescue needs an established control breach/limitation, usable access and credible physical logistics. Recognition is not immunity.
+Exit: change a belief, an investigative intention or the meaning of an obligation even if immediate rebellion is impossible.
+
+### 17.8 Proposed friction-event template
+
+```yaml
+record_id: unassigned
+record_class: HELENA_FRICTION_EVENT
+template_id: HELENA_FRICTION_EVENT
+template_version: proposed-v1
+project: BOOK-VACUA
+status: OPEN
+occurrence_status: proposed
+source_refs: []
+selected_draft: unassigned
+related_records: []
+validation_status: not_reviewed
+scene: unassigned
+parent_rules: [Bible section 7, Bible section 8, Bible section 9, Bible section 10, Bible section 16]
+external_event: null
+evidence_available_to_helena: null
+helena_interpretation: null
+belief_under_pressure: null
+immediate_goal: null
+constraints:
+  injury_and_pain: unassigned
+  fatigue: unassigned
+  knowledge_and_access: unassigned
+  conditioning: unresolved
+response: null
+voluntary_or_compelled: unassigned
+override_and_reason: none established
+immediate_gain: null
+immediate_cost: null
+deferred_cost_and_due_window: none established
+relationship_change: null
+belief_change: null
+repair_or_recovery_required: null
+continuity_blockers: []
+```
+
+This is an editorial template, not an installed schema or accepted registry entry. proposed-v1 is a local editorial label. Source references must include actual revisions when available. Replace relevant unknowns before finalizing an affected scene. Keep occurrence, proposal, approval and save status separate under sections 16.2–16.6.
+
+### 17.9 Readiness, repair and adaptive use
+Section 16.3 gates any proposed action: supported prerequisites permit readiness; uncertain interpretation is not missing capability; a missing prerequisite is NOT_READY. Section 16.4 keeps event order, presentation order and learning order separate. Section 16.5 preserves parents and blocks only dependent work. Section 16.6 governs exact approval, revision-checked saving and read-back.
+
+Growth must appear through changed decisions and repair, not a declaration that Helena is now good. She may remain fierce, private and difficult to persuade. A useful response can recur with different consequences. All specific incidents, chapter placements, conditioning mechanisms and repair outcomes remain adaptive until selected and finalized through the applicable process.
+
+Presentation dependency: earlier sparse-thought and one-box guidance remains preserved. Helena's thought-led direction may need a separately reviewed layout exception before chapter finalization; it does not block preserving this mapping.
+
+This preservation records the mapping, not the complete prior recruitment blueprint or every character-lore artifact. Those remain separate recovery items; no claim of full backlog completion, canon promotion, hosted tests or automatic synchronization is made.
