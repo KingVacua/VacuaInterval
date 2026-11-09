@@ -20,8 +20,11 @@ jobs:
     env:
       DB_HYGIENE_ENV: test
       DB_HYGIENE_DATABASE: ${{ vars.DB_HYGIENE_DATABASE }}
-      DB_HYGIENE_REPORT_DIR: ${{ runner.temp }}/db-hygiene-reports
     steps:
+      - name: Resolve runner-scoped report directory
+        shell: bash
+        # runner.temp is not available in job-level env; export it per run.
+        run: echo "DB_HYGIENE_REPORT_DIR=$RUNNER_TEMP/db-hygiene-reports" >> "$GITHUB_ENV"
       - name: Check out reviewed revision
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
