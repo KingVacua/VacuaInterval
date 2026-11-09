@@ -40,3 +40,5 @@ jobs:
           PY
       - name: Exercise real durable write boundary
         run: python projects/BOOK-VACUA/transport/test_postgres_journal.py
+      - name: Exercise durable owner-scoped session registration
+        run: python projects/BOOK-VACUA/transport/test_postgres_sessions.py
