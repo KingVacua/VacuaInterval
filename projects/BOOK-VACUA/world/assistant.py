@@ -23,8 +23,8 @@ from .fields import all_lens_reviews
 
 # Default presences from the established story world
 DEFAULT_PRESENCES = [
-    {"id": "vacua", "kind": "person", "goals": ["survive", "tend_restaurant"],
-     "limits": ["cannot_fight"], "comfort": {"physical": "tired", "emotional": "unknown"}},
+    {"id": "vacua", "kind": "person", "goals": ["survive", "construction_work"],
+     "limits": ["pre-release_non_resistance_is_anchor_dependent"], "comfort": {"physical": "unknown", "emotional": "unknown"}},
     {"id": "rhoric", "kind": "animal_tiger", "goals": ["rest", "grow"],
      "comfort": {"physical": "unknown", "emotional": "unknown"}},
     {"id": "helena", "kind": "person", "goals": ["advance_in_cult", "find_vacua"],
@@ -62,7 +62,7 @@ def detect_entities(brief: str) -> List[str]:
     """Detect presence ids mentioned in a brief."""
     found = []
     for p in DEFAULT_PRESENCES:
-        if p["id"].lower() in brief.lower():
+        if re.search(r"\b" + re.escape(p["id"]) + r"\b", brief, re.IGNORECASE):
             found.append(p["id"])
     return found if found else ["vacua"]
 
@@ -97,15 +97,15 @@ def generate_chapter_structure(brief: str, entities: List[str],
     for i, ev in enumerate(events_sampled, 1):
         if ev.get("outcome") == "OCCURRED":
             beats.append({"beat": i, "type": ev.get("event_id", f"ev{i}"),
-                          "description": f"Event {ev.get('event_id')} occurs",
+                          "description": f"Simulation candidate {ev.get('event_id')}; NOT an established story occurrence",
                           "entities": entities})
         elif ev.get("outcome") == "NO_EVENT":
             beats.append({"beat": i, "type": "quiet",
-                          "description": "Nothing significant happens; ordinary time passes",
+                          "description": "Quiet simulation candidate; no selected story time advances",
                           "entities": entities})
     if not beats:
         beats.append({"beat": 1, "type": "quiet",
-                       "description": "Quiet chapter; world state advances",
+                       "description": "Quiet candidate; story clock remains unchanged",
                        "entities": entities})
     return {
         "schema": "BOOK-VACUA-CHAPTER-STRUCTURE/1",
@@ -128,7 +128,7 @@ class ChapterAssistant:
                         presences: Optional[List[Dict[str, Any]]] = None,
                         events: Optional[List[Dict[str, Any]]] = None,
                         seed: Any = 42, branch: str = "main", anchor: str = "",
-                        ticks: int = 1,
+                        ticks: int = 0,
                         lenses: Optional[List[str]] = None) -> Dict[str, Any]:
         """Create a chapter packet from a brief with minimal user input."""
         if not brief or not brief.strip():
@@ -161,6 +161,9 @@ class ChapterAssistant:
         # assemble packet
         packet = produce_story_packet(state, brief_data, sampled)
         packet["chapter_structure"] = structure
+        packet["simulation_only"] = True
+        packet["story_time_advanced"] = False
+        packet["field_reviews"] = field_reviews
         packet["delayed_effects_fired"] = fired
         packet["comfort_report"] = {pid: comfort(state, pid) for pid in state.presences}
 

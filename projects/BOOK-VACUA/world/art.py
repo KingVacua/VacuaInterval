@@ -9,6 +9,9 @@ It does not generate images, does not call external APIs, and does not
 publish anything. Output is an OPEN art proposal requiring review.
 """
 from __future__ import annotations
+from copy import deepcopy
+import hashlib
+import json
 from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional
 from .crypto import StoryVault
@@ -18,16 +21,16 @@ from .assistant import detect_entities
 # Established art direction (from WORKING-BIBLE visual direction records)
 ART_STYLE = {
     "medium": "graphic novel / comic panel",
-    "line_quality": "bold, expressive ink lines with varied weight",
+    "line_quality": "cinematic painterly realism; naturalistic anatomy and tactile weathered surfaces",
     "color_palette": {
-        "primary": "deep indigo and charcoal",
-        "accent": "amber and rust (Vacua's warmth)",
-        "spiritual": "violet and pale gold (divine/cult)",
-        "shadow": "heavy blacks with selective highlight",
+        "primary": "charcoal, storm-gray, earthy brown, aged gold and restrained ivory",
+        "accent": "selective warmth and purposeful ruby-red accents",
+        "spiritual": "only source-supported supernatural light",
+        "shadow": "soft directional light against deep shadows; preserve essential readability",
     },
-    "mood": "dark fantasy, intimate character moments, looming dread",
+    "mood": "scene-responsive emotional register; balance intimacy and scale, vulnerability and strength",
     "panel_style": "varied panel sizes; wide establishing shots; tight emotional close-ups",
-    "reference_note": "European graphic novel tradition with manga-influenced expression",
+    "reference_note": "BOV-VIS-001 and canon/BRAIN.md BOOK-VACUA-0001; likeness references must be inspected",
 }
 
 
@@ -43,41 +46,32 @@ class CharacterDesign:
     silhouette: str = ""         # distinctive silhouette description
 
 
-# Default character designs from established story
+# Source-backed working identity notes, not verified visual likeness references.
+# Unknown appearance/wardrobe stays unresolved instead of inheriting invented designs.
 DEFAULT_DESIGNS = [
     CharacterDesign(
         character_id="vacua",
-        physical="Lean, wiry build; dark hair, worn short; tired but alert eyes; calloused hands",
-        costume_default="Simple work clothes, rolled sleeves, apron when at restaurant",
-        costume_alt={"captivity": "ragged, restrained", "post-rescue": "layered, protective"},
-        expression_notes="Weary determination; rare genuine smile; suppressed pain",
-        color_association="amber/rust",
-        silhouette="narrow shoulders, forward-leaning posture",
+        physical="Working Bible section 1: shaved/bald head, dark skin, lean muscular build; ear piercings and recorded arm tattoos. Exact likeness requires approved reference.",
+        costume_default="UNKNOWN; select context-appropriate construction-work clothing from scene sources",
+        expression_notes="State follows the scene; overwork versus earlier low-fatigue notes remains OPEN",
     ),
     CharacterDesign(
         character_id="rhoric",
-        physical="Young tiger; striped coat still soft; eyes bright and watchful",
+        physical="Tiger; age and current scale require the selected thread anchor and source",
         costume_default="none (natural)",
-        expression_notes="curious head-tilt; watchful stillness; growing confidence",
-        color_association="warm orange with black stripes",
-        silhouette="low, compact feline shape; distinctive ear tufts",
+        expression_notes="Preserve sourced physical and awareness state; do not add ear tufts",
     ),
     CharacterDesign(
         character_id="helena",
-        physical="Athletic build; sharp features; hair tied back; determined carriage",
-        costume_default="Practical layered clothing for infiltration",
-        costume_alt={"cult": "ceremonial robes, concealed", "rescue": "gear-ready"},
-        expression_notes="focused intensity; conflicted loyalty; fierce protectiveness",
-        color_association="steel blue with violet accents",
-        silhouette="upright, balanced, ready stance",
+        physical="UNKNOWN; approved cover/reference required for likeness",
+        costume_default="UNKNOWN; scene-dependent, not universal cover clothing",
+        expression_notes="Preserve scene-specific motive, awareness and concealment",
     ),
     CharacterDesign(
         character_id="nephra",
-        physical="Composed bearing; ageless features; commanding presence",
-        costume_default="Elegant cult leadership attire",
-        expression_notes="maternal warmth masking calculation; controlled authority",
-        color_association="deep violet with gold",
-        silhouette="regal, imposing height",
+        physical="UNKNOWN; approved likeness reference required",
+        costume_default="UNKNOWN; source-bound role and situation",
+        expression_notes="Composed maternal presentation may conceal exploitation; verify scene source",
     ),
 ]
 
@@ -100,11 +94,11 @@ class SceneArtSpec:
 @dataclass
 class ArtDirection:
     """The project's art direction, applied consistently."""
-    style: Dict[str, Any] = field(default_factory=lambda: dict(ART_STYLE))
+    style: Dict[str, Any] = field(default_factory=lambda: deepcopy(ART_STYLE))
     character_designs: Dict[str, CharacterDesign] = field(default_factory=dict)
 
     def register_design(self, d: CharacterDesign) -> None:
-        self.character_designs[d.character_id] = d
+        self.character_designs[d.character_id] = deepcopy(d)
 
     def get_design(self, character_id: str) -> Optional[CharacterDesign]:
         return self.character_designs.get(character_id)
@@ -138,6 +132,9 @@ def generate_image_prompt(spec: SceneArtSpec, direction: ArtDirection) -> str:
         parts.append("Details: " + "; ".join(spec.visual_details))
     parts.append(f"Palette: {style['color_palette']['primary']} with {style['color_palette']['accent']} accents")
     parts.append(f"Line work: {style['line_quality']}")
+    parts.append("Opaque, non-explicit clothing; preserve approved likeness, injuries, dirt, possessions and knowledge. Unknowns are not permission to invent. Final lettering stays editable outside artwork")
+    if spec.continuity_notes:
+        parts.append("Continuity: " + "; ".join(spec.continuity_notes))
     return ". ".join(parts)
 
 
@@ -148,13 +145,15 @@ def scene_spec_from_chapter(chapter_packet: Dict[str, Any],
     structure = chapter_packet.get("chapter_structure", {})
     beats = structure.get("beats", [])
     specs = []
-    for i, beat in enumerate(beats):
+    chapter_id = chapter_packet.get("chapter_id") or hashlib.sha256(
+        json.dumps(chapter_packet, sort_keys=True).encode()).hexdigest()[:16]
+    for i, beat in enumerate(beats, start=scene_index):
         spec = SceneArtSpec(
-            scene_id=f"scene-{chapter_packet.get('tick', 0)}-{i}",
+            scene_id=f"{chapter_id}-scene-{i}",
             chapter_ref=structure.get("title_hint", "")[:60],
             characters_present=beat.get("entities", []),
             composition=beat.get("composition", "medium shot, eye level"),
-            mood=beat.get("mood", ART_STYLE["mood"]),
+            mood=beat.get("mood", direction.style["mood"]),
             key_action=beat.get("description", ""),
         )
         # continuity notes from character designs
@@ -214,7 +213,11 @@ class ArtPipeline:
 
 def concurrent_chapter_and_art(passphrase: str, brief: str, sources: List[str],
                                  seed: Any = 42) -> Dict[str, Any]:
-    """Produce a chapter packet AND art package concurrently, both encrypted."""
+    """Legacy name: produce dependent chapter then art packages, both encrypted.
+
+    Art depends on the chapter packet, so this is coupled, NOT concurrent execution.
+    Use world.production for source-bound prose, panels and Perplexity round trips.
+    """
     from .assistant import ChapterAssistant
     chapter_asst = ChapterAssistant(passphrase)
     art_pipe = ArtPipeline(passphrase)
@@ -229,5 +232,6 @@ def concurrent_chapter_and_art(passphrase: str, brief: str, sources: List[str],
     return {
         "chapter": ch_result,
         "art": art_result,
-        "concurrent": True,
+        "concurrent": False,
+        "coupled": True,
     }

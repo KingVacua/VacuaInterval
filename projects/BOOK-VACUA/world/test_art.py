@@ -85,7 +85,8 @@ class ArtTests(unittest.TestCase):
 
     def test_concurrent_chapter_and_art(self):
         r = concurrent_chapter_and_art(PASS, "Vacua and Rhoric rest at the restaurant", ["src"])
-        self.assertTrue(r["concurrent"])
+        self.assertFalse(r["concurrent"])
+        self.assertTrue(r["coupled"])
         self.assertEqual(r["chapter"]["status"], "OPEN_PROPOSAL_ENCRYPTED")
         self.assertEqual(r["art"]["status"], "OPEN_ART_PROPOSAL_ENCRYPTED")
         self.assertGreaterEqual(r["art"]["num_scenes"], 1)

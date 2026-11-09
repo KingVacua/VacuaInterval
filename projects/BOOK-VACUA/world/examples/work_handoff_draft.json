@@ -1,0 +1,87 @@
+{
+  "package_id": "E001-WORK-HANDOFF-STUDY-ee410fab6eea4cac",
+  "prose": "# The Work Handoff\n\nOPEN prose and staging proposal, based on the existing work-handoff scene. This is a short scene study, not a selected occurrence, final chapter or ten-page edition. Dialogue beyond the preserved sample lines is newly proposed.\n\nVacua had reached the part of the work period where every remaining task seemed to belong to someone on their way out.\n\nHe kept his attention on the handoff. Two records lay beside each other. They concerned the same materials. They did not describe them the same way.\n\nHe read the first entry again, then the second. The mismatch did not become clearer because someone wanted an answer quickly.\n\n“Is this what you passed along?” the person receiving the handoff asked the coworker.\n\nThe coworker looked at the records. “That's what I was given.”\n\nVacua could have pointed to the difference and left it there. Whoever owned the handoff could decide what to do next. He had work of his own to finish, and time after that which he had already begun thinking of as his.\n\nHe moved the records beside one another instead of taking them away.\n\n“These two don't match.”\n\nThe recipient leaned closer. The coworker stopped explaining long enough to look where Vacua indicated.\n\nHe showed them the change in description. He did not tell them which record was right. That was still a question, and making it someone else's fault would not answer it.\n\n“Can you sort it out?”\n\nVacua let the request sit between them for a moment.\n\n“I can show you where it changes. Are you asking me to stay?”\n\nThe question made the shape of the favor visible. Not an accusation. Not a promise to take over everything that remained.\n\n“Long enough to make this clear.”\n\nHe looked back at the two records. “Then let's start with what we know.”\n\nThey worked through the difference. The useful part was smaller than the conversation had made it seem: identify what conflicted, stop treating both accounts as if they said the same thing, and leave the decision with the person responsible for it. Nothing about the materials became safe, accepted or verified just because the wording was easier to understand.\n\nThe coworker no longer had to defend an answer nobody had yet established. The handoff recipient had a question that could actually be followed up.\n\n“All right. We can move this on.”\n\nThe words were addressed to the group. Another part of the handoff was already asking for attention.\n\nVacua made sure his part was finished. He did not wait for someone to explain what it had been worth.\n\nWhen he stepped away, the work period had taken more of his personal time than he had meant to give it. No clock was needed to make that much true in this proposed version.\n\nHe paused before deciding what to do with the rest.\n\n[End of OPEN excerpt. The next activity, elapsed minutes, physical fatigue and any relationship consequence remain unselected.]",
+  "source_refs": ["vacua-work", "handoff-scene"],
+  "panels": [
+    {
+      "id": "E001-P01-N01", "page": 1,
+      "description": "OPEN staging: Vacua remains with an unfinished construction-work handoff while others are preparing to conclude.",
+      "entities": ["vacua"], "source_refs": ["vacua-work", "handoff-scene", "visual-style", "panel-protocol"],
+      "depends_on": [], "setting": "Construction context; exact site, season and work-end clock unresolved.",
+      "composition": "Establish work geography and Vacua's attention without turning coworkers into villains.",
+      "lighting": "Select source-accountable lighting after site and time are established.",
+      "continuity": "No injury, numerical fatigue, powers or police connection introduced.",
+      "reference_use": "Approved Vacua likeness image and selected workwear required before full-character rendering.",
+      "lettering": [], "unknowns": ["Recovered likeness not yet adapted/reviewed for this panel", "Site and clothing not selected"],
+      "state_changes": []
+    },
+    {
+      "id": "E001-P01-N02", "page": 1,
+      "description": "OPEN object-only visual study: two provisional handoff sheets concern the same materials but carry an unresolved discrepancy. No exact technical entry is invented.",
+      "entities": [], "source_refs": ["handoff-scene", "visual-style", "panel-protocol"],
+      "depends_on": [],
+      "setting": "Tightly cropped, unbranded work surface. Background remains nonspecific; no real employer or identifiable site.",
+      "composition": "Close overhead three-quarter insert of two off-white paper sheets side by side. Subordinate tactile surface; paper edges guide the eye toward the paired entry areas. No people, faces, hands, logos or typography. Leave calm negative space for an editable caption outside the image.",
+      "lighting": "Proposed neutral soft work-light from upper left; coherent contact shadows to lower right. This is a studio-like visual study, not an assertion of in-story time, weather or installed fixtures.",
+      "continuity": "No exact counts, signatures, authoritative form text, injuries, special equipment or new story facts. Blank/abstract form areas are placeholders pending research.",
+      "reference_use": "Object-only concept; no likeness reference is needed because no person is depicted. Approved palette and tactile painterly treatment only.",
+      "lettering": [{"speaker": "vacua", "text": "These two don't match.", "kind": "dialogue"}],
+      "unknowns": [], "state_changes": []
+    },
+    {
+      "id": "E001-P01-N03", "page": 1,
+      "description": "OPEN staging: Vacua looks from the records toward the unnamed coworker before speaking; distinguish visible attention from private thoughts.",
+      "entities": ["vacua"], "source_refs": ["handoff-scene", "visual-style", "panel-protocol"],
+      "depends_on": ["E001-P01-N01", "E001-P01-N02"],
+      "setting": "Same selected handoff context as panel one.",
+      "composition": "Medium reaction, Vacua primary; coworker peripheral and not humiliated.",
+      "lighting": "Carry the established sources from panel one; do not add decorative magical rim light.",
+      "continuity": "Coworker is an unnamed proposed role. No new recurring character biography.",
+      "reference_use": "Vacua likeness and approved counterpart design required.",
+      "lettering": [{"speaker": "vacua", "text": "I can show you where it changes.", "kind": "dialogue"}],
+      "unknowns": ["Recovered likeness not yet adapted/reviewed for this panel", "Supporting role design unresolved"], "state_changes": []
+    },
+    {
+      "id": "E001-P02-N01", "page": 2,
+      "description": "OPEN staging: Vacua asks the responsible person whether clarification means staying. Helping is a bounded choice.",
+      "entities": ["vacua"], "source_refs": ["handoff-scene", "visual-style", "panel-protocol"],
+      "depends_on": ["E001-P01-N03"], "setting": "Same work context; no exact elapsed time asserted.",
+      "composition": "Conversation framing; protect expression and the space between request and reply.",
+      "lighting": "Preserve selected scene light; no mood-driven unexplained color source.",
+      "continuity": "No permanent authority role, guilt or malicious motive is established.",
+      "reference_use": "Likeness and recipient role must be selected.",
+      "lettering": [{"speaker": "vacua", "text": "Are you asking me to stay?", "kind": "dialogue"}],
+      "unknowns": ["Recovered likeness not yet adapted/reviewed for this panel", "Who owns the handoff is unresolved"], "state_changes": []
+    },
+    {
+      "id": "E001-P02-N02", "page": 2,
+      "description": "OPEN staging: record discrepancy becomes understandable enough for the responsible person to choose a next step, without inventing technical expertise or safety clearance.",
+      "entities": ["vacua"], "source_refs": ["handoff-scene", "panel-protocol", "visual-style"],
+      "depends_on": ["E001-P02-N01", "E001-P01-N02"], "setting": "Same work context.",
+      "composition": "Hands/record relationship and quiet group attention; no triumphant hero reveal.",
+      "lighting": "Coherent existing light and paper contact shadows.",
+      "continuity": "Difference is clarified, not a major construction or management failure magically solved.",
+      "reference_use": "Hands, wardrobe, role designs and exact record context need review.",
+      "lettering": [{"speaker": "vacua", "text": "Then let's start with what we know.", "kind": "dialogue"}],
+      "unknowns": ["Exact credible materials-record context unresolved", "Wardrobe and hands reference unresolved"],
+      "state_changes": []
+    },
+    {
+      "id": "E001-P02-N03", "page": 2,
+      "description": "OPEN staging: Vacua departs after helping; his personal time is reduced, without selecting the next activity.",
+      "entities": ["vacua"], "source_refs": ["handoff-scene", "visual-style", "panel-protocol"],
+      "depends_on": ["E001-P02-N02"], "setting": "Worksite exit geography still unselected.",
+      "composition": "Quiet departure; end on a pause rather than sainthood or defeat.",
+      "lighting": "No unsupported sunset, season or exact clock change.",
+      "continuity": "No missed call, unpaid-work assertion, injury, skipped meal or police suspicion added.",
+      "reference_use": "Approved full silhouette and workwear required.",
+      "lettering": [], "unknowns": ["Exit geography and likeness unresolved"],
+      "state_changes": [{
+        "entity": "vacua", "field": "personal_time", "before": "UNKNOWN intended amount",
+        "after": "PROPOSED less than intended; no numeric duration selected",
+        "cause": "In this draft alternative only, he stays to help clarify the record discrepancy.",
+        "source_refs": ["handoff-scene"]
+      }]
+    }
+  ]
+}

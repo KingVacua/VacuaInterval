@@ -81,9 +81,9 @@ structure), advances world time, and encrypts everything.
 `test_kernel.py` (21) + `test_pipeline.py` (7) + `test_crypto.py` (13) + `test_assistant.py` (11) = 52 tests.
 
 ## Art pipeline (`art.py`)
-Runs concurrently with chapter production. As chapters are produced, art
-specs, character designs, scene compositions, and image-generation prompts
-are generated in parallel, all encrypted.
+Produces art specs after chapter outlines, all encrypted. The legacy helper
+name is retained for compatibility; execution is coupled, not concurrent.
+It does not render or inspect images.
 ```python
 from world.art import concurrent_chapter_and_art
 r = concurrent_chapter_and_art(passphrase, brief, sources)
@@ -94,4 +94,13 @@ Maintains consistent art style (ART_STYLE) and character designs
 (DEFAULT_DESIGNS) across the entire build.
 
 ## Tests
-52 + 10 art = 62 tests total.
+52 + 10 legacy art tests. See `test_production.py` for the production-loop suite.
+
+## Source-bound chapter, art and Perplexity feedback
+
+Use `world.production` for actual prose/panel packaging, bounded Git source
+snapshots, art job readiness, asset inspections, revision dependency tracking,
+replay-safe feedback and portable handoff. See [PRODUCTION.md](PRODUCTION.md).
+Perplexity performs drafting and image generation through its available tools;
+the module does not invent prose or run background sync. Exports remain OPEN,
+and plaintext model processing is explicitly distinguished from local encryption.
