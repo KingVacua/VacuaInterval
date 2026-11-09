@@ -1,9 +1,9 @@
-"""Story Council: a deterministic, auditable debate over OPEN story decisions.
+"""Story Council: a deterministic preference ranking over OPEN story decisions.
 
-Six advocate lenses argue over declared options. Each lens scores an option only
-from attributes the option declares (no hidden inference), states a rationale,
-and may object. The council ranks options, records the strongest dissent and
-surfaces "intrigue seeds": new hooks an option opens for world, character or art.
+Six weighted lenses score subjective attributes supplied by the caller. This is
+not independent debate, a measured quality estimate, or source verification.
+Written alternatives, counterarguments and review evidence must be supplied
+separately. Source references here are attribution strings, not verified facts.
 
 Authority boundary: the council may produce a WORKING_SELECTION when the user's
 editorial delegation (BOOK-VACUA-EDITORIAL-20261105-A) applies. It never emits
@@ -93,7 +93,10 @@ def debate(q: Question, delegated: bool = True) -> dict:
     card = {
         "question_id": q.question_id,
         "prompt": q.prompt,
-        "unblocks": q.blocks,
+        "affected_panels": q.blocks,
+        "unblocks": [],  # compatibility key: scores never clear production gates
+        "review_gate": "NOT_CHECKED",
+        "method": "SUBJECTIVE_WEIGHTED_PREFERENCE",
         "status": status,
         "selection": winner,
         "selection_summary": by_id[winner].summary,
@@ -105,7 +108,7 @@ def debate(q: Question, delegated: bool = True) -> dict:
         "risks": by_id[winner].risks,
         "source_refs": by_id[winner].source_refs,
         "intrigue_seeds": seeds,
-        "authority": "Working editorial selection only. Canon LOCK/RETIRE requires Vacua.",
+        "authority": "Working editorial selection only. No art, reader, release or canon gate is cleared. Canon LOCK/RETIRE requires Vacua.",
     }
     card["digest"] = hashlib.sha256(
         json.dumps(card, sort_keys=True).encode()).hexdigest()
@@ -121,8 +124,10 @@ def load_docket(path: str) -> List[Question]:
 
 def run_docket(path: str, delegated: bool = True) -> dict:
     cards = [debate(q, delegated) for q in load_docket(path)]
-    unblocked = sorted({p for c in cards if c["status"] == "WORKING_SELECTION" for p in c["unblocks"]})
-    return {"cards": cards, "panels_unblocked": unblocked,
+    candidates = sorted({p for c in cards if c["status"] == "WORKING_SELECTION" for p in c["affected_panels"]})
+    return {"cards": cards, "panels_unblocked": [],
+            "panels_with_working_choices": candidates,
+            "requires_evidence_review": True,
             "needs_vacua": [c["question_id"] for c in cards if c["status"] == "NEEDS_VACUA"]}
 
 

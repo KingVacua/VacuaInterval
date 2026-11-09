@@ -9,11 +9,17 @@ def opt(i, **kw):
     return Option(i, i, a, ["src"], [f"seed-{i}"])
 
 class CouncilTests(unittest.TestCase):
-    def test_docket_unblocks_all_five_panels(self):
+    def test_docket_suggests_choices_without_unblocking_panels(self):
         r = run_docket(os.path.join(HERE, "examples", "council_docket.json"))
         self.assertEqual(r["needs_vacua"], [])
         for p in ["E001-P01-N01","E001-P01-N03","E001-P02-N01","E001-P02-N02","E001-P02-N03"]:
-            self.assertIn(p, r["panels_unblocked"])
+            self.assertIn(p, r["panels_with_working_choices"])
+        self.assertEqual(r["panels_unblocked"], [])
+        self.assertTrue(r["requires_evidence_review"])
+        for card in r["cards"]:
+            self.assertEqual(card["unblocks"], [])
+            self.assertEqual(card["review_gate"], "NOT_CHECKED")
+            self.assertEqual(card["method"], "SUBJECTIVE_WEIGHTED_PREFERENCE")
     def test_never_locks(self):
         r = run_docket(os.path.join(HERE, "examples", "council_docket.json"))
         for c in r["cards"]:
