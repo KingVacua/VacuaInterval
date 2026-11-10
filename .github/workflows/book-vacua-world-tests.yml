@@ -1,26 +1,27 @@
-name: book-vacua-world-tests
+name: BOOK-VACUA World Kernel Tests
 on:
-  push:
-    branches: ["book-vacua/**"]
-    paths:
-      - "projects/BOOK-VACUA/**"
-      - ".github/workflows/book-vacua-world-tests.yml"
   pull_request:
-    paths:
-      - "projects/BOOK-VACUA/**"
-      - ".github/workflows/book-vacua-world-tests.yml"
+  push:
+    branches: [main]
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
   test:
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: projects/BOOK-VACUA
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          python-version: "3.11"
-      - name: Living-world module tests
-        run: python -m unittest world.test_living_world world.test_tech world.test_relics world.test_token_docket -v
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.13'
+      - name: Install world dependencies
+        run: pip install -r projects/BOOK-VACUA/world/requirements.txt
+      - name: Run world tests
+        run: |
+          python -m unittest discover -s projects/BOOK-VACUA -p 'test_kernel.py' -v
+          python -m unittest discover -s projects/BOOK-VACUA -p 'test_pipeline.py' -v
+          python -m unittest discover -s projects/BOOK-VACUA -p 'test_crypto.py' -v
+          python -m unittest discover -s projects/BOOK-VACUA -p 'test_assistant.py' -v
+          python -m unittest discover -s projects/BOOK-VACUA -p 'test_art.py' -v
