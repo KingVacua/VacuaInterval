@@ -1,0 +1,24 @@
+name: CI response package checks
+on:
+  pull_request:
+  push:
+    branches: [main, automation/ci-failure-response-20261110]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ci-response-check-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Validate response package
+        run: |
+          python3 -m unittest discover -s ops/ci-response/tests -v
+          python3 -m py_compile ops/ci-response/report.py
+          bash -n ops/ci-response/retry.sh

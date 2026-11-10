@@ -1,0 +1,47 @@
+name: CI regression revert proposal
+on:
+  workflow_dispatch:
+    inputs:
+      regression_sha:
+        description: Current main tip full SHA; patch only, never pushes
+        required: true
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: ci-regression-revert
+  cancel-in-progress: false
+jobs:
+  propose:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Generate isolated revert proposal
+        env:
+          REGRESSION_SHA: ${{ inputs.regression_sha }}
+        run: |
+          [[ "$REGRESSION_SHA" =~ ^[0-9a-f]{40}$ ]]
+          test "$(git rev-parse HEAD)" = "$REGRESSION_SHA"
+          test -z "$(git status --porcelain)"
+          read -ra parents <<< "$(git rev-list --parents -n 1 HEAD)"
+          test "${#parents[@]}" -eq 2
+          tmp=$(mktemp -d)
+          cleanup() { git worktree remove --force "$tmp/tree" >/dev/null 2>&1 || true; rm -rf "$tmp"; }
+          trap cleanup EXIT
+          git worktree add --detach "$tmp/tree" HEAD
+          git -C "$tmp/tree" -c user.name=ci-response -c user.email=ci-response@invalid revert --no-commit "$REGRESSION_SHA"
+          mkdir -p evidence
+          git -C "$tmp/tree" diff --cached --binary > evidence/revert-proposal.patch
+          test -s evidence/revert-proposal.patch
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: revert-proposal-${{ github.run_id }}
+          path: evidence/revert-proposal.patch
+          retention-days: 7
+          if-no-files-found: error

@@ -1,0 +1,61 @@
+name: CI response reusable check
+on:
+  workflow_call:
+    inputs:
+      test_script:
+        required: true
+        type: string
+      transient_exit_codes:
+        default: ''
+        type: string
+      npm_lock_check:
+        default: false
+        type: boolean
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Validate npm lock integrity (optional)
+        if: inputs.npm_lock_check
+        run: |
+          test -f package.json
+          test -f package-lock.json
+          before=$(sha256sum package-lock.json | cut -d' ' -f1)
+          npm ci --ignore-scripts --no-audit --no-fund
+          test "$before" = "$(sha256sum package-lock.json | cut -d' ' -f1)"
+          git diff --exit-code -- package.json package-lock.json
+      - name: Run retry-safe script
+        env:
+          SCRIPT: ${{ inputs.test_script }}
+          TRANSIENT_EXIT_CODES: ${{ inputs.transient_exit_codes }}
+        run: |
+          [[ "$SCRIPT" =~ ^ci/[a-zA-Z0-9_/-]+\.sh$ ]]
+          test -f "$SCRIPT"
+          bash ops/ci-response/retry.sh -- bash "$SCRIPT"
+      - name: Tag recovered attempt
+        if: always()
+        run: |
+          if test -f evidence/flake-candidate.txt; then
+            echo '::warning title=flake-candidate::Retry recovered; investigate before quarantining tests.'
+          fi
+      - name: Collect checksums
+        if: always()
+        run: |
+          mkdir -p evidence
+          printf '%s\n' "$GITHUB_SHA" > evidence/commit.txt
+          printf '%s:%s\n' "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" > evidence/provenance.txt
+          find evidence -maxdepth 1 -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > evidence/SHA256SUMS
+      - name: Archive diagnostics
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: ci-evidence-${{ github.run_id }}-${{ github.run_attempt }}
+          path: evidence/
+          retention-days: 7
+          if-no-files-found: error
