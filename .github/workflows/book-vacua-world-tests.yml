@@ -23,4 +23,4 @@ jobs:
         with:
           python-version: "3.11"
       - name: Living-world module tests
-        run: python -m unittest world.test_living_world world.test_tech world.test_relics -v
+        run: python -m unittest world.test_living_world world.test_tech world.test_relics world.test_token_docket -v

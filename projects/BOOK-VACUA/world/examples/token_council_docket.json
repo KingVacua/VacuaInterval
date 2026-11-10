@@ -1,0 +1,22 @@
+{"questions": [
+ {"question_id": "Q5-TOKEN-CUSTODY",
+  "prompt": "How the tally token left record-keeping custody and reached the apprentice's family",
+  "blocks": [],
+  "options": [
+   {"option_id": "A-site-lead-lineage", "summary": "The token passed through the site lead's earlier record-keeping work.",
+    "attributes": {"source_support": 0.6, "low_invention": 0.5, "character_reveal": 0.8, "visual_strength": 0.5, "readability": 0.7, "intrigue": 0.7},
+    "source_refs": ["contexts/BOOK-VACUA/scenes/VACUA-PRECAPTURE-WORK-HANDOFF.md", "COUNCIL-DECISIONS.json Q2"],
+    "intrigue_seeds": ["The site lead knows more about the token than he says"],
+    "risks": ["Makes the site lead a recurring character"]},
+   {"option_id": "B-custody-unexplained", "summary": "Custody stays unexplained; only the marks and the keepsake exist.",
+    "attributes": {"source_support": 0.7, "low_invention": 0.9, "character_reveal": 0.4, "visual_strength": 0.5, "readability": 0.6, "intrigue": 0.5},
+    "source_refs": ["COUNCIL-DECISIONS.json Q4"],
+    "intrigue_seeds": ["The gap itself becomes the mystery"],
+    "risks": ["May feel like a dodge if never paid off"]},
+   {"option_id": "C-ity-records-origin", "summary": "The token began in Ity record-keeping, mirroring Nephra's control of records.",
+    "attributes": {"source_support": 0.5, "low_invention": 0.3, "character_reveal": 0.5, "visual_strength": 0.7, "readability": 0.5, "intrigue": 0.9},
+    "source_refs": ["COUNCIL-STATUS-20261109.md intrigue seeds"],
+    "intrigue_seeds": ["A direct thread from a side detail to the Ity cult"],
+    "risks": ["Ties the cult in too early and may over-explain the marks"]}
+  ]}
+]}
