@@ -1,15 +1,15 @@
 name: CI incident reporting
 on:
-  workflow_run:
-    workflows: [CI response package checks, Project retry-safe CI, Project security scan]
-    types: [completed]
+  schedule:
+    - cron: '11,26,41,56 * * * *'
+  workflow_dispatch:
 permissions: {}
 concurrency:
-  group: ci-incident-${{ github.event.workflow_run.id }}
+  group: ci-incident-poll-main
   cancel-in-progress: false
 jobs:
   report:
-    if: github.event.workflow_run.conclusion == 'failure' || github.event.workflow_run.conclusion == 'timed_out'
+    if: github.repository == 'KingVacua/VacuaInterval' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -21,7 +21,9 @@ jobs:
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
-      - name: Report authoritative metadata only
+      - name: Test polling boundaries before publication
+        run: python3 -m unittest discover -s ops/ci-response/tests -v
+      - name: Poll trusted main workflow metadata
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
@@ -30,8 +32,8 @@ jobs:
           WEBHOOK_URL: ${{ secrets.CI_INCIDENT_WEBHOOK_URL }}
           WEBHOOK_SECRET: ${{ secrets.CI_INCIDENT_WEBHOOK_SECRET }}
           INCIDENT_ASSIGNEE: ${{ vars.CI_INCIDENT_ASSIGNEE }}
-        run: python3 ops/ci-response/report.py
-      - name: Preserve response diagnostics
+        run: python3 ops/ci-response/poll.py
+      - name: Preserve polling diagnostics
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
