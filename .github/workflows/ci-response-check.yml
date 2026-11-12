@@ -11,14 +11,15 @@ concurrency:
   cancel-in-progress: true
 jobs:
   test:
+    name: CI response package validation
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
-      - name: Validate response package
+      - name: Validate response package and release monitor
         run: |
           python3 -m unittest discover -s ops/ci-response/tests -v
-          python3 -m py_compile ops/ci-response/report.py
+          python3 -m py_compile ops/ci-response/report.py ops/ci-response/poll.py ops/ci-response/release_monitor.py
           bash -n ops/ci-response/retry.sh
