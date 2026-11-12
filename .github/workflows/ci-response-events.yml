@@ -9,7 +9,10 @@ concurrency:
   cancel-in-progress: false
 jobs:
   report:
-    if: github.repository == 'KingVacua/VacuaInterval' && github.ref == 'refs/heads/main'
+    # Repository/organization variable: never rely on an environment variable here.
+    # Missing or false means reporting is skipped, not operationally validated.
+    if: github.repository == 'KingVacua/VacuaInterval' && github.ref == 'refs/heads/main' && vars.CI_POLLING_ENABLED == 'true'
+    environment: polling-runtime
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
