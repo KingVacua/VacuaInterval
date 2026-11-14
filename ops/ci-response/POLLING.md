@@ -1,15 +1,9 @@
-# Trusted-main polling correction
+# Destination-bound trusted-main polling
 
-Proposed value: preserve incident reporting without the prohibited privileged completion trigger.
+Proposed value: report eligible failures only at a reviewed inbox, without rerouting or blind replay.
 
-This document supersedes workflow_run activation instructions in RUNBOOK.md. The original report.py is reused unchanged through a locally generated metadata envelope populated by authoritative GitHub API responses. No failed-branch code, artifacts or logs are downloaded.
+poll.py now calls report.process directly: no workflow_run trigger, temporary event envelope, per-run directory switching, dynamic issue creation or optional delivery fan-out. Disabled/invalid policy fails preflight before polling or output. Source selection remains installed watched paths, completed failure/timed_out, main, same repository, push/manual/schedule; the 24-hour creation/update window is incomplete coverage.
 
-ci-response-events.yml now supports schedule and workflow_dispatch only, with a main-only job guard and a fixed non-cancelling concurrency group. It checks out trusted github.sha. The poller watches explicit workflow paths, same-repository main-branch failures, and push/manual/schedule source events only. PR-only failures are not notified by this main-only policy; their native checks remain visible. Example project workflow paths must still be mapped to installed standalone workflows.
+One approved open non-PR issue is the business destination. Numeric owner/repository identity, source attempt/SHA, request digest and receipt identity are checked. Same-inbox intent comments and declared diagnostic storage are explicit supporting sinks. Exact existing result means VERIFIED without repost. Intent without verified result means UNKNOWN and holds the batch. A lost result response may reconcile from the exact existing result; it must not cause a new blind send. Legacy delivery markers are not authorization for this inbox.
 
-Every nominal fifteen minutes, or on manual dispatch from main, the poller examines runs created in the preceding 24 hours and whose metadata was updated in that window. Long-running or old rerun incidents outside the creation window are not covered. API listing failures fail visibly. This is a bounded incident poller, not complete archival reconciliation. GitHub scheduling can be delayed.
-
-After reporter completion and an authoritative attempt recheck, a bot-owned issue comment records the run-and-attempt delivery marker. Subsequent polls skip marked deliveries. A partial delivery failure does not create a marker and is retried at the next poll. A crash after external delivery but before marking can cause duplicate messages; webhook receivers must deduplicate. Configuration absent on first successful report is considered disabled, not pending; adding a channel later does not replay already marked incidents.
-
-Source diagnostic artifacts and incident issue logic remain unchanged. Per-run responder metadata is archived beneath response-output. Secrets, actual scanner mapping, caller setup and required repository reviews remain prerequisites. Nothing changes security policy, resets branches, merges this PR, or configures live credentials.
-
-Validation: package CI now discovers test_poll.py alongside retry tests. Check GitHub results after committing; no successful CI result is claimed by preparing this patch. Scheduled reporting activates only after reviewed merge to main.
+This intentionally removes issue-per-failure creation, assignments, labels, Slack/webhooks and automatic replay after partial delivery. Clear legacy channel configuration through authorized settings changes; otherwise preflight blocks. Do not automatically migrate old incidents. Require one authorized writer: workflow concurrency is not a cross-workflow lock or exactly-once guarantee. Run current tests/security review and use POLLING-ACTIVATION.md; preparation is not activation or hosted proof.
