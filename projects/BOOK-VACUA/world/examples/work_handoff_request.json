@@ -1,0 +1,47 @@
+{
+  "chapter_id": "E001-WORK-HANDOFF-STUDY",
+  "title": "The Work Handoff: OPEN scene study",
+  "brief": "Develop the existing OPEN construction work-handoff proposal into a short prose excerpt and a two-page, six-panel study. This is not the chosen Chapter One opening or a full ten-page edition. Keep all new dialogue and staging explicitly proposed.",
+  "anchor": "Vacua thread, before capture. Exact chapter position, calendar, clock, fatigue and elapsed minutes UNKNOWN.",
+  "source_commit": "59b59caf423cc4e0c8fea7187ff475d79f5ab5cc",
+  "sources": [
+    {
+      "id": "vacua-work",
+      "path": "projects/BOOK-VACUA/WORKING-BIBLE.md",
+      "quote": "Vacua is a martial artist whose main job is construction laborer."
+    },
+    {
+      "id": "handoff-scene",
+      "path": "contexts/BOOK-VACUA/scenes/VACUA-PRECAPTURE-WORK-HANDOFF.md",
+      "quote": "Near the end of a construction work period, Vacua notices that two handoff records describe the same materials differently.\n\nA coworker is about to be blamed for the discrepancy.\n\nVacua can point out the inconsistency and leave the unresolved issue with the responsible person. Instead, he chooses to spend additional time explaining what he noticed and helping clarify the record.\n\nThe immediate problem becomes smaller. His remaining personal time does too.\n\nThis entire incident is proposed, not an established occurrence."
+    },
+    {
+      "id": "visual-style",
+      "path": "canon/BRAIN.md",
+      "quote": "The approved recurring visual direction for The Book of Vacua is cinematic painterly realism: naturalistic anatomy, weathered tactile surfaces, atmospheric depth, and soft directional light against deep shadows. Use charcoal, storm-gray, earthy brown, aged gold, and restrained ivory, with selective warmth, luminous highlights, and purposeful ruby-red accents. Preserve approved character likeness and design continuity; adapt lighting, palette, and composition to each scene rather than making every image identical."
+    },
+    {
+      "id": "panel-protocol",
+      "path": "contexts/BOOK-VACUA/visual/SCENE-ORCHESTRATION.md",
+      "quote": "Every panel links to a story passage/beat and its source revision. Never invent injuries, possessions, weather, knowledge, powers or events merely to complete an image brief. Missing essential evidence blocks readiness; nonessential unknowns remain explicitly unresolved. Narrative priority drives graphics, not the reverse."
+    }
+  ],
+  "open_questions": [
+    "This study is OPEN and does not select an occurrence, establish Chapter One order or advance live story time.",
+    "Select a credible construction handoff context before finalizing technical wording; no safety-critical problem is casually solved.",
+    "The fatigue conflict remains unresolved. Do not assign a numerical fatigue level or diagnose Vacua.",
+    "Cover and two user-designated likeness references were recovered from the main-character thread. Identity-critical panels still need scene-specific likeness, role and wardrobe review; recovery is not new-design approval.",
+    "The coworker and responsible person remain unnamed proposed roles, not new recurring canon characters.",
+    "Exact work-end time, next activity, travel and employment/pay conditions are not established.",
+    "The ten-page edition, cover/credits treatment, lettering, platform exports and actual reader tests remain unfinished."
+  ],
+  "incoming_state": {
+    "vacua": {
+      "wardrobe": "UNKNOWN construction-work context; actual clothing not selected",
+      "injuries": "UNKNOWN; do not invent visible wounds",
+      "fatigue": "UNKNOWN; source conflict OPEN",
+      "personal_time": "UNKNOWN intended amount",
+      "knowledge": "No new supernatural or cult information established"
+    }
+  }
+}
