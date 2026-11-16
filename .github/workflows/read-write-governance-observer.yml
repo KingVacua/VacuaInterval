@@ -1,0 +1,109 @@
+name: Read-Write Governance Observer
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '11,26,41,56 * * * *'
+
+permissions: {}
+
+concurrency:
+  group: governance-observer
+  cancel-in-progress: false
+
+jobs:
+  observe:
+    if: github.repository == 'KingVacua/VacuaInterval' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPOSITORY: ${{ github.repository }}
+      DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+    steps:
+      - name: Observe recent default-branch runs without remediation
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import datetime as dt
+          import json
+          import os
+          import subprocess
+          import sys
+
+          now = dt.datetime.now(dt.timezone.utc)
+          cutoff = now - dt.timedelta(hours=24)
+          report = {
+              'schema_version': '1',
+              'mode': 'OBSERVE',
+              'execution_authorized': False,
+              'business_mutation_attempted': False,
+              'evaluated_at': now.isoformat(),
+              'scope': 'Up to 300 recent repository runs; default-branch pushes created within 24 hours',
+              'coverage': 'INCOMPLETE',
+              'findings': [],
+          }
+          failed = False
+          try:
+              runs = []
+              for page in range(1, 4):
+                  result = subprocess.run(
+                      ['gh', 'api', '--method', 'GET',
+                       f"repos/{os.environ['REPOSITORY']}/actions/runs?per_page=100&page={page}"],
+                      check=True, capture_output=True, text=True, timeout=30,
+                  )
+                  batch = json.loads(result.stdout)['workflow_runs']
+                  runs.extend(batch)
+                  if len(batch) < 100:
+                      report['coverage'] = 'COMPLETE_FOR_DECLARED_SCOPE'
+                      break
+              for run in runs:
+                  if run.get('path') == '.github/workflows/read-write-governance-observer.yml':
+                      continue
+                  if run.get('event') != 'push' or run.get('head_branch') != os.environ['DEFAULT_BRANCH']:
+                      continue
+                  created = dt.datetime.fromisoformat(run['created_at'].replace('Z', '+00:00'))
+                  if created < cutoff:
+                      continue
+                  age_minutes = int((now - created).total_seconds() / 60)
+                  status = run.get('status')
+                  conclusion = run.get('conclusion')
+                  reason = None
+                  if status == 'completed' and conclusion in {'failure', 'timed_out', 'startup_failure', 'action_required'}:
+                      reason = 'FAILED_RUN_REQUIRES_REVIEW'
+                  elif status != 'completed' and age_minutes >= 60:
+                      reason = 'LONG_PENDING_OR_RUNNING_REQUIRES_REVIEW'
+                  if reason:
+                      report['findings'].append({
+                          'run_id': run['id'],
+                          'workflow_id': run['workflow_id'],
+                          'head_sha': run['head_sha'],
+                          'attempt': run.get('run_attempt'),
+                          'status': status,
+                          'conclusion': conclusion,
+                          'age_minutes': age_minutes,
+                          'decision': 'HOLD',
+                          'reason': reason,
+                      })
+              if report['coverage'] == 'INCOMPLETE':
+                  report['coverage_reason'] = 'Pagination budget reached; older or unreturned runs were not evaluated'
+          except (subprocess.SubprocessError, OSError, ValueError, KeyError, TypeError):
+              report['mode'] = 'HOLD'
+              report['error'] = 'OBSERVATION_FAILED'
+              failed = True
+
+          with open(os.environ['GITHUB_STEP_SUMMARY'], 'a', encoding='utf-8') as output:
+              output.write('## Governance observation\n\n')
+              output.write('No repairs or incident notifications were performed. Findings are historical observations, not proof of a current outage. The 60-minute threshold is diagnostic only. This summary is not a durable authorization ledger.\n\n')
+              output.write('```json\n' + json.dumps(report, indent=2) + '\n```\n')
+          if failed:
+              print('::error::Governance observation failed; inspect the summary.')
+          elif report['coverage'] == 'INCOMPLETE':
+              print('::warning::Observation coverage is incomplete; inspect the summary.')
+          if report['findings']:
+              print('::warning::Workflow observations require review; no remediation authorized.')
+          sys.exit(1 if failed else 0)
+          PY
