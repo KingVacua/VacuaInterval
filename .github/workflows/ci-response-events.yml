@@ -1,0 +1,46 @@
+name: CI incident reporting
+on:
+  schedule:
+    - cron: '11,26,41,56 * * * *'
+  workflow_dispatch:
+permissions: {}
+concurrency:
+  group: ci-incident-poll-main
+  cancel-in-progress: false
+jobs:
+  report:
+    # Repository/organization variable: never rely on an environment variable here.
+    # Missing or false means reporting is skipped, not operationally validated.
+    if: github.repository == 'KingVacua/VacuaInterval' && github.ref == 'refs/heads/main' && vars.CI_POLLING_ENABLED == 'true'
+    environment: polling-runtime
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read
+      issues: write
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Test polling boundaries before publication
+        run: python3 -m unittest discover -s ops/ci-response/tests -v
+      - name: Poll trusted main workflow metadata
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          SLACK_BOT_TOKEN: ${{ secrets.CI_SLACK_BOT_TOKEN }}
+          SLACK_CHANNEL: ${{ vars.CI_SLACK_CHANNEL }}
+          WEBHOOK_URL: ${{ secrets.CI_INCIDENT_WEBHOOK_URL }}
+          WEBHOOK_SECRET: ${{ secrets.CI_INCIDENT_WEBHOOK_SECRET }}
+          INCIDENT_ASSIGNEE: ${{ vars.CI_INCIDENT_ASSIGNEE }}
+        run: python3 ops/ci-response/poll.py
+      - name: Preserve polling diagnostics
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: response-${{ github.run_id }}-${{ github.run_attempt }}
+          path: response-output/
+          retention-days: 14
+          if-no-files-found: warn

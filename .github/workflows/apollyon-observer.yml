@@ -1,0 +1,42 @@
+name: Apollyon read-only observer
+on:
+  schedule:
+    - cron: '23 */6 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+  pull-requests: read
+  checks: read
+concurrency:
+  group: apollyon-read-only-observer
+  cancel-in-progress: false
+jobs:
+  observe:
+    if: github.repository == 'KingVacua/VacuaInterval' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Test observer without API credentials
+        run: python3 -m unittest discover -s ops/ci-response/tests -p test_apollyon_observer.py -v
+      - name: Collect bounded metadata
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 ops/ci-response/apollyon_observer.py
+      - name: Publish run summary
+        if: always()
+        run: |
+          if [ -f apollyon-output/summary.md ]; then
+            cat apollyon-output/summary.md >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: apollyon-observation-${{ github.run_id }}-${{ github.run_attempt }}
+          path: apollyon-output/
+          retention-days: 3
+          if-no-files-found: warn

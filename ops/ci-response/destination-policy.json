@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "enabled": false,
+  "repository": "KingVacua/VacuaInterval",
+  "issue_number": null,
+  "mode": "github-issue-comments-only",
+  "supporting_sinks": [
+    "same-issue-intent-comments",
+    "response-output",
+    "actions-response-artifact-14-days"
+  ],
+  "repository_id": null,
+  "owner_id": null
+}

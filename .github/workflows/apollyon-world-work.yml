@@ -1,0 +1,32 @@
+name: Apollyon OPEN world writing batch
+on:
+  schedule:
+    - cron: '41 5 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: apollyon-world-work-main
+  cancel-in-progress: false
+jobs:
+  write-draft:
+    if: github.repository == 'KingVacua/VacuaInterval' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Validate kernel
+        run: python3 -m unittest discover -s projects/BOOK-VACUA -p test_kernel.py -v
+      - name: Validate writing boundary
+        run: python3 -m unittest discover -s ops/ci-response/tests -p test_apollyon_world_work.py -v
+      - name: Write OPEN scene and exercise isolated world
+        run: python3 ops/ci-response/apollyon_world_work.py
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: apollyon-open-world-${{ github.run_id }}-${{ github.run_attempt }}
+          path: apollyon-world-output/
+          retention-days: 7
+          if-no-files-found: error

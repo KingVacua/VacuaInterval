@@ -1,0 +1,31 @@
+{
+  "source_revision": "34c9af97eb4f5aae8e5a8c221de8abc07b77e24d",
+  "status": "review-required; not activation authority",
+  "book_integration": {
+    "RUNBOOK.md": [
+      "runbooks",
+      "playbooks",
+      "hookbooks",
+      "stopbooks",
+      "haltbooks",
+      "runtime books",
+      "store books"
+    ],
+    "POLLING.md": "rewritten for intent/receipt delivery",
+    "POLLING-ACTIVATION.md": "rewritten for disabled exact-inbox policy"
+  },
+  "pending": [
+    "exact review of RELEASE-CHECKLIST.md, RELEASE-MONITOR.md, APOLLYON-OBSERVER.md",
+    "unmapped governance/security/canon dependencies",
+    "destination selection, platform settings, hosted CI and operational acceptance"
+  ],
+  "tests": "26 new mocked actual-module cases; 15 polling/retry compatibility cases; not whole-repository certification",
+  "stop_conditions": [
+    "missing authority/destination/budget",
+    "source/policy drift",
+    "unknown delivery",
+    "receipt mismatch",
+    "multiple uncontrolled writers"
+  ],
+  "canon_changes": false
+}
