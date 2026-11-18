@@ -8,6 +8,7 @@ separately. Source references here are attribution strings, not verified facts.
 Authority boundary: the council may produce a WORKING_SELECTION when the user's
 editorial delegation (BOOK-VACUA-EDITORIAL-20261105-A) applies. It never emits
 LOCKED or RETIRED; only the user can promote canon. No network, no source writes.
+Margins below 0.05 require Vacua; this is an editorial cutoff, not confidence.
 """
 from __future__ import annotations
 
@@ -28,6 +29,7 @@ LENSES: Dict[str, Dict[str, float]] = {
 ATTRIBUTES = {a for w in LENSES.values() for a in w}
 FORBIDDEN_STATUSES = {"LOCKED", "RETIRED"}
 DISSENT_GAP = 0.25  # lens prefers another option by at least this margin
+MIN_SELECTION_MARGIN = 0.05  # compare the reported four-decimal margin
 
 
 @dataclass
@@ -86,7 +88,7 @@ def debate(q: Question, delegated: bool = True) -> dict:
 
     by_id = {o.option_id: o for o in q.options}
     margin = round(totals[winner] - totals[ranking[1]], 4)
-    status = "WORKING_SELECTION" if delegated and margin > 0 else "NEEDS_VACUA"
+    status = "WORKING_SELECTION" if delegated and margin >= MIN_SELECTION_MARGIN else "NEEDS_VACUA"
     assert status not in FORBIDDEN_STATUSES
     # Runner-up seeds are kept: losing options still feed the world.
     seeds = [{"from": oid, "seed": s} for oid in ranking for s in by_id[oid].intrigue_seeds]
