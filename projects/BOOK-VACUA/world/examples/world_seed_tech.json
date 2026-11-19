@@ -1,0 +1,11 @@
+{
+  "note": "ILLUSTRATIVE TEMPLATES, status OPEN, not canon. Replace ids/summaries with real incidents after Vacua review.",
+  "incidents": [
+    {"iid": "PAST-TEMPLATE-1", "when": "past", "summary": "Template: a past incident where a relic changed hands."},
+    {"iid": "FUTURE-TEMPLATE-1", "when": "future", "summary": "Template: a future incident where emerging tech is first noticed."}
+  ],
+  "tech": [
+    {"tid": "RELIC-TEMPLATE-A", "era": "ancient", "copies": 1, "roles": ["PAST-TEMPLATE-1", "FUTURE-TEMPLATE-1"], "holders": []},
+    {"tid": "EMERGING-TEMPLATE-W", "era": "emerging", "copies": 150, "roles": ["FUTURE-TEMPLATE-1"], "holders": []}
+  ]
+}

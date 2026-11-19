@@ -1,0 +1,10 @@
+{
+  "note": "OPEN proposal (option A, apprentice seed). Not canon. Apprentice stays an unnamed proposed role; no power is shown or implied. Only Vacua can LOCK.",
+  "incidents": [
+    {"iid": "PAST-TOKEN-CUSTODY", "when": "past", "summary": "OPEN: how the token left record-keeping custody and reached the apprentice's family."},
+    {"iid": "FUTURE-APPRENTICE-WITNESS", "when": "future", "summary": "OPEN: the apprentice notices Vacua is missing and links it to the token's marks."}
+  ],
+  "tech": [
+    {"tid": "RELIC-TALLY-TOKEN", "era": "ancient", "copies": 1, "roles": ["PAST-TOKEN-CUSTODY", "FUTURE-APPRENTICE-WITNESS"], "holders": []}
+  ]
+}
