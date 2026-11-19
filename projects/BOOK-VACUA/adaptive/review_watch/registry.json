@@ -14,7 +14,9 @@
         "contexts/BOOK-VACUA/conflicts/CANON-CONTINUITY-REASSESSMENT-2026-11-01.md",
         "contexts/BOOK-VACUA/characters/OPINION-BASIS.md",
         "contexts/BOOK-VACUA/conflicts/OPINION-CONTRADICTION-RULE.md",
-        "contexts/BOOK-VACUA/conflicts/REVIEW-FRESHNESS-CHECKPOINT-2026-11-04.md"
+        "contexts/BOOK-VACUA/conflicts/REVIEW-FRESHNESS-CHECKPOINT-2026-11-04.md",
+        "projects/BOOK-VACUA/FITTER-AND-CHARACTER-ECOSYSTEM-ADDENDUM-20261118.md",
+        "contexts/BOOK-VACUA/conflicts/REVIEW-FRESHNESS-CHECKPOINT-2026-11-18.md"
       ],
       "editorial_status": "OPEN",
       "id": "C01"
@@ -31,7 +33,9 @@
         "contexts/BOOK-VACUA/conflicts/CANON-CONTINUITY-REASSESSMENT-2026-11-01.md",
         "contexts/BOOK-VACUA/characters/OPINION-BASIS.md",
         "contexts/BOOK-VACUA/conflicts/OPINION-CONTRADICTION-RULE.md",
-        "contexts/BOOK-VACUA/conflicts/REVIEW-FRESHNESS-CHECKPOINT-2026-11-04.md"
+        "contexts/BOOK-VACUA/conflicts/REVIEW-FRESHNESS-CHECKPOINT-2026-11-04.md",
+        "projects/BOOK-VACUA/FITTER-AND-CHARACTER-ECOSYSTEM-ADDENDUM-20261118.md",
+        "contexts/BOOK-VACUA/conflicts/REVIEW-FRESHNESS-CHECKPOINT-2026-11-18.md"
       ],
       "editorial_status": "OPEN",
       "id": "C02"
@@ -48,7 +52,9 @@
         "contexts/BOOK-VACUA/conflicts/CANON-CONTINUITY-REASSESSMENT-2026-11-01.md",
         "contexts/BOOK-VACUA/characters/OPINION-BASIS.md",
         "contexts/BOOK-VACUA/conflicts/OPINION-CONTRADICTION-RULE.md",
-        "contexts/BOOK-VACUA/conflicts/REVIEW-FRESHNESS-CHECKPOINT-2026-11-04.md"
+        "contexts/BOOK-VACUA/conflicts/REVIEW-FRESHNESS-CHECKPOINT-2026-11-04.md",
+        "projects/BOOK-VACUA/FITTER-AND-CHARACTER-ECOSYSTEM-ADDENDUM-20261118.md",
+        "contexts/BOOK-VACUA/conflicts/REVIEW-FRESHNESS-CHECKPOINT-2026-11-18.md"
       ],
       "editorial_status": "OPEN",
       "id": "C03"
@@ -65,7 +71,9 @@
         "contexts/BOOK-VACUA/conflicts/CANON-CONTINUITY-REASSESSMENT-2026-11-01.md",
         "contexts/BOOK-VACUA/characters/OPINION-BASIS.md",
         "contexts/BOOK-VACUA/conflicts/OPINION-CONTRADICTION-RULE.md",
-        "contexts/BOOK-VACUA/conflicts/REVIEW-FRESHNESS-CHECKPOINT-2026-11-04.md"
+        "contexts/BOOK-VACUA/conflicts/REVIEW-FRESHNESS-CHECKPOINT-2026-11-04.md",
+        "projects/BOOK-VACUA/FITTER-AND-CHARACTER-ECOSYSTEM-ADDENDUM-20261118.md",
+        "contexts/BOOK-VACUA/conflicts/REVIEW-FRESHNESS-CHECKPOINT-2026-11-18.md"
       ],
       "editorial_status": "OPEN",
       "id": "C04"
@@ -82,7 +90,9 @@
         "contexts/BOOK-VACUA/conflicts/CANON-CONTINUITY-REASSESSMENT-2026-11-01.md",
         "contexts/BOOK-VACUA/characters/OPINION-BASIS.md",
         "contexts/BOOK-VACUA/conflicts/OPINION-CONTRADICTION-RULE.md",
-        "contexts/BOOK-VACUA/conflicts/REVIEW-FRESHNESS-CHECKPOINT-2026-11-04.md"
+        "contexts/BOOK-VACUA/conflicts/REVIEW-FRESHNESS-CHECKPOINT-2026-11-04.md",
+        "projects/BOOK-VACUA/FITTER-AND-CHARACTER-ECOSYSTEM-ADDENDUM-20261118.md",
+        "contexts/BOOK-VACUA/conflicts/REVIEW-FRESHNESS-CHECKPOINT-2026-11-18.md"
       ],
       "editorial_status": "OPEN",
       "id": "C05"
@@ -100,18 +110,20 @@
         "contexts/BOOK-VACUA/conflicts/CANON-CONTINUITY-REASSESSMENT-2026-11-01.md",
         "contexts/BOOK-VACUA/characters/OPINION-BASIS.md",
         "contexts/BOOK-VACUA/conflicts/OPINION-CONTRADICTION-RULE.md",
-        "contexts/BOOK-VACUA/conflicts/REVIEW-FRESHNESS-CHECKPOINT-2026-11-04.md"
+        "contexts/BOOK-VACUA/conflicts/REVIEW-FRESHNESS-CHECKPOINT-2026-11-04.md",
+        "projects/BOOK-VACUA/FITTER-AND-CHARACTER-ECOSYSTEM-ADDENDUM-20261118.md",
+        "contexts/BOOK-VACUA/conflicts/REVIEW-FRESHNESS-CHECKPOINT-2026-11-18.md"
       ],
       "editorial_status": "OPEN",
       "id": "C06"
     }
   ],
   "project_id": "BOOK-VACUA",
-  "review_blob": "9963527b50fa2fe5a1a742b1350f70e33ec8fa76",
-  "review_path": "contexts/BOOK-VACUA/conflicts/REVIEW-FRESHNESS-CHECKPOINT-2026-11-18.md",
+  "review_blob": "afe5a01b0dc4ec7c69adda11211cd3fad0df82b8",
+  "review_path": "contexts/BOOK-VACUA/conflicts/REVIEW-FRESHNESS-CHECKPOINT-2026-11-18-B.md",
   "schema_version": 1,
   "scope_complete": false,
-  "source_commit": "619d3d320b571e66185e7700774a2074bdf5c8d5",
+  "source_commit": "cdfcb2c45ec1f24d3d74a8ee0953abc3c93ee86d",
   "sources": {
     "canon/BOOK-VACUA-TRUSTED-INJECTIONS.md": "95da7e4f84175fe818326bba976eaeaa180c3e01",
     "canon/BRAIN.md": "7779d1ce39ca7c266ad68c1f45a2584591911953",
@@ -122,11 +134,13 @@
     "contexts/BOOK-VACUA/conflicts/OPINION-CONTRADICTION-RULE.md": "8cac37298f833261a0ebd392836a66e38b53c63f",
     "contexts/BOOK-VACUA/conflicts/RECOVERY-REASSESSMENT-2026-10-31.md": "45adb660d7735842f413020e5fabd84dc5dd5694",
     "contexts/BOOK-VACUA/conflicts/REVIEW-FRESHNESS-CHECKPOINT-2026-11-04.md": "c1c8a7d9d8c5afa32b1a632f6ae101f77542a6d8",
+    "contexts/BOOK-VACUA/conflicts/REVIEW-FRESHNESS-CHECKPOINT-2026-11-18.md": "9963527b50fa2fe5a1a742b1350f70e33ec8fa76",
     "contexts/BOOK-VACUA/scenes/VACUA-PRECAPTURE-WORK-HANDOFF.md": "78bf8f01ae7c908d4d9bd26a42482ba26b0113e7",
     "contexts/BOOK-VACUA/sources/VACUA-ORDINARY-LIFE-AND-ARC.md": "9624de8df8148340826ee923b223a5faeeabe992",
     "contexts/BOOK-VACUA/visual/SCENE-ORCHESTRATION.md": "2db9ccb3288b37b66e1cead54f36a6d1d3722008",
     "projects/BOOK-VACUA/BOOTSTRAP.md": "bc55e21458c19e855c1acbcd3aa5d4821a081970",
     "projects/BOOK-VACUA/EDITORIAL-DELEGATION-AND-BUILD-STATUS.md": "961baadf3107876a23b1446d6b16e5e7be921daa",
+    "projects/BOOK-VACUA/FITTER-AND-CHARACTER-ECOSYSTEM-ADDENDUM-20261118.md": "1119c031bb193486949b40d54f62120873624e90",
     "projects/BOOK-VACUA/HELENA-ARC-RECOVERY-20261031.md": "c16a41061e314f73a533be999a2dec66205e03f5",
     "projects/BOOK-VACUA/HILT-LORE-RECOVERY.md": "afaea759e58a9b95522507e3573716dc6411509b",
     "projects/BOOK-VACUA/LIVING-WORLD-AND-DIVINITY-ADDENDUM.md": "72194cba7c8469d5fed8d1d99e809f03de2ca3c2",

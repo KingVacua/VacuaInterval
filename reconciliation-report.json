@@ -1,0 +1,12 @@
+{
+  "status": "structurally_clear",
+  "findings": [],
+  "base_commit": "b5c73b78c6ea3eb38f50f08edaa83dc66a4e9161",
+  "head_commit": "2d1907dbcddebc5feccae97b58898a6260486081",
+  "brain_blob": "7779d1ce39ca7c266ad68c1f45a2584591911953",
+  "bible_blob": "b1fe317a77b4890cb9a32595363efc0ca34af21a",
+  "comparison": "recorded event base versus head",
+  "read_only": true,
+  "approval_granted": false,
+  "limits": "Structural checks only. No semantic merge, authenticated approval, remote freshness check, repair write or continuous service."
+}
