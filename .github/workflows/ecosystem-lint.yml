@@ -1,0 +1,45 @@
+name: BOOK-VACUA ecosystem lint
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/**', 'ecosystem/**']
+  pull_request:
+    paths: ['.github/workflows/**', 'ecosystem/**']
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref == 'refs/heads/main' && github.sha || github.head_ref || github.ref_name }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      summary: ${{ steps.scan.outputs.summary }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Test the lint itself
+        run: python3 -m unittest discover -s ecosystem -p 'test_*.py' -v
+      - name: Scan workflows and write summary
+        id: scan
+        run: python3 ecosystem/lint_workflows.py --report ecosystem-report.json --github-output "$GITHUB_OUTPUT" --step-summary "$GITHUB_STEP_SUMMARY"
+      - name: Preserve lint report
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: ecosystem-lint-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ecosystem-report.json
+          if-no-files-found: warn
+          retention-days: 14
+  summary:
+    needs: lint
+    if: always()
+    name: "ecosystem lint - ${{ needs.lint.outputs.summary || 'UNAVAILABLE' }}"
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Metadata only
+        run: echo 'Diagnostic metadata only; the lint job retains its own result.'
