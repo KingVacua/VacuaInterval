@@ -7,13 +7,34 @@ class Blocked(ValueError):pass
 def require(ok,code):
     if not ok:raise Blocked(code)
 def sha(s):return type(s) is str and re.fullmatch('[0-9a-f]{40}',s) is not None
-def safe(p):return type(p) is str and '\\' not in p and all(x not in ('','.','..') for x in p.split('/'))
+def safe(p):return type(p) is str and '\' not in p and all(x not in ('','.','..') for x in p.split('/'))
 def in_scope(p,review):
     require(safe(p),'UNSAFE_PATH')
     if p in CORE:return True
     parts=p.split('/')
     if len(parts)==3 and parts[:2]==['projects','BOOK-VACUA'] and p.endswith(('.md','.json')):return True
     return len(parts)>=4 and parts[:2]==['contexts','BOOK-VACUA'] and parts[2] in ROOMS and p.endswith(('.md','.json')) and parts[-1]!='README.md' and p!=review
+
+INTAKE_ROOMS={'characters','scenes','sources','visual','patches'}
+INTAKE_MAX_FILES=25;INTAKE_MAX_BYTES=262144
+STATUS_LINE=re.compile(r'^Status:[ \t]*(?:OPEN|PROPOSED|DRAFT)\b(.*)$')
+OVERRIDE_LINE=re.compile(r'^(?:Supersedes|Overrides|Replaces|Resolves):',re.I)
+def intake_ok(p,text):
+    """True only for a new .md that declares itself OPEN/PROPOSED/DRAFT working material and overrides nothing."""
+    parts=p.split('/')
+    if p in CORE or not p.endswith('.md'):return False
+    root_doc=len(parts)==3 and parts[:2]==['projects','BOOK-VACUA']
+    room_doc=len(parts)>=4 and parts[:2]==['contexts','BOOK-VACUA'] and parts[2] in INTAKE_ROOMS
+    if not (root_doc or room_doc):return False
+    lines=text.splitlines();status=[m for m in map(STATUS_LINE.match,lines[:40]) if m]
+    if len(status)!=1 or re.search(r'(?<!not )\bLOCKED\b',status[0].group(1)):return False
+    return not any(OVERRIDE_LINE.match(l) for l in lines)
+
+def reader(root):
+    def read(blob):
+        require(sha(blob),'INVALID_REVISION');require(int(git(root,'cat-file','-s',blob))<=INTAKE_MAX_BYTES,'INTAKE_TOO_LARGE')
+        return git(root,'cat-file','blob',blob)
+    return read
 
 def validate(c):
     require(type(c) is dict and set(c)=={'schema_version','project_id','review_path','review_blob','source_commit','scope_complete','sources','findings'},'REGISTRY_FIELDS')
@@ -57,7 +78,7 @@ def tree(root,ref):
         rows[path]={'blob':revision,'regular':mode in ('100644','100755') and kind=='blob'}
     return rows
 
-def evaluate(c,before,now,head):
+def evaluate(c,before,now,head,read=None):
     validate(c);require(sha(head),'INVALID_HEAD')
     for path,expected in c['sources'].items():
         row=before.get(path);require(row is not None and row['regular'] and row['blob']==expected,'BASELINE_SOURCE_MISMATCH')
@@ -68,30 +89,35 @@ def evaluate(c,before,now,head):
     review=now.get(c['review_path']);require(review is not None and review['regular'] and review['blob']==c['review_blob'],'REVIEW_MISSING_OR_MODIFIED')
     added=sorted(set(source_now)-set(source_before));removed=sorted(set(source_before)-set(source_now))
     changed=sorted(p for p in set(source_before)&set(source_now) if source_before[p]['blob']!=source_now[p]['blob'])
+    def intake(p):
+        try:return read is not None and intake_ok(p,read(source_now[p]['blob']).decode('utf-8'))
+        except (UnicodeError,Blocked,OSError,ValueError):return False
+    eligible=[p for p in added if intake(p)];held=eligible[:INTAKE_MAX_FILES];blocking=[p for p in added if p not in held]
     missing=sorted(set(c['sources'])-set(source_now));affected=set(changed+removed);findings=[]
     policy_changed=bool(affected & CORE)
     for f in c['findings']:
         reasons=[]
-        if added:reasons.append('NEW_SOURCE_COVERAGE_REQUIRED')
+        if blocking:reasons.append('NEW_SOURCE_COVERAGE_REQUIRED')
         if policy_changed:reasons.append('CORE_SOURCE_CHANGED')
         if affected & set(f['dependencies']):reasons.append('DEPENDENCY_CHANGED_OR_REMOVED')
-        state='REASSESSMENT_REQUIRED' if reasons else 'CURRENT_WITHIN_DECLARED_SCOPE'
+        state='REASSESSMENT_REQUIRED' if reasons else 'PENDING_COVERAGE' if held else 'CURRENT_WITHIN_DECLARED_SCOPE'
+        if held:reasons.append('NEW_SOURCE_INTAKE_PENDING')
         task={'finding_id':f['id'],'editorial_status':'OPEN','freshness':state,'reasons':reasons}
         task['task_id']=hashlib.sha256(json.dumps({'review':c['review_blob'],'finding':f['id'],'added':{p:source_now[p]['blob'] for p in added},'removed':{p:source_before[p]['blob'] for p in removed},'changed':{p:source_now[p]['blob'] for p in changed}},sort_keys=True,separators=(',',':')).encode()).hexdigest();findings.append(task)
-    status='BLOCKED_MISSING_SOURCE' if missing else 'REASSESSMENT_REQUIRED' if added or removed or changed else 'CURRENT_WITHIN_DECLARED_SCOPE'
-    return {'schema_version':1,'project_id':'BOOK-VACUA','observed_commit':head,'review_path':c['review_path'],'review_blob':c['review_blob'],'review_source_commit':c['source_commit'],'review_scope_complete':False,'status':status,'added_sources':added,'changed_sources':changed,'removed_sources':removed,'missing_registered_sources':missing,'unregistered_sources':sorted(set(source_now)-set(c['sources'])),'findings':findings,'publication_ready':False,'canon_modified':False,'note':'Freshness is not semantic agreement, source completeness, approval or resolution.'}
+    status='BLOCKED_MISSING_SOURCE' if missing else 'REASSESSMENT_REQUIRED' if blocking or removed or changed else 'PENDING_COVERAGE' if held else 'CURRENT_WITHIN_DECLARED_SCOPE'
+    return {'schema_version':1,'project_id':'BOOK-VACUA','observed_commit':head,'review_path':c['review_path'],'review_blob':c['review_blob'],'review_source_commit':c['source_commit'],'review_scope_complete':False,'status':status,'added_sources':added,'intake_pending_sources':held,'changed_sources':changed,'removed_sources':removed,'missing_registered_sources':missing,'unregistered_sources':sorted(set(source_now)-set(c['sources'])),'findings':findings,'publication_ready':False,'canon_modified':False,'note':'Freshness is not semantic agreement, source completeness, approval or resolution.'}
 
 def main():
     out=Path('review-watch-report.json')
     try:
         c=registry(Path(__file__).with_name('registry.json'));root=Path.cwd().resolve();head=git(root,'rev-parse','HEAD').decode().strip()
-        report=evaluate(c,tree(root,c['source_commit']),tree(root,head),head)
-        code=0 if report['status']=='CURRENT_WITHIN_DECLARED_SCOPE' else 2
+        report=evaluate(c,tree(root,c['source_commit']),tree(root,head),head,reader(root))
+        code=0 if report['status'] in ('CURRENT_WITHIN_DECLARED_SCOPE','PENDING_COVERAGE') else 2
     except (Blocked,ValueError,KeyError,TypeError,OSError) as exc:
         report={'project_id':'BOOK-VACUA','status':'BLOCKED','error_code':str(exc) if isinstance(exc,Blocked) else type(exc).__name__,'publication_ready':False,'canon_modified':False};code=1
     require(not out.is_symlink(),'SYMLINK_OUTPUT');out.write_text(json.dumps(report,indent=2)+'\n')
     summary=__import__('os').environ.get('GITHUB_STEP_SUMMARY')
     if summary:
-        with open(summary,'a') as f:f.write('## BOOK-VACUA review freshness\n\nStatus: '+report['status']+'\n\nPublication readiness: not established. Findings remain OPEN.\n')
+        with open(summary,'a') as f:f.write('## BOOK-VACUA review freshness\n\nStatus: '+report['status']+'\n\nPublication readiness: not established. Findings remain OPEN.\n'+('\nNew intake-eligible files pending coverage: '+str(len(report.get('intake_pending_sources',[])))+'\n' if report['status']=='PENDING_COVERAGE' else ''))
     print(json.dumps({'status':report['status'],'publication_ready':False}));return code
 if __name__=='__main__':sys.exit(main())
