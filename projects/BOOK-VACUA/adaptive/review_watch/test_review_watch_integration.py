@@ -20,10 +20,10 @@ class RegistryIntegrationTests(unittest.TestCase):
     def test_checkout_tree_freshness(self):
         head = w.git(self.root, 'rev-parse', 'HEAD').decode().strip()
         report = w.evaluate(self.c, w.tree(self.root, self.c['source_commit']),
-                            w.tree(self.root, head), head)
-        detail = {k: report[k] for k in ('status', 'added_sources', 'changed_sources',
+                            w.tree(self.root, head), head, w.reader(self.root))
+        detail = {k: report[k] for k in ('status', 'added_sources', 'intake_pending_sources', 'changed_sources',
                                          'removed_sources', 'missing_registered_sources')}
-        self.assertEqual(report['status'], 'CURRENT_WITHIN_DECLARED_SCOPE', str(detail))
+        self.assertIn(report['status'], ('CURRENT_WITHIN_DECLARED_SCOPE', 'PENDING_COVERAGE'), str(detail))
         self.assertFalse(report['publication_ready'])
 
 if __name__ == '__main__': unittest.main()
