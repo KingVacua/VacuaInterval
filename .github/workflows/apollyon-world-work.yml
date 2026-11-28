@@ -24,7 +24,7 @@ jobs:
         run: python3 -m unittest discover -s ops/ci-response/tests -p test_apollyon_world_work.py -v
       - name: Write OPEN scene and exercise isolated world
         run: python3 ops/ci-response/apollyon_world_work.py
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: apollyon-open-world-${{ github.run_id }}-${{ github.run_attempt }}
           path: apollyon-world-output/
