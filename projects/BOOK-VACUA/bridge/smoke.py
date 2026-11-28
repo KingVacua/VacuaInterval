@@ -33,6 +33,8 @@ def main():
                 except httpx.HTTPError:pass
                 time.sleep(0.2)
             else:raise RuntimeError('MCP startup timeout')
+            ready=client.get(base+'/readyz')
+            if ready.status_code!=200 or ready.json()['status']!='ready':raise RuntimeError('Readiness not reported ready')
             if client.post(base+'/mcp',json={}).status_code!=401:raise RuntimeError('Unauthenticated MCP not denied')
         asyncio.run(asyncio.wait_for(probe(base+'/mcp',key),timeout=30))
     finally:
