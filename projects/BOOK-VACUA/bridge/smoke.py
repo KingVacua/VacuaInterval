@@ -8,7 +8,7 @@ async def probe(url,key):
     async with streamablehttp_client(url,headers={'Authorization':'Bearer '+key}) as (read,write,_):
         async with ClientSession(read,write) as session:
             await session.initialize();tools=await session.list_tools()
-            if {t.name for t in tools.tools}!={'get_project_manifest','get_project_context','get_connection_status','find_project_context'}:raise RuntimeError('Unexpected tool surface')
+            if {t.name for t in tools.tools}!={'get_project_manifest','get_project_context','get_connection_status','find_project_context','get_live_head'}:raise RuntimeError('Unexpected tool surface')
             result=await session.call_tool('get_project_manifest',{})
             if result.isError:raise RuntimeError('Manifest call failed')
             result=await session.call_tool('get_project_context',{'path':'projects/BOOK-VACUA/WORKING-BIBLE.md','offset':0,'limit':100})

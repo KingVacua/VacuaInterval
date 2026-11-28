@@ -10,6 +10,7 @@ from starlette.responses import JSONResponse
 from starlette.routing import Mount,Route
 from bridge_core import Guard,context,Denied,readiness,snapshot_digest,key_hashes
 from context_routing import find_context,validate_routing_packet as validate_packet
+from live_head import check as live_head_check
 from mcp.server.fastmcp.exceptions import ToolError
 packet_path=Path(__file__).with_name('context_snapshot.json')
 if packet_path.is_symlink() or packet_path.stat().st_size>4194304:raise RuntimeError('Unsafe snapshot file')
@@ -36,6 +37,10 @@ def find_project_context(query:str,category:str='all',offset:int=0,limit:int=5)-
         return find_context(packet,query,category,offset,limit)
     except Denied as exc:
         raise ToolError(str(exc)) from None
+@mcp.tool(annotations=ToolAnnotations(readOnlyHint=True,destructiveHint=False,idempotentHint=True,openWorldHint=True))
+def get_live_head()->dict:
+    """Compare the deployed snapshot commit with GitHub main. Reports UNVERIFIED if the check cannot complete; never changes anything."""
+    return live_head_check(packet['commit'],packet['repository'])
 inner=mcp.streamable_http_app()
 @asynccontextmanager
 async def lifespan(app):
