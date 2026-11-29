@@ -5,7 +5,7 @@ services:
     runtime: docker
     plan: free
     region: virginia
-    branch: main
+    branch: ops/hosted-gate-deploy
     autoDeployTrigger: "off"
     dockerfilePath: ./ops/hosted-gate/Dockerfile
     dockerContext: ./ops/hosted-gate
@@ -18,7 +18,7 @@ services:
       - key: GATE_TIMEOUT
         value: "600"
       - key: GATE_COMMANDS
-        value: '[["python", "-m", "compileall", "-q", "."]]'
+        value: '[["python", "-m", "compileall", "-q", "."], ["python", "-W", "error", "-m", "unittest", "discover", "-s", "ops/hosted-gate/tests", "-t", "ops/hosted-gate", "-q"]]'
       - key: GATE_WEBHOOK_SECRET
         sync: false
       - key: GATE_GITHUB_TOKEN
