@@ -7,7 +7,7 @@ import threading
 from collections import OrderedDict
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-from gate import events, runner, statuses
+from gate import events, reconcile, runner, statuses
 from gate.signature import verify_signature
 
 CONTEXT = "vacua/hosted-gate"
@@ -107,6 +107,11 @@ def main():
                 os.environ["GATE_REPO"], os.environ.get("GATE_BRANCHES", "main").split(","),
                 json.loads(os.environ["GATE_COMMANDS"]), int(os.environ.get("GATE_TIMEOUT", "600")))
     threading.Thread(target=gate.worker, daemon=True).start()
+    interval = int(os.environ.get("GATE_SWEEP_INTERVAL", "600"))  # 0 disables the sweep
+    if interval > 0:
+        threading.Thread(target=reconcile.loop, daemon=True, args=(
+            gate, reconcile.github_get(gate.token), CONTEXT, interval,
+            int(os.environ.get("GATE_STALE_AFTER", "1800")))).start()
     ThreadingHTTPServer(("0.0.0.0", int(os.environ.get("PORT", "8080"))), make_handler(gate)).serve_forever()
 
 
