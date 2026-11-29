@@ -111,7 +111,9 @@ def main():
     if interval > 0:
         threading.Thread(target=reconcile.loop, daemon=True, args=(
             gate, reconcile.github_get(gate.token), CONTEXT, interval,
-            int(os.environ.get("GATE_STALE_AFTER", "1800")))).start()
+            int(os.environ.get("GATE_STALE_AFTER", "1800"))), kwargs={
+            "retry_after": int(os.environ.get("GATE_RETRY_AFTER", "300")),
+            "max_retries": int(os.environ.get("GATE_ERROR_RETRIES", "2"))}).start()
     ThreadingHTTPServer(("0.0.0.0", int(os.environ.get("PORT", "8080"))), make_handler(gate)).serve_forever()
 
 
