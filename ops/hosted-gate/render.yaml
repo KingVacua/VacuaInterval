@@ -5,7 +5,7 @@ services:
     runtime: docker
     plan: free
     region: virginia
-    branch: main
+    branch: ops/hosted-gate-deploy
     autoDeployTrigger: "off"
     dockerfilePath: ./ops/hosted-gate/Dockerfile
     dockerContext: ./ops/hosted-gate
