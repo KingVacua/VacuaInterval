@@ -1,0 +1,25 @@
+# Deploy via Render Blueprint pointing at this file; secrets are entered in the Render dashboard.
+services:
+  - type: web
+    name: vacua-hosted-gate
+    runtime: docker
+    plan: free
+    region: virginia
+    branch: main
+    autoDeployTrigger: "off"
+    dockerfilePath: ./ops/hosted-gate/Dockerfile
+    dockerContext: ./ops/hosted-gate
+    healthCheckPath: /healthz
+    envVars:
+      - key: GATE_REPO
+        value: KingVacua/VacuaInterval
+      - key: GATE_BRANCHES
+        value: main
+      - key: GATE_TIMEOUT
+        value: "600"
+      - key: GATE_COMMANDS
+        value: '[["python", "-m", "compileall", "-q", "."]]'
+      - key: GATE_WEBHOOK_SECRET
+        sync: false
+      - key: GATE_GITHUB_TOKEN
+        sync: false
