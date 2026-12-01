@@ -1,10 +1,11 @@
 # CM-013: Chapter One page 10 (split close)
 
 Record: BOOK-VACUA-CM-013-20261201
-Status: OPEN proposal only; not LOCKED canon; not part of BRAIN.md
+Status: ACCEPTED as a working proposal; not LOCKED canon; not part of BRAIN.md
 Occurrence: proposed (chat approval, not a scene occurrence)
-Approved by: Vacua (user), chat messages 2026-12-01 05:46 CST ("Page 10"), 05:47 CST ("save CM-013"), 05:47 CST ("read 15.3") and 05:48 CST ("revise CM-013")
-Amended: 2026-12-01 05:48 CST, user message "revise CM-013": Sources updated after the 05:47 CST read of Sections 15.1 to 15.4; decision C is scoped to page 10; the Section 15.5 gap is noted. No panel, lettering, mood line or other decision changed. Status stays OPEN.
+Approved by: Vacua (user), chat messages 2026-12-01 05:46 CST ("Page 10"), 05:47 CST ("save CM-013"), 05:47 CST ("read 15.3"), 05:48 CST ("revise CM-013") and 05:50 CST ("accept CM-013")
+Amended: 2026-12-01 05:48 CST, user message "revise CM-013": Sources updated after the 05:47 CST read of Sections 15.1 to 15.4; decision C is scoped to page 10; the Section 15.5 gap is noted. No panel, lettering, mood line or other decision changed.
+Amended: 2026-12-01 05:50 CST, user message "accept CM-013": status changed from OPEN to ACCEPTED as a working proposal. The page is accepted as written: no ruby option, steady headlights, five panels. No panel, lettering, mood line or decision changed.
 Related: CM-000 (dispositions), CM-001 (fatigue), CM-006 (Helena, decision E), CM-009 (page 8), CM-010 (page 9), CM-011; WORKING-BIBLE.md Section 15.2, Section 15.3, Section 17.7
 Base: main at 16c5947125045ab6bb54dd5a570f61d502227eb8. WORKING-BIBLE.md is unchanged by this file.
 Sources: the accepted proposals above; Sections 15.1 to 15.4 read at 05:47 CST from the Project Files snapshot S01-WORKING-BIBLE.md (lines 176 to 216), not the repo copy; and Section 17.7 as read at 05:34 CST. Section 15.5 was not read: the 05:47 CST excerpt omitted it. The images, lettering and beats below are assistant-invented proposals; none appears in the bible.
@@ -31,9 +32,9 @@ Mood paragraph: Neither of them knows what the other is carrying. The night goes
 
 ## Open choices
 
-- Ruby option: a second, higher glint deep in the treeline could hint that the cult is also watching. It is stronger and more inventive, and it would need a new bible link, so it is left out.
-- Headlights: they echo page 2's failing headlights. They do not flicker here, so Helena is not linked to Vacua's power.
-- Panel count: five panels may crowd a split page. Panels 1 and 2 could merge into one wide strip. Untested.
+- Ruby option: a second, higher glint deep in the treeline could hint that the cult is also watching. It is stronger and more inventive, and it would need a new bible link, so it is left out. Not adopted at acceptance.
+- Headlights: they echo page 2's failing headlights. They do not flicker here, so Helena is not linked to Vacua's power. Kept steady at acceptance.
+- Panel count: five panels may crowd a split page. Panels 1 and 2 could merge into one wide strip. Untested; five panels kept at acceptance.
 
 ## Notes
 
