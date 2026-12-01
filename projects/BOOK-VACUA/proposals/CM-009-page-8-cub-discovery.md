@@ -1,12 +1,13 @@
 # CM-009: Chapter One page 8 (Vacua, cub discovery)
 
 Record: BOOK-VACUA-CM-009-20261201
-Status: OPEN working decision; not LOCKED canon; not part of BRAIN.md
+Status: ACCEPTED as a working decision; not LOCKED canon; not part of BRAIN.md
 Occurrence: proposed (chat approval, not a scene occurrence)
 Approved by: Vacua (user), chat messages 2026-12-01 04:49 CST ("confirm CM-009") and 04:51 CST ("save CM-009")
 Amended: 2026-12-01 04:52 CST, user message "update CM-009 decision E with the tiger cub": decision E resolved and panel 3 updated.
 Amended: 2026-12-01 04:54 CST, user messages "make it six panels", "confirm G" and "save G": decision G added; page 8 is now six panels. No other decision or the mood line changed.
-Related: CM-001, CM-004, CM-007, CM-008 (same proposals folder)
+Amended: 2026-12-01 05:28 CST, user message "Update status lines": status line changed from OPEN to ACCEPTED to match CM-000 (disposition approved 05:17 CST). No decision, panel or lettering changed.
+Related: CM-000, CM-001, CM-004, CM-007, CM-008 (same proposals folder)
 Base: main at 16c5947125045ab6bb54dd5a570f61d502227eb8. WORKING-BIBLE.md is unchanged by this file.
 The fence, field, streetlight, food and panel beats are assistant-invented proposals; none appears in the bible. The bible was read in part (through the start of Section 16.3) for decision E only; the rest of Section 16 was not read.
 
