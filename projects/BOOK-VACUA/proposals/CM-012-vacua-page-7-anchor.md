@@ -1,9 +1,10 @@
 # CM-012: Proposed timeline anchor chain (Vacua, page 7)
 
 Record: BOOK-VACUA-CM-012-20261201
-Status: OPEN proposal only; not LOCKED canon; not part of BRAIN.md; not merged into WORKING-BIBLE.md Section 10 or Section 13
+Status: ACCEPTED as a working proposal; not LOCKED canon; not part of BRAIN.md; not merged into WORKING-BIBLE.md Section 10 or Section 13
 Occurrence: proposed (chat approval, not a scene occurrence)
-Approved by: Vacua (user), chat messages 2026-12-01 05:38 CST ("Anchor G"), 05:38 CST ("Revise the anchor wording") and 05:39 CST ("Save CM-012")
+Approved by: Vacua (user), chat messages 2026-12-01 05:38 CST ("Anchor G"), 05:38 CST ("Revise the anchor wording"), 05:39 CST ("Save CM-012") and 05:42 CST ("Accept CM-012")
+Amended: 2026-12-01 05:42 CST, user message "Accept CM-012": status changed from OPEN to ACCEPTED as a working proposal. No anchor, relation or wording below changed.
 Related: CM-000 (dispositions), CM-001 (fatigue), CM-008 (page 7, decisions A and G), CM-002 (page 4); WORKING-BIBLE.md Section 10, Section 13 (CL-005), Section 16.4
 Base: main at 16c5947125045ab6bb54dd5a570f61d502227eb8. WORKING-BIBLE.md is unchanged by this file.
 Sources read: CM-008 (read back 2026-12-01 05:39 CST) and the Project Files snapshot S01-WORKING-BIBLE.md (Sections 10, 12, 13, 14, 16.4 to 16.6). Section 15 was not re-read for this proposal.
@@ -48,7 +49,7 @@ Reader order: p2 ... p4 p5 p6 ... p7 (flashback) ... p8
 
 ## Notes
 
-- This file changes no disposition. CM-008 still carries condition G unchanged; CM-000 still lists G as unconfirmed. Updating either needs a separate approved write.
+- This file changes no other disposition. CM-008 still carries condition G unchanged; accepting CM-012 does not confirm G against the bible, and CM-000 lists G as unconfirmed until a separate approved write changes that.
 - Merging the anchors into Section 10 of WORKING-BIBLE.md is not requested here and needs a separate decision, as with CM-011.
 - The anchor names and the open-gap wording are assistant proposals.
 - A saved proposal is not an occurrence and not canon (Section 16.6).
