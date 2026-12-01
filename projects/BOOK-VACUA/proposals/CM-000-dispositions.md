@@ -2,8 +2,9 @@
 
 Record: BOOK-VACUA-CM-000-20261201
 Status: Ledger of dispositions; not LOCKED canon; not part of BRAIN.md; not in WORKING-BIBLE.md
-Approved by: Vacua (user), chat messages 2026-12-01 05:17 CST ("dispose as proposed"), 05:18 CST ("Choose option C for CM-008") and 05:20 CST ("Apply all proposed updates now")
+Approved by: Vacua (user), chat messages 2026-12-01 05:17 CST ("dispose as proposed"), 05:18 CST ("Choose option C for CM-008"), 05:20 CST ("Apply all proposed updates now") and 05:30 CST ("Fix ledger")
 Amended: 2026-12-01 05:23 CST. The two blocks are cleared after reading Sections 5, 16.3, 16.4, 16.6, 17.1 to 17.6 and 17.9, and CL-005. CM-001 and CM-008 are now ACCEPTED, and CM-006 decision A's supersession is final.
+Amended: 2026-12-01 05:30 CST, user message "Fix ledger": the Verification state section is updated after the six status-line writes and a hash check. No disposition changed.
 Base: main at 16c5947125045ab6bb54dd5a570f61d502227eb8. WORKING-BIBLE.md is unchanged by this file.
 Dispositions: ACCEPTED, REJECTED, SUPERSEDED or BLOCKED. ACCEPTED means settled as a working proposal for the Chapter One draft. It does not mean canon.
 Limit: Sections 17.7 and 17.8 were not read. The bible text came from the repo (through Section 16.3) and from the Project Files snapshot S01-WORKING-BIBLE.md (later sections), which matched the repo where they overlap.
@@ -25,9 +26,10 @@ Limit: Sections 17.7 and 17.8 were not read. The bible text came from the repo (
 
 ## Verification state (Section 16.6 read-back)
 
-- Read back and matching: CM-001, CM-006, CM-008.
-- Written but not yet read back: CM-000 (this file), CM-004, CM-005, CM-007, CM-010, CM-011. Per Section 16.6 these saves are unverified until read back.
-- Status lines: CM-001, CM-005, CM-006 and CM-008 show their own ACCEPTED status. CM-002/003, CM-004, CM-007, CM-009, CM-010 and CM-011 still read OPEN in their own files; this ledger is the record of their disposition until each is updated.
+- Status lines: every proposal file, CM-001 to CM-011, now shows ACCEPTED in its own Status line (the last six were written between 05:24 and 05:30 CST).
+- Read back as full text: CM-001, CM-006, CM-008.
+- Hash and size checked against the write receipts at 05:30 CST, not re-read as text: CM-000 (as of its 05:23 write), CM-002/003, CM-004, CM-005, CM-007, CM-009, CM-010, CM-011. A matching hash shows the stored file equals what was written; it does not prove the content is right.
+- This file's own update is verified by a hash check after it is written, if the user asks for it.
 
 ## Still open
 
