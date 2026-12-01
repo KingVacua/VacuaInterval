@@ -1,11 +1,12 @@
 # CM-010: Chapter One page 9 (Helena, the note)
 
 Record: BOOK-VACUA-CM-010-20261201
-Status: OPEN working decision; not LOCKED canon; not part of BRAIN.md
+Status: ACCEPTED as a working decision; not LOCKED canon; not part of BRAIN.md
 Occurrence: proposed (chat approval, not a scene occurrence)
 Approved by: Vacua (user), chat messages 2026-12-01 04:57 CST ("confirm CM-010" and "save CM-010")
 Amended: 2026-12-01 05:08 CST, user messages "apply option 2" and "continue with the note fix": the note now reads "Watch the road." (CM-004 Route A-prime), and Helena carries the note from her room (continuity with CM-007 page 3). The bible-extension note is removed. No other decision or the mood line changed.
-Related: CM-004 (page 9 assignment, Route A-prime), CM-007 (page 3 unopened note), CM-006, CM-009, CM-011 (same proposals folder)
+Amended: 2026-12-01 05:29 CST, user message "Update status lines": status line changed from OPEN to ACCEPTED to match CM-000 (disposition approved 05:17 CST). No decision, panel or lettering changed.
+Related: CM-000, CM-004 (page 9 assignment, Route A-prime), CM-007 (page 3 unopened note), CM-006, CM-009, CM-011 (same proposals folder)
 Base: main at 16c5947125045ab6bb54dd5a570f61d502227eb8. WORKING-BIBLE.md is unchanged by this file.
 The kitchen setting, the note delivery, the written reply and the panel beats are assistant-invented proposals; none appears in the bible. The bible was read in part (through the start of Section 16.3); the rest of Section 16 was not read.
 
