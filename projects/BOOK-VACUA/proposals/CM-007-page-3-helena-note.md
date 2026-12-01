@@ -1,11 +1,12 @@
 # CM-007: Chapter One page 3 (Helena, unopened note)
 
 Record: BOOK-VACUA-CM-007-20261201
-Status: OPEN working decision; not LOCKED canon; not part of BRAIN.md
+Status: ACCEPTED as a working decision; not LOCKED canon; not part of BRAIN.md
 Occurrence: proposed (chat approval, not a scene occurrence)
 Approved by: Vacua (user), chat messages 2026-12-01 04:39 CST ("confirm this version of page 3") and 04:40 CST ("save CM-007")
 Amended: 2026-12-01 05:13 CST, user message "CM-007 cleanup": the Notes section is updated for CM-004 Route A-prime and CM-010. No decision, panel or lettering changed.
-Related: CM-001, CM-004, CM-006, CM-010, CM-011 (same proposals folder)
+Amended: 2026-12-01 05:27 CST, user message "Update status lines": status line changed from OPEN to ACCEPTED to match CM-000 (disposition approved 05:17 CST). No decision, panel or lettering changed.
+Related: CM-000, CM-001, CM-004, CM-006, CM-010, CM-011 (same proposals folder)
 Base: main at 16c5947125045ab6bb54dd5a570f61d502227eb8. WORKING-BIBLE.md is unchanged by this file.
 The room, the note, the coat and the lamp are assistant-invented proposals; none appears in the bible. The bible was not re-read for this decision.
 
