@@ -1,12 +1,13 @@
 # CM-005: Route Engine v0.1
 
 Record: BOOK-VACUA-CM-005-20261201
-Status: OPEN proposal; not LOCKED canon; not part of BRAIN.md
+Status: ACCEPTED as a working rubric (v0.1 weights unchanged); not LOCKED canon; not part of BRAIN.md; not in WORKING-BIBLE.md
 Occurrence: proposed (not a scene occurrence)
 Requested by: Vacua (user), chat messages 2026-12-01 02:41 CST ("draft the Route Engine" and "save CM-005")
+Disposition: ACCEPTED by Vacua (user), chat message 2026-12-01 05:15 CST ("accept 1"), after the options were laid out at 05:14 CST. The lenses, weights and score scale are kept as written. Revisit the weights after about three more real decisions.
 Related: CM-004 (first worked example)
 Base: main at 16c5947125045ab6bb54dd5a570f61d502227eb8. WORKING-BIBLE.md is unchanged by this file.
-The lenses, weights and score scale are assistant proposals, not bible terms. The user has not yet confirmed them.
+The lenses, weights and score scale are assistant proposals, not bible terms. Accepting them as a working rubric does not make them canon.
 
 ## Purpose and authority
 
@@ -69,9 +70,9 @@ Chosen by: <user>, <date/time>
 
 - Scores are the assistant's judgment; they inform the user's decision and do not replace it.
 - This is a plain weighted rubric, not machine learning, quantum or learned scoring. Nothing is trained.
-- Weights are untested; revisit after a few real decisions.
+- Weights are untested. The only worked example is CM-004, where the user chose a route (option 2, Route A-prime) other than the one the original scoring favored. That is allowed: the engine recommends and the user decides.
 
-## Open choices
+## Resolved and open choices
 
-- Whether to keep this as a proposal file or later fold it into the bible after review.
-- Whether to keep or change the starting weights.
+- Resolved (2026-12-01 05:15 CST): keep the starting weights as v0.1; keep this as a proposal file outside the bible for now.
+- Open: revisit the weights after about three more real decisions; whether to fold the engine into the bible after review.
