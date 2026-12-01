@@ -2,34 +2,36 @@
 
 Record: BOOK-VACUA-CM-000-20261201
 Status: Ledger of dispositions; not LOCKED canon; not part of BRAIN.md; not in WORKING-BIBLE.md
-Approved by: Vacua (user), chat messages 2026-12-01 05:17 CST ("dispose as proposed") and 05:18 CST ("Choose option C for CM-008")
+Approved by: Vacua (user), chat messages 2026-12-01 05:17 CST ("dispose as proposed"), 05:18 CST ("Choose option C for CM-008") and 05:20 CST ("Apply all proposed updates now")
+Amended: 2026-12-01 05:23 CST. The two blocks are cleared after reading Sections 5, 16.3, 16.4, 16.6, 17.1 to 17.6 and 17.9, and CL-005. CM-001 and CM-008 are now ACCEPTED, and CM-006 decision A's supersession is final.
 Base: main at 16c5947125045ab6bb54dd5a570f61d502227eb8. WORKING-BIBLE.md is unchanged by this file.
 Dispositions: ACCEPTED, REJECTED, SUPERSEDED or BLOCKED. ACCEPTED means settled as a working proposal for the Chapter One draft. It does not mean canon.
-Limit: the bible was read only through the start of Section 16.3 in this work. Section 16.6, Section 17.9 and CL-005 were not read. Every ACCEPTED row rests on that partial read.
-This file records the dispositions; the individual proposal files still show their older Status lines until each is updated separately.
+Limit: Sections 17.7 and 17.8 were not read. The bible text came from the repo (through Section 16.3) and from the Project Files snapshot S01-WORKING-BIBLE.md (later sections), which matched the repo where they overlap.
 
 ## Dispositions
 
 | Proposal | Disposition | Reason |
 |---|---|---|
-| CM-001 | BLOCKED | Item 8 cites Section 17.9, which was not confirmed to exist; Section 16.6 save rules also unchecked. |
-| CM-002/003 | ACCEPTED | Read this session. Sign-off continuity fixed; fatigue values match CM-001. Depends on CM-001's values, which are blocked only on the citation check. |
+| CM-001 | ACCEPTED | Item 8's citation corrected: Section 5 governs thought boxes; Section 17.9 covers readiness and repair, and no Helena exception was found. Read back at 05:21 CST. |
+| CM-002/003 | ACCEPTED | Read this session. Sign-off continuity fixed; fatigue values match CM-001. |
 | CM-004 | ACCEPTED | User decision: Route A-prime, the note reads "Watch the road." |
 | CM-005 | ACCEPTED | Working rubric, v0.1 weights unchanged (2026-12-01 05:15 CST). |
-| CM-006 | ACCEPTED, except decision A | Decisions B to E stand. Decision A is marked superseded by CM-008, but CM-008 is now BLOCKED, so that supersession is pending and not final. |
+| CM-006 | ACCEPTED, decision A SUPERSEDED | The supersession by CM-008 is final now that CM-008 is accepted. Read back at 05:22 CST. |
 | CM-007 | ACCEPTED | Notes cleaned and consistent with CM-010. |
-| CM-008 | BLOCKED | User choice C. Page 7 panel 3 puts the warmth at his forearm. CM-003 B avoids a forearm link to a tattoo (Section 16.3, CL-005), and CL-005 was not read. Its Supersedes line is also stale: CM-006 was amended at 04:47 CST. |
+| CM-008 | ACCEPTED with condition G | Forearm warmth is consistent with Section 1, Section 3 and CL-005. Condition G: page 7's night follows page 2's dusk, an assistant proposal because the bible does not fix that order (Section 16.4). Read back at 05:20 CST. |
 | CM-009 | ACCEPTED | Six panels, silent unnamed tiger cub, consistent with Section 15.2 and CM-003/CM-004. |
 | CM-010 | ACCEPTED | Matches CM-004 Route A-prime; note-carry continuity fixed. |
 | CM-011 | ACCEPTED as a proposal only | The CL-010 entry is not merged into Section 13; merging needs a separate decision. |
 
-## To unblock
+## Verification state (Section 16.6 read-back)
 
-- CM-001: confirm that Section 17.9 exists and read Section 16.6.
-- CM-008: read CL-005 and Section 16.3 on the forearm and tattoo link, then choose to keep the forearm (with the flag cleared), move the warmth to his hand, or reject. Fix the stale Supersedes line at the same time. The CM-006 decision A supersession then becomes final or reverts.
+- Read back and matching: CM-001, CM-006, CM-008.
+- Written but not yet read back: CM-000 (this file), CM-004, CM-005, CM-007, CM-010, CM-011. Per Section 16.6 these saves are unverified until read back.
+- Status lines: CM-001, CM-005, CM-006 and CM-008 show their own ACCEPTED status. CM-002/003, CM-004, CM-007, CM-009, CM-010 and CM-011 still read OPEN in their own files; this ledger is the record of their disposition until each is updated.
 
 ## Still open
 
 - Page 10: no proposal yet (split close, watched treeline, Helena must not find the cub per Section 15.3).
-- Every proposal file still reads OPEN in its own Status line.
-- A saved proposal is not an occurrence and not canon (Section 16.6, not read).
+- Sections 17.7 and 17.8 unread; a Helena thought-box exception, if one exists, would be there.
+- Condition G on CM-008 is unconfirmed against any bible timeline.
+- A saved proposal is not an occurrence and not canon (Section 16.6).
