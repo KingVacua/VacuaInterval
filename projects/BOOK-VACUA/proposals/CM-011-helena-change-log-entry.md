@@ -1,11 +1,12 @@
 # CM-011: Proposed change-log entry (Helena, page 9)
 
 Record: BOOK-VACUA-CM-011-20261201
-Status: OPEN working decision; not LOCKED canon; not part of BRAIN.md
+Status: ACCEPTED as a proposal only; not merged into WORKING-BIBLE.md Section 13; not LOCKED canon; not part of BRAIN.md
 Occurrence: proposed (chat approval, not a scene occurrence)
 Approved by: Vacua (user), chat messages 2026-12-01 04:58 CST ("log Helena's shift") and 04:58 CST (confirmation of this write)
 Amended: 2026-12-01 05:10 CST, user messages "apply option 2" and "continue with CM-011": the entry now quotes "Watch the road." (CM-004 Route A-prime, CM-010). The dependency note is updated. No other field changed.
-Related: CM-004 (page 9 assignment), CM-007 (page 3 unopened note), CM-010 (page 9 note and reply); WORKING-BIBLE.md Section 13 (change log)
+Amended: 2026-12-01 05:30 CST, user message "Update status lines": status line changed from OPEN to ACCEPTED as a proposal only, to match CM-000 (disposition approved 05:17 CST). The entry is still not in Section 13. No other field changed.
+Related: CM-000, CM-004 (page 9 assignment), CM-007 (page 3 unopened note), CM-010 (page 9 note and reply); WORKING-BIBLE.md Section 13 (change log)
 Base: main at 16c5947125045ab6bb54dd5a570f61d502227eb8. WORKING-BIBLE.md is unchanged by this file: the entry below is a proposal and has NOT been added to Section 13.
 
 ## Proposed entry
