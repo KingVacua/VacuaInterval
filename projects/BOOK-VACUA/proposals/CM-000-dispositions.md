@@ -2,12 +2,13 @@
 
 Record: BOOK-VACUA-CM-000-20261201
 Status: Ledger of dispositions; not LOCKED canon; not part of BRAIN.md; not in WORKING-BIBLE.md
-Approved by: Vacua (user), chat messages 2026-12-01 05:17 CST ("dispose as proposed"), 05:18 CST ("Choose option C for CM-008"), 05:20 CST ("Apply all proposed updates now"), 05:30 CST ("Fix ledger"), 05:35 CST ("Update ledger"), 05:40 CST ("Update the ledger"), 05:42 CST ("Accept CM-012") and 05:43 CST ("Show write 2 for approval", then approval of this write)
+Approved by: Vacua (user), chat messages 2026-12-01 05:17 CST ("dispose as proposed"), 05:18 CST ("Choose option C for CM-008"), 05:20 CST ("Apply all proposed updates now"), 05:30 CST ("Fix ledger"), 05:35 CST ("Update ledger"), 05:40 CST ("Update the ledger"), 05:42 CST ("Accept CM-012"), 05:43 CST ("Show write 2 for approval", then approval of that write) and 05:45 CST ("Fix ledger")
 Amended: 2026-12-01 05:23 CST. The two blocks are cleared after reading Sections 5, 16.3, 16.4, 16.6, 17.1 to 17.6 and 17.9, and CL-005. CM-001 and CM-008 are now ACCEPTED, and CM-006 decision A's supersession is final.
 Amended: 2026-12-01 05:30 CST, user message "Fix ledger": the Verification state section is updated after the six status-line writes and a hash check. No disposition changed.
 Amended: 2026-12-01 05:35 CST, user message "Update ledger": Sections 17.7 and 17.8 recorded as read (snapshot, 17.8 excerpt partial); the Limit line, the Verification state's last bullet and the Still open list are updated. No disposition changed.
 Amended: 2026-12-01 05:40 CST, user message "Update the ledger": CM-012 (saved 05:40 CST, commit 101fd98) is added as OPEN with no disposition, and condition G is linked to it. CM-008's text is unchanged. No existing disposition changed.
 Amended: 2026-12-01 05:43 CST, user message "Accept CM-012": CM-012 is ACCEPTED as a working proposal (its own Status line was written at 05:42 CST, commit c847b77). Condition G stays unconfirmed against the bible. CM-008's text is unchanged. No other disposition changed.
+Amended: 2026-12-01 05:45 CST, user message "Fix ledger": the Verification state's stale receipts-only line is replaced and a rule is added so this section does not need rewriting after every ledger write. No disposition changed.
 Base: main at 16c5947125045ab6bb54dd5a570f61d502227eb8. WORKING-BIBLE.md is unchanged by this file.
 Dispositions: ACCEPTED, REJECTED, SUPERSEDED or BLOCKED. ACCEPTED means settled as a working proposal for the Chapter One draft. It does not mean canon. OPEN means saved but not yet dispositioned.
 Limit: Sections 17.7 and 17.8 were read at 05:34 CST from the Project Files snapshot S01-WORKING-BIBLE.md, not the repo copy; the 17.8 excerpt was cut off partway through its YAML template. Neither section contains a Helena thought-box exception. The bible text otherwise came from the repo (through Section 16.3) and from the same snapshot (later sections), which matched the repo where they overlap.
@@ -32,8 +33,8 @@ Limit: Sections 17.7 and 17.8 were read at 05:34 CST from the Project Files snap
 
 - Status lines: every proposal file, CM-001 to CM-012, shows ACCEPTED in its own Status line.
 - Read back as full text: CM-001, CM-006, CM-008 (also at 05:39 CST), and CM-000's 05:30 version.
-- Hash and size checked against the write receipts: CM-002/003, CM-004, CM-005, CM-007, CM-009, CM-010, CM-011 (05:30 CST); CM-000's 05:40 version and the first CM-012 version (05:41 CST). A matching hash shows the stored file equals what was written; it does not prove the content is right.
-- Write receipts only, not yet checked against the repo: CM-012's 05:42 version (c847b77, hash 9666a06) and this file's 05:43 version.
+- Hash and size checked against the write receipts: CM-002/003, CM-004, CM-005, CM-007, CM-009, CM-010, CM-011 (05:30 CST); CM-012's 05:42 version (c847b77, hash 9666a06) and CM-000's 05:43 version (fd71195, hash f9b9ac2) (05:44 CST). A matching hash shows the stored file equals what was written; it does not prove the content is right.
+- Rule: this file does not record the check of its own latest version, because that check would itself need another write. The check of each new version of this file is reported in chat after the write and compared with the write receipt.
 
 ## Still open
 
