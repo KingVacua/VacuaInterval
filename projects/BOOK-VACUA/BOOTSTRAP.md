@@ -9,7 +9,7 @@ Pointer:
 - Repo: KingVacua/VacuaInterval
 - Branch: main
 - Bible path: projects/BOOK-VACUA/WORKING-BIBLE.md
-- Last known bible SHA: 8b20d5e5f99e88d8effd659d72330a14e25d6104
+- Last known bible SHA: b1fe317a77b4890cb9a32595363efc0ca34af21a
 - Bible editorial version: 3 (as declared in the current file; OPEN working material)
 
 Session checklist:
@@ -34,3 +34,10 @@ Whenever this file or the bible changes, update the last known SHA above in the 
 - Metadata caveat: the live Bible still labels editorial version 3 as LOCAL CANDIDATE, NOT SAVED. Retrieval from main verifies that this blob is stored on GitHub; it does not verify editorial approval or runtime activation. Preserve that header pending a separate reviewed metadata correction.
 - The embedded Historical Version 2 source remains historical material, not a competing current checkpoint. OPEN continuity questions remain unresolved.
 - This checkpoint is a verified reference, not a claim of automatic synchronization. Re-read and compare on future use.
+
+## Pointer refresh — 2026-12-01 23:40 CST
+- User request: "Run the fixes for BOOTSTRAP and README now", 2026-12-01 23:27 CST.
+- Previous pointer: Bible SHA 8b20d5e5f99e88d8effd659d72330a14e25d6104, which no longer matched main.
+- Current pointer: main:projects/BOOK-VACUA/WORKING-BIBLE.md, blob b1fe317a77b4890cb9a32595363efc0ca34af21a, taken from the repository listing of main at head 16c5947125045ab6bb54dd5a570f61d502227eb8 (listed 23:25 CST). The Bible text was not re-read for this refresh.
+- Scope: pointer only. No Bible text, story decision, canon status or runtime configuration is changed. The declared editorial version (3) and the header label noted above were not re-checked.
+- This pointer is a verified reference, not a claim of automatic synchronization. Re-read and compare on future use.
