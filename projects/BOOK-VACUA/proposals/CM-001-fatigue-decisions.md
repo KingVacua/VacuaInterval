@@ -5,6 +5,7 @@ Status: ACCEPTED as a working proposal; not LOCKED canon; not part of BRAIN.md
 Occurrence: proposed (chat approval, not a scene occurrence)
 Approved by: Vacua (user), chat message 2026-12-01 02:15 CST ("confirm all", with item 3 changed to 5-6)
 Amended: 2026-12-01 05:21 CST, user message "Apply all proposed updates now": item 8's citation is corrected after reading Sections 5, 16.6 and 17 (see item 8 and Not covered). No fatigue value or other decision changed.
+Amended: 2026-12-01 23:19 CST, user message "run the cascade": item 8 now records that Sections 17.7 and 17.8 were read at 05:34 CST (recorded in CM-000) with no Helena thought-box exception found; it said they were not read. No fatigue value or other decision changed.
 Related: CM-000 (dispositions)
 Base: main at 16c5947125045ab6bb54dd5a570f61d502227eb8; WORKING-BIBLE.md blob b1fe317a77b4890cb9a32595363efc0ca34af21a (read from snapshot; unchanged by this file)
 Parents preserved: WORKING-BIBLE.md Section 1 (Stage 1 low fatigue); Sections 15.1 and 15.5 (consistently overworked)
@@ -34,7 +35,7 @@ Thresholds from Section 7: fatigue 5+ slower reactions, 8+ mistakes; pain 4+ hes
 5. Stage 3 fatigue and pain stay unset.
 6. Page 4 is the morning after page 7's training (fatigue 3).
 7. Chapter One ends before the capture, on the cub and the watched treeline.
-8. One thought box per page (Section 5: maximum one per page; Vacua may have more shown thoughts early). The first save cited Section 17.9 for a Helena layout exception. Section 17.9 (read 2026-12-01 05:20 CST) covers readiness, repair and adaptive use, and Sections 17.1 to 17.6 contain no thought-box rule; Sections 17.7 and 17.8 were not read. No Helena exception is assumed. Any exception needs separate review before finalizing. Pages 3 to 9 use no thought boxes, so nothing in this chapter depends on one.
+8. One thought box per page (Section 5: maximum one per page; Vacua may have more shown thoughts early). The first save cited Section 17.9 for a Helena layout exception. Section 17.9 (read 2026-12-01 05:20 CST) covers readiness, repair and adaptive use, and Sections 17.1 to 17.6 contain no thought-box rule. Sections 17.7 and 17.8 were read at 05:34 CST from the Project Files snapshot (the 17.8 excerpt was partial) and contain no Helena exception either (see CM-000). No Helena exception is assumed. Any exception needs separate review before finalizing. Pages 3 to 9 use no thought boxes, so nothing in this chapter depends on one.
 9. Girlfriend and police thread stays undefined; page 6 shows only a patrol car passing.
 10. Thomas's restaurant ownership stays unstated (Section 15.5).
 11. The revised pages 3-10 outline stands, updated for items 1-6. It is an OPEN proposal, not a script.

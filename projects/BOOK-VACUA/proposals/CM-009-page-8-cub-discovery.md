@@ -7,13 +7,14 @@ Approved by: Vacua (user), chat messages 2026-12-01 04:49 CST ("confirm CM-009")
 Amended: 2026-12-01 04:52 CST, user message "update CM-009 decision E with the tiger cub": decision E resolved and panel 3 updated.
 Amended: 2026-12-01 04:54 CST, user messages "make it six panels", "confirm G" and "save G": decision G added; page 8 is now six panels. No other decision or the mood line changed.
 Amended: 2026-12-01 05:28 CST, user message "Update status lines": status line changed from OPEN to ACCEPTED to match CM-000 (disposition approved 05:17 CST). No decision, panel or lettering changed.
+Amended: 2026-12-01 23:19 CST, user message "run the cascade": decision A and the first Notes line now say page 8 is the evening of the same day as pages 4-6, because page 4 is a morning scene (CM-001 item 6, CM-002). The earlier wording said it was the same evening as pages 4-6. No decision meaning, panel or lettering changed.
 Related: CM-000, CM-001, CM-004, CM-007, CM-008 (same proposals folder)
 Base: main at 16c5947125045ab6bb54dd5a570f61d502227eb8. WORKING-BIBLE.md is unchanged by this file.
 The fence, field, streetlight, food and panel beats are assistant-invented proposals; none appears in the bible. The bible was read in part (through the start of Section 16.3) for decision E only; the rest of Section 16 was not read.
 
 ## Decisions
 
-- A: Page 8 is not a training scene. It is the same evening as pages 4-6, with Vacua at fatigue 5 and pain 0-1 (consistent with CM-003 end-of-shift 5-6/0-1). This avoids a new fatigue gap.
+- A: Page 8 is not a training scene. It is the evening of the same day as pages 4-6, with Vacua at fatigue 5 and pain 0-1 (consistent with CM-003 end-of-shift 5-6/0-1). This avoids a new fatigue gap.
 - B: Page 8 is Vacua's thread. Page 9 is Helena's (the note, assignment kept vague per CM-004). Page 10 is the split close.
 - C: The cub is only seen. It makes no sound, there is no telepathy, and there is no thought box. Vacua finds it on his own.
 - D: No warmth beat on page 8, so the cub does not read as a power trigger (Section 16.3).
@@ -36,7 +37,7 @@ Mood paragraph: Quiet things notice him when nobody else does.
 
 ## Notes
 
-- Page 8 is the present-day evening of pages 4-6, not the page 7 flashback night. Readers may need a cue; untested.
+- Page 8 is the evening of the same day as pages 4-6 (page 4 is a morning scene), not the page 7 flashback night. Readers may need a cue; untested.
 - Bible Section 15.3 places Helena's discovery of the cub after the capture, on her evidence-recovery assignment. The page 10 watched treeline must therefore not show Helena finding it.
 - Section 15.3 treats a tiger as out of place in that area. Panel 4 now carries one silent beat for this; the beat itself is not in the bible.
 - Section 15.2 has Vacua hide the cub in the forest near his town. Page 8 shows only the first sighting, not the hiding.

@@ -6,6 +6,7 @@ Occurrence: proposed (chat approval, not a scene occurrence)
 Approved by: Vacua (user), chat messages 2026-12-01 02:26 CST ("lock A as CM-004 (OPEN)" and "save CM-004")
 Amended: 2026-12-01 05:07 CST, user messages "let's go with option 2" and "apply option 2": the order becomes a place order (Route A-prime). The original Route A wording is kept below as superseded. Matching amendments to CM-010 and CM-011 follow this one.
 Amended: 2026-12-01 05:24 CST, user message "Update status lines": status line changed from OPEN to ACCEPTED to match CM-000 (disposition approved 05:17 CST). No decision or table changed.
+Amended: 2026-12-01 23:19 CST, user message "run the cascade": the "Not covered" line on page 10 now points to CM-013; it said page 10 had no proposal. No decision or table changed.
 Related: CM-000, CM-001, CM-002, CM-003, CM-010, CM-011 (same proposals folder)
 Base: main at 16c5947125045ab6bb54dd5a570f61d502227eb8. WORKING-BIBLE.md is unchanged by this file.
 Any "watch" wording is an assistant-invented proposal; none appears in the bible.
@@ -43,4 +44,4 @@ Route labels, weights and scores are assistant proposals, not bible terms.
 
 ## Not covered
 
-Page 9's text is in CM-010. Pages 3 and 6-8 are in CM-007, CM-006, CM-008 and CM-009. Page 10 has no proposal yet. A saved proposal is not an occurrence and not canon (Section 16.6, which was not re-read for this amendment).
+Page 9's text is in CM-010. Pages 3 and 6-8 are in CM-007, CM-006, CM-008 and CM-009. Page 10 is in CM-013. A saved proposal is not an occurrence and not canon (Section 16.6, which was not re-read for this amendment).
