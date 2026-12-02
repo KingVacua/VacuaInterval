@@ -3,11 +3,12 @@
 Record: BOOK-VACUA-CM-012-20261201
 Status: ACCEPTED as a working proposal; not LOCKED canon; not part of BRAIN.md; not merged into WORKING-BIBLE.md Section 10 or Section 13
 Occurrence: proposed (chat approval, not a scene occurrence)
-Approved by: Vacua (user), chat messages 2026-12-01 05:38 CST ("Anchor G"), 05:38 CST ("Revise the anchor wording"), 05:39 CST ("Save CM-012") and 05:42 CST ("Accept CM-012")
+Approved by: Vacua (user), chat messages 2026-12-01 05:38 CST ("Anchor G"), 05:38 CST ("Revise the anchor wording"), 05:39 CST ("Save CM-012"), 05:42 CST ("Accept CM-012") and 21:13 CST ("fix #46 first")
 Amended: 2026-12-01 05:42 CST, user message "Accept CM-012": status changed from OPEN to ACCEPTED as a working proposal. No anchor, relation or wording below changed.
+Amended: 2026-12-01 21:13 CST, user message "fix #46 first": the page 4 anchor is renamed from VAC-P4-EVE to VAC-P4-MORN and its meaning corrected from "evening" to "morning". CM-001 item 6 and CM-002 make page 4 the morning after the late training. The order of the chain, R1, R2 and every other line are unchanged.
 Related: CM-000 (dispositions), CM-001 (fatigue), CM-008 (page 7, decisions A and G), CM-002 (page 4); WORKING-BIBLE.md Section 10, Section 13 (CL-005), Section 16.4
 Base: main at 16c5947125045ab6bb54dd5a570f61d502227eb8. WORKING-BIBLE.md is unchanged by this file.
-Sources read: CM-008 (read back 2026-12-01 05:39 CST) and the Project Files snapshot S01-WORKING-BIBLE.md (Sections 10, 12, 13, 14, 16.4 to 16.6). Section 15 was not re-read for this proposal.
+Sources read: CM-008 (read back 2026-12-01 05:39 CST) and the Project Files snapshot S01-WORKING-BIBLE.md (Sections 10, 12, 13, 14, 16.4 to 16.6). Section 15 was not re-read for this proposal. CM-001 and CM-002 were read in the PR #46 diff at 21:07 CST.
 
 ## Proposed anchor chain
 
@@ -17,14 +18,14 @@ Anchor names are working labels, not bible terms.
 |---|---|
 | VAC-P2-DUSK | Page 2: dusk street after rain; first unexplained warmth at the forearm tattoo (CL-005). |
 | VAC-P7-NIGHT | Page 7: the flashback night training in a disused yard (CM-008). |
-| VAC-P4-EVE | Page 4: the evening after the late training (CM-001, CM-002). |
+| VAC-P4-MORN | Page 4: the morning after the late training (CM-001 item 6, CM-002). |
 
-Story-time order: VAC-P2-DUSK, then VAC-P7-NIGHT, then VAC-P4-EVE.
+Story-time order: VAC-P2-DUSK, then VAC-P7-NIGHT, then VAC-P4-MORN.
 
 ## Relations claimed
 
 - R1: VAC-P2-DUSK is before VAC-P7-NIGHT. Basis: CL-005 records page 2's warmth as the first unexplained warmth, so page 7's warmth is a second occurrence. CL-005 has status Proposed, so R1 is only as firm as that entry. This is condition G of CM-008.
-- R2: VAC-P7-NIGHT is the night before VAC-P4-EVE. Basis: CM-008 decision A and the CM-001 fatigue rows, both accepted working proposals, not canon.
+- R2: VAC-P7-NIGHT is the night before VAC-P4-MORN. Basis: CM-008 decision A and the CM-001 fatigue rows, both accepted working proposals, not canon.
 
 ## Left open
 
@@ -43,7 +44,7 @@ Story-time order: VAC-P2-DUSK, then VAC-P7-NIGHT, then VAC-P4-EVE.
 Story time and reader order differ.
 
 ```
-Story time:   P2 dusk -> P7 night -> P4 evening
+Story time:   P2 dusk -> P7 night -> P4 morning
 Reader order: p2 ... p4 p5 p6 ... p7 (flashback) ... p8
 ```
 
@@ -52,4 +53,5 @@ Reader order: p2 ... p4 p5 p6 ... p7 (flashback) ... p8
 - This file changes no other disposition. CM-008 still carries condition G unchanged; accepting CM-012 does not confirm G against the bible, and CM-000 lists G as unconfirmed until a separate approved write changes that.
 - Merging the anchors into Section 10 of WORKING-BIBLE.md is not requested here and needs a separate decision, as with CM-011.
 - The anchor names and the open-gap wording are assistant proposals.
+- CM-000 still names the old label VAC-P4-EVE until its own correction is written.
 - A saved proposal is not an occurrence and not canon (Section 16.6).
