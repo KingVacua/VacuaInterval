@@ -20,7 +20,7 @@
       "sha256": "06eefb9ffd4f5394b3c1920a788957b3160e9847a3a30d5e0fc973d037335fb6",
       "tags": ["character network", "Vhaerok", "2026-11-18 addendum"],
       "chapter_associations": [],
-      "linked_records": ["projects/BOOK-VACUA/visual-assets/REGISTRY-VISUALS-20261118.md"],
+      "linked_records": ["projects/BOOK-VACUA/FITTER-AND-CHARACTER-ECOSYSTEM-ADDENDUM-20261118.md"],
       "note": "Companion visual of the 2026-11-18 fitter and character ecosystem addendum. Checksum taken from the committed bytes."
     },
     {
@@ -31,7 +31,7 @@
       "sha256": "58f14daa934dbe791a216ed6a8783fd23656e028c3aa606b238d0403175f7367",
       "tags": ["timelines", "concurrency", "2026-11-18 addendum"],
       "chapter_associations": [],
-      "linked_records": ["projects/BOOK-VACUA/visual-assets/REGISTRY-VISUALS-20261118.md"],
+      "linked_records": ["projects/BOOK-VACUA/FITTER-AND-CHARACTER-ECOSYSTEM-ADDENDUM-20261118.md"],
       "note": "Companion visual of the 2026-11-18 fitter and character ecosystem addendum. Checksum taken from the committed bytes."
     },
     {
@@ -42,7 +42,7 @@
       "sha256": "635eedcac7532e11982081a696dec48759b0dca2525c2590ca3740840d1e6a4f",
       "tags": ["vibe mixing", "2026-11-18 addendum"],
       "chapter_associations": [],
-      "linked_records": ["projects/BOOK-VACUA/visual-assets/REGISTRY-VISUALS-20261118.md"],
+      "linked_records": ["projects/BOOK-VACUA/FITTER-AND-CHARACTER-ECOSYSTEM-ADDENDUM-20261118.md"],
       "note": "Companion visual of the 2026-11-18 fitter and character ecosystem addendum. Checksum taken from the committed bytes."
     }
   ]
