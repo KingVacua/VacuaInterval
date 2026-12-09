@@ -19,6 +19,9 @@ Findings remain OPEN. Dependency changes mark associated findings for reassessme
 
 The existing Hilt addendum was added after c27f8ad3757e9c8b466730507184857b046c3b4b. It should therefore produce REASSESSMENT_REQUIRED on the first real run, rather than a green acceptance result. This is expected drift, not a failed regression test. The old review remains valid as a historical review of its stated checkpoint, not a review of the new addendum. Other known but unregistered files are listed explicitly; the review remains partial because the original Bible read truncated during section 16.3.
 
+## When a registered source changes
+Any byte change to a registered source, including an image link or a caption in an addendum, makes the review stale. The gate reports REASSESSMENT_REQUIRED and the report `plan` block names the new commit and the exact blob revisions. Run from repository root: python3 projects/BOOK-VACUA/adaptive/review_watch/review_watch.py --plan. The plan is evidence, not approval. A reviewed decision update still advances `source_commit` and the changed `sources` entries.
+
 ## Operation and cost
 Run from repository root: python3 projects/BOOK-VACUA/adaptive/review_watch/review_watch.py.
 Run tests: python3 -m unittest discover -s projects/BOOK-VACUA/adaptive/review_watch -p 'test_*.py' -v.

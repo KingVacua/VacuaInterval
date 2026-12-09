@@ -67,3 +67,34 @@ class ReviewWatchFutureProofTests(unittest.TestCase):
         self.before['canon/BRAIN.md']['blob'] = 'b' * 40
         with self.assertRaisesRegex(watch.Blocked, '^BASELINE_SOURCE_MISMATCH$'):
             self.report()
+
+    def test_plan_names_the_exact_revision_update(self):
+        path = 'projects/BOOK-VACUA/FITTER-AND-CHARACTER-ECOSYSTEM-ADDENDUM-20261118.md'
+        self.now[path]['blob'] = 'b' * 40
+        report = self.report()
+        self.assertEqual(report['status'], 'REASSESSMENT_REQUIRED')
+        self.assertEqual(report['plan'], {'source_commit': 'a' * 40,
+                                          'changed': {path: 'b' * 40},
+                                          'added': {}, 'removed': []})
+
+    def test_plan_is_evidence_not_approval(self):
+        self.now['projects/BOOK-VACUA/FUTURE-ADDENDUM-FIXTURE.md'] = {'blob': 'b' * 40, 'regular': True}
+        self.now['projects/BOOK-VACUA/THREE-PRESENCES-ADDENDUM.md']['blob'] = 'c' * 40
+        report = self.report()
+        self.assertEqual(set(report['plan']['added']), {'projects/BOOK-VACUA/FUTURE-ADDENDUM-FIXTURE.md'})
+        self.assertEqual(set(report['plan']['changed']), {'projects/BOOK-VACUA/THREE-PRESENCES-ADDENDUM.md'})
+        self.assertFalse(report['publication_ready'])
+        self.assertFalse(report['review_scope_complete'])
+        self.assertTrue(all(f['editorial_status'] == 'OPEN' for f in report['findings']))
+
+    def test_summary_names_the_drift_and_the_reviewed_fix(self):
+        path = 'projects/BOOK-VACUA/FITTER-AND-CHARACTER-ECOSYSTEM-ADDENDUM-20261118.md'
+        self.now[path]['blob'] = 'b' * 40
+        text = '\n'.join(watch.summary_lines(self.report()))
+        self.assertIn('REASSESSMENT_REQUIRED', text)
+        self.assertIn('- ' + path, text)
+        self.assertIn('Do not re-baseline silently', text)
+        self.assertIn('--plan', text)
+
+    def test_summary_survives_a_blocked_report(self):
+        self.assertIn('BLOCKED', '\n'.join(watch.summary_lines({'status': 'BLOCKED', 'error_code': 'INVALID_JSON'})))

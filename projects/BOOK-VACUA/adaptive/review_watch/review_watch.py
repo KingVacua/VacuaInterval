@@ -105,7 +105,18 @@ def evaluate(c,before,now,head,read=None):
         task={'finding_id':f['id'],'editorial_status':'OPEN','freshness':state,'reasons':reasons}
         task['task_id']=hashlib.sha256(json.dumps({'review':c['review_blob'],'finding':f['id'],'added':{p:source_now[p]['blob'] for p in added},'removed':{p:source_before[p]['blob'] for p in removed},'changed':{p:source_now[p]['blob'] for p in changed}},sort_keys=True,separators=(',',':')).encode()).hexdigest();findings.append(task)
     status='BLOCKED_MISSING_SOURCE' if missing else 'REASSESSMENT_REQUIRED' if blocking or removed or changed else 'PENDING_COVERAGE' if held else 'CURRENT_WITHIN_DECLARED_SCOPE'
-    return {'schema_version':1,'project_id':'BOOK-VACUA','observed_commit':head,'review_path':c['review_path'],'review_blob':c['review_blob'],'review_source_commit':c['source_commit'],'review_scope_complete':False,'status':status,'added_sources':added,'intake_pending_sources':held,'changed_sources':changed,'removed_sources':removed,'missing_registered_sources':missing,'unregistered_sources':sorted(set(source_now)-set(c['sources'])),'findings':findings,'publication_ready':False,'canon_modified':False,'note':'Freshness is not semantic agreement, source completeness, approval or resolution.'}
+    plan={'source_commit':head,'changed':{p:source_now[p]['blob'] for p in changed},'added':{p:source_now[p]['blob'] for p in added},'removed':removed}
+    return {'schema_version':1,'project_id':'BOOK-VACUA','observed_commit':head,'review_path':c['review_path'],'review_blob':c['review_blob'],'review_source_commit':c['source_commit'],'review_scope_complete':False,'status':status,'added_sources':added,'intake_pending_sources':held,'changed_sources':changed,'removed_sources':removed,'missing_registered_sources':missing,'unregistered_sources':sorted(set(source_now)-set(c['sources'])),'plan':plan,'findings':findings,'publication_ready':False,'canon_modified':False,'note':'Freshness is not semantic agreement, source completeness, approval or resolution.'}
+
+def summary_lines(report):
+    plan=report.get('plan')
+    lines=['## BOOK-VACUA review freshness','','Status: '+str(report.get('status')),'','Publication readiness: not established. Findings remain OPEN.']
+    if plan and report.get('status') in ('REASSESSMENT_REQUIRED','BLOCKED_MISSING_SOURCE'):
+        for label,items in (('Changed',sorted(plan['changed'])),('Added',sorted(plan['added'])),('Removed',plan['removed'])):
+            if items:lines+=['',''+label+' registered sources ('+str(len(items))+', first 20):']+['- '+p for p in items[:20]]
+        lines+=['','A reviewed reassessment must advance source_commit to '+plan['source_commit']+' and record these blob revisions in registry.json. Do not re-baseline silently.','Print the exact revision map: python3 projects/BOOK-VACUA/adaptive/review_watch/review_watch.py --plan']
+    if report.get('status')=='PENDING_COVERAGE':lines+=['','New intake-eligible files pending coverage: '+str(len(report.get('intake_pending_sources',[])))]
+    return lines
 
 def main():
     out=Path('review-watch-report.json')
@@ -116,8 +127,11 @@ def main():
     except (Blocked,ValueError,KeyError,TypeError,OSError) as exc:
         report={'project_id':'BOOK-VACUA','status':'BLOCKED','error_code':str(exc) if isinstance(exc,Blocked) else type(exc).__name__,'publication_ready':False,'canon_modified':False};code=1
     require(not out.is_symlink(),'SYMLINK_OUTPUT');out.write_text(json.dumps(report,indent=2)+'\n')
+    plan=report.get('plan')
     summary=__import__('os').environ.get('GITHUB_STEP_SUMMARY')
     if summary:
-        with open(summary,'a') as f:f.write('## BOOK-VACUA review freshness\n\nStatus: '+report['status']+'\n\nPublication readiness: not established. Findings remain OPEN.\n'+('\nNew intake-eligible files pending coverage: '+str(len(report.get('intake_pending_sources',[])))+'\n' if report['status']=='PENDING_COVERAGE' else ''))
-    print(json.dumps({'status':report['status'],'publication_ready':False}));return code
+        with open(summary,'a') as f:f.write('\n'.join(summary_lines(report))+'\n')
+    print(json.dumps({'status':report['status'],'publication_ready':False}))
+    if '--plan' in sys.argv[1:]:print(json.dumps(plan or {},indent=2,sort_keys=True))
+    return code
 if __name__=='__main__':sys.exit(main())
