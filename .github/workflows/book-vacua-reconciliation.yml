@@ -7,6 +7,9 @@ on:
     paths: ['canon/BRAIN.md', 'projects/BOOK-VACUA/**', '.github/workflows/book-vacua-reconciliation.yml']
 permissions:
   contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref == 'refs/heads/main' && github.sha || github.head_ref || github.ref_name }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   review:
     runs-on: ubuntu-latest
@@ -24,7 +27,7 @@ jobs:
         run: python3 projects/BOOK-VACUA/reconciliation/document_checks.py --event-name "$GITHUB_EVENT_NAME" --event-file "$GITHUB_EVENT_PATH"
       - name: Preserve diagnostic report
         if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: book-vacua-reconciliation-report
           path: reconciliation-report.json

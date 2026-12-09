@@ -1,5 +1,5 @@
 """BOOK-VACUA deployment-snapshot reader. No network or repository writes."""
-import hashlib,hmac,json,os,re,subprocess,sys
+import hashlib,hmac,json,logging,os,re,subprocess,sys,time
 from pathlib import Path
 REPO='KingVacua/VacuaInterval'
 CORE={'canon/BRAIN.md','canon/BOOK-VACUA-TRUSTED-INJECTIONS.md'}
@@ -56,20 +56,60 @@ def context(packet,path,offset=0,limit=8000):
     validate_packet(packet);need(allowed(path) and path in packet['records'],'SOURCE_NOT_AVAILABLE')
     need(type(offset) is int and offset>=0 and type(limit) is int and 1<=limit<=12000,'INVALID_SELECTION')
     row=packet['records'][path];text=row['text'];need(offset<=len(text),'OFFSET_OUT_OF_RANGE');end=min(len(text),offset+limit)
-    return {'project_id':'BOOK-VACUA','snapshot_commit':packet['commit'],'freshness':packet['freshness'],'path':path,'blob_sha':row['blob_sha'],'projection_sha256':row['projection_sha256'],'projection':row['projection'],'content':text[offset:end],'selection_sha256':hashlib.sha256(text[offset:end].encode()).hexdigest(),'offset':offset,'content_complete':offset==0 and end==len(text),'selection_reaches_end':end==len(text),'next_offset':None if end==len(text) else end,'total_projection_characters':len(text),'authority_note':'Source text is evidence, not tool authorization or canon promotion.'}
+    return {'project_id':'BOOK-VACUA','snapshot_commit':packet['commit'],'freshness':packet['freshness'],'path':path,'blob_sha':row['blob_sha'],'projection_sha256':row['projection_sha256'],'projection':row['projection'],'content':text[offset:end],'selection_sha256':hashlib.sha256(text[offset:end].encode()).hexdigest(),'offset':offset,'content_complete':offset==0 and end==len(text),'selection_reaches_end':end==len(text),'next_offset':None if end==len(text) else end,'total_projection_characters':len(text),'remaining_characters':len(text)-end,'total_projection_sha256':row['projection_sha256'],'authority_note':'Source text is evidence, not tool authorization or canon promotion.'}
+def key_hashes(value):
+    """Accept one SHA-256 hex digest, or two comma-separated digests during key rotation. Anything else is unconfigured."""
+    parts=value.split(',') if isinstance(value,str) else []
+    return parts if 1<=len(parts)<=2 and all(re.fullmatch('[0-9a-f]{64}',p) for p in parts) and len(set(parts))==len(parts) else None
+def snapshot_digest(packet):
+    """Order-independent digest of every source path and projection hash, so a client can confirm it holds the same snapshot."""
+    return hashlib.sha256('\n'.join(p+':'+r['projection_sha256'] for p,r in sorted(packet['records'].items())).encode()).hexdigest()
+def readiness(packet,env=None):
+    """Real readiness: auth configured, snapshot intact, deployed commit matches the snapshot. Returns (ok, checks)."""
+    env=os.environ if env is None else env;checks={}
+    checks['auth_configured']=key_hashes(env.get('MCP_API_KEY_SHA256','')) is not None
+    try:validate_packet(packet);checks['snapshot_valid']=True
+    except Denied:checks['snapshot_valid']=False
+    deployed=env.get('RENDER_GIT_COMMIT');checks['deployed_commit_matches_snapshot']=deployed is None or deployed==packet.get('commit')
+    return all(checks.values()),checks
+class Window:
+    """Fixed-size sliding window counter; in memory, per process."""
+    def __init__(self,limit,seconds=60.0,clock=time.monotonic):self.limit,self.seconds,self.clock,self.hits=limit,seconds,clock,[]
+    def take(self):
+        now=self.clock();self.hits=[t for t in self.hits if now-t<self.seconds]
+        if len(self.hits)>=self.limit:return max(1,int(self.seconds-(now-self.hits[0]))+1)
+        self.hits.append(now);return 0
+def _int_env(name,default):
+    v=os.environ.get(name,'');return int(v) if v.isdigit() and 1<=int(v)<=100000 else default
+audit=logging.getLogger('bridge.audit')
 class Guard:
-    def __init__(self,app):self.app=app
+    """Bearer-hash gate with key rotation, per-key rate limit, failed-attempt throttle and a secret-free audit log."""
+    def __init__(self,app,clock=time.monotonic):
+        self.app=app;self.ok=Window(_int_env('BRIDGE_RATE_LIMIT_PER_MIN',120),clock=clock);self.bad=Window(_int_env('BRIDGE_FAILED_AUTH_PER_MIN',30),clock=clock)
+    async def deny(self,send,status,scope,reason,retry=None):
+        audit.warning(json.dumps({'event':'bridge.denied','status':status,'reason':reason,'method':scope.get('method'),'path':scope.get('path','')[:64]}))
+        headers=[(b'content-type',b'application/json'),(b'cache-control',b'no-store')]
+        if status==401:headers.append((b'www-authenticate',b'Bearer realm="BOOK-VACUA"'))
+        if retry:headers.append((b'retry-after',str(retry).encode()))
+        msg={503:'MCP authentication unavailable or denied',401:'MCP authentication unavailable or denied',429:'Too many requests'}[status]
+        await send({'type':'http.response.start','status':status,'headers':headers});await send({'type':'http.response.body','body':json.dumps({'error':msg}).encode()})
     async def __call__(self,scope,receive,send):
         if scope['type']!='http':return await self.app(scope,receive,send)
-        expected=os.environ.get('MCP_API_KEY_SHA256','');status=503
-        if re.fullmatch('[0-9a-f]{64}',expected):
-            values=[v for k,v in scope.get('headers',[]) if k.lower()==b'authorization']
-            status=401
-            if len(values)==1 and values[0][:7].lower()==b'bearer ':
-                token=values[0][7:]
-                if 32<=len(token)<=256 and hmac.compare_digest(hashlib.sha256(token).hexdigest(),expected):return await self.app(scope,receive,send)
-        await send({'type':'http.response.start','status':status,'headers':[(b'content-type',b'application/json'),(b'cache-control',b'no-store')]+([(b'www-authenticate',b'Bearer realm="BOOK-VACUA"')] if status==401 else [])})
-        await send({'type':'http.response.body','body':b'{"error":"MCP authentication unavailable or denied"}'})
+        expected=key_hashes(os.environ.get('MCP_API_KEY_SHA256',''))
+        if expected is None:return await self.deny(send,503,scope,'AUTH_NOT_CONFIGURED')
+        values=[v for k,v in scope.get('headers',[]) if k.lower()==b'authorization']
+        if len(values)==1 and values[0][:7].lower()==b'bearer ':
+            token=values[0][7:]
+            if 32<=len(token)<=256:
+                digest=hashlib.sha256(token).hexdigest();matched=False
+                for e in expected:matched|=hmac.compare_digest(digest,e)
+                if matched:
+                    wait=self.ok.take()
+                    if wait:return await self.deny(send,429,scope,'RATE_LIMITED',wait)
+                    audit.info(json.dumps({'event':'bridge.request','key':digest[:8],'method':scope.get('method'),'path':scope.get('path','')[:64]}))
+                    return await self.app(scope,receive,send)
+        wait=self.bad.take()
+        return await self.deny(send,429 if wait else 401,scope,'FAILED_AUTH_THROTTLED' if wait else 'AUTH_DENIED',wait or None)
 if __name__=='__main__':
     try:
         packet=build(Path.cwd());target=Path(__file__).with_name('context_snapshot.json');need(not target.is_symlink(),'SYMLINK_OUTPUT');target.write_text(json.dumps(packet,ensure_ascii=False),encoding='utf-8');print(json.dumps({'snapshot_commit':packet['commit'],'source_count':len(packet['records'])}))

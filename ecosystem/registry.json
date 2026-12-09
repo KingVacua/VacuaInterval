@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "mode": "report",
+  "note": "Capability cards for workflows reviewed so far. Workflows not listed show as UNREGISTERED in the lint summary. Add an entry only after reading the workflow. Tiers: self-serve (read-only checks and diagnostics), auto-fix-review (opens PRs, a human merges), owner-only (canon, releases, spending, secrets, deploys, merges, branch protection).",
+  "workflows": {
+    "book-vacua-bridge-tests.yml": {"kind": "entrypoint", "lane": "bridge", "tier": "self-serve", "reads": ["repo"], "writes": [], "may_call": []},
+    "book-vacua-living-world-tests.yml": {"kind": "entrypoint", "lane": "living-world", "tier": "self-serve", "reads": ["repo"], "writes": [], "may_call": []},
+    "book-vacua-reconciliation.yml": {"kind": "entrypoint", "lane": "reconciliation", "tier": "self-serve", "reads": ["repo"], "writes": ["artifact"], "may_call": []},
+    "book-vacua-render-tests.yml": {"kind": "entrypoint", "lane": "render-monitor", "tier": "self-serve", "reads": ["repo"], "writes": [], "may_call": []},
+    "book-vacua-repair-regression.yml": {"kind": "entrypoint", "lane": "repair", "tier": "self-serve", "reads": ["repo"], "writes": ["artifact"], "may_call": []},
+    "book-vacua-round-trip-validation.yml": {"kind": "entrypoint", "lane": "round-trip", "tier": "self-serve", "reads": ["repo"], "writes": ["artifact"], "may_call": []},
+    "book-vacua-ci-lane.yml": {"kind": "reusable", "lane": "evidence", "tier": "self-serve", "reads": ["repo"], "writes": ["artifact"], "may_call": [], "called_by": ["book-vacua-review-watch.yml", "book-vacua-security-audit.yml"], "note": "called_by lists confirmed callers only; others may exist"},
+    "book-vacua-review-watch.yml": {"kind": "reusable-caller", "lane": "freshness", "tier": "self-serve", "reads": ["repo"], "writes": [], "may_call": ["book-vacua-ci-lane.yml"]},
+    "book-vacua-security-audit.yml": {"kind": "reusable-caller", "lane": "security", "tier": "self-serve", "reads": ["repo"], "writes": [], "may_call": ["book-vacua-ci-lane.yml"]},
+    "ci-response-reusable.yml": {"kind": "reusable", "lane": "ci-response", "tier": "self-serve", "reads": ["repo"], "writes": ["artifact"], "may_call": []},
+    "book-vacua-freshness-diagnostics.yml": {"kind": "entrypoint", "lane": "freshness", "tier": "auto-fix-review", "reads": ["repo"], "writes": ["pr-comment"], "may_call": [], "status": "dead: jobs only run for branch book-vacua/bridge-readonly-status-fix; retarget pending"},
+    "ecosystem-lint.yml": {"kind": "entrypoint", "lane": "ecosystem", "tier": "self-serve", "reads": ["repo"], "writes": ["artifact", "job-summary"], "may_call": []}
+  }
+}
