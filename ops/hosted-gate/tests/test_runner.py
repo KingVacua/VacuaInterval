@@ -61,5 +61,35 @@ class DownloadTests(unittest.TestCase):
                 runner.download_tarball("t", "a/b", "a" * 40, "/tmp/x")
 
 
+class RequiresTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.cwd = Path(self.tmp.name)
+
+    def test_missing_required_path_is_skipped_not_failed(self):
+        ok, msg = runner.run_commands(self.cwd, [
+            [sys.executable, "-c", "pass"],
+            {"cmd": [sys.executable, "-c", "raise SystemExit(1)"], "requires": "ops/hosted-gate/tests"},
+        ], 5)
+        self.assertTrue(ok)
+        self.assertEqual(msg, "1 command(s) passed, 1 skipped (path absent at this commit)")
+
+    def test_present_required_path_runs_the_command(self):
+        (self.cwd / "ops/hosted-gate/tests").mkdir(parents=True)
+        entry = {"cmd": [sys.executable, "-c", "raise SystemExit(4)"], "requires": "ops/hosted-gate/tests"}
+        ok, msg = runner.run_commands(self.cwd, [entry], 5)
+        self.assertFalse(ok)
+        self.assertIn("failed (4)", msg)
+
+    def test_bad_entries_are_refused(self):
+        for bad in ([], "python", {}, {"cmd": "python"}, {"cmd": []},
+                    {"cmd": [sys.executable], "requires": "/etc"},
+                    {"cmd": [sys.executable], "requires": "../escape"},
+                    {"cmd": [sys.executable], "extra": 1}):
+            with self.assertRaises(ValueError):
+                runner.run_commands(self.cwd, [bad], 5)
+
+
 if __name__ == "__main__":
     unittest.main()

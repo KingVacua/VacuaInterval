@@ -85,6 +85,14 @@ class ProcessTests(unittest.TestCase):
         self.assertEqual(self.run_process(return_value=(False, "no")), ["pending", "failure"])
         self.assertEqual(self.run_process(side_effect=RuntimeError("x")), ["pending", "error"])
 
+    def test_descriptions_carry_the_gate_version_tag(self):
+        gate = app.Gate(SECRET, "tok", REPO, ["main"], [["true"]])
+        with mock.patch.object(app.statuses, "set_status") as st, \
+                mock.patch.object(app.runner, "run_gate", return_value=(False, "failed (1): x")):
+            gate.process(SHA)
+        self.assertEqual([c.args[4] for c in st.call_args_list],
+                         [app.STATUS_TAG + "running hosted gate", app.STATUS_TAG + "failed (1): x"])
+
 
 if __name__ == "__main__":
     unittest.main()

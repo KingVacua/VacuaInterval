@@ -11,6 +11,9 @@ from gate import events, reconcile, runner, statuses
 from gate.signature import verify_signature
 
 CONTEXT = "vacua/hosted-gate"
+# Bumped when a gate fix must reach heads that already have a final status: the reconcile sweep
+# re-runs any success/failure written by an older build (its description lacks this tag).
+STATUS_TAG = "[gate-v2] "
 MAX_BODY = 1024 * 1024
 log = logging.getLogger("gate")
 
@@ -37,7 +40,7 @@ class Gate:
 
     def process(self, sha):
         def put(state, text):
-            statuses.set_status(self.token, self.repo, sha, state, text, CONTEXT)
+            statuses.set_status(self.token, self.repo, sha, state, STATUS_TAG + text, CONTEXT)
         try:
             put("pending", "running hosted gate")
             ok, text = runner.run_gate(self.token, self.repo, sha, self.commands, self.timeout)
@@ -113,7 +116,8 @@ def main():
             gate, reconcile.github_get(gate.token), CONTEXT, interval,
             int(os.environ.get("GATE_STALE_AFTER", "1800"))), kwargs={
             "retry_after": int(os.environ.get("GATE_RETRY_AFTER", "300")),
-            "max_retries": int(os.environ.get("GATE_ERROR_RETRIES", "2"))}).start()
+            "max_retries": int(os.environ.get("GATE_ERROR_RETRIES", "2")),
+            "tag": STATUS_TAG}).start()
     ThreadingHTTPServer(("0.0.0.0", int(os.environ.get("PORT", "8080"))), make_handler(gate)).serve_forever()
 
 

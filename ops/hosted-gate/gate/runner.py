@@ -47,17 +47,48 @@ def extract(archive, dest):
     return roots[0]
 
 
+def split_entry(entry):
+    """Return (argv, requires) for one configured command.
+
+    A plain list of strings is an unconditional command. A mapping may add "requires": a path
+    relative to the checkout that must exist before the command means anything. Older commits
+    that predate that path are not judged by it.
+    """
+    if isinstance(entry, dict):
+        if set(entry) - {"cmd", "requires"}:
+            raise ValueError("unknown command key")
+        cmd, requires = entry.get("cmd"), entry.get("requires", "")
+        if (not isinstance(cmd, list) or not cmd or not all(isinstance(a, str) for a in cmd)
+                or not isinstance(requires, str)):
+            raise ValueError("invalid command entry")
+        if requires and (os.path.isabs(requires) or ".." in Path(requires).parts):
+            raise ValueError("invalid requires path")
+        return cmd, requires
+    if not isinstance(entry, list) or not entry or not all(isinstance(a, str) for a in entry):
+        raise ValueError("invalid command")
+    return entry, ""
+
+
 def run_commands(cwd, commands, timeout):
     env = {"PATH": os.environ.get("PATH", ""), "PYTHONDONTWRITEBYTECODE": "1", "LANG": "C.UTF-8"}
-    for cmd in commands:
+    ran = skipped = 0
+    for entry in commands:
+        cmd, requires = split_entry(entry)
         label = " ".join(cmd)[:90]
+        if requires and not (Path(cwd) / requires).exists():
+            skipped += 1  # this commit predates the path: nothing to run, nothing to judge
+            continue
         try:
             res = subprocess.run(cmd, cwd=cwd, env=env, capture_output=True, timeout=timeout)
         except subprocess.TimeoutExpired:
             return False, f"timeout: {label}"
         if res.returncode != 0:
             return False, f"failed ({res.returncode}): {label}"
-    return True, f"{len(commands)} command(s) passed"
+        ran += 1
+    text = f"{ran} command(s) passed"
+    if skipped:
+        text += f", {skipped} skipped (path absent at this commit)"
+    return True, text
 
 
 def run_gate(token, repo, sha, commands, timeout):

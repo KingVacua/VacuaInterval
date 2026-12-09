@@ -127,7 +127,28 @@ class SweepTests(unittest.TestCase):
         seen = []
         with mock.patch.object(reconcile, "sweep", side_effect=lambda g, get, ctx, stale, **kw: seen.append(kw)):
             reconcile.loop(object(), None, CTX, 600, 1800, sleep=lambda s: None, rounds=2, retry_after=300, max_retries=2)
-        self.assertEqual(seen, [{"retry_after": 300, "max_retries": 2}] * 2)
+        self.assertEqual(seen, [{"retry_after": 300, "max_retries": 2, "tag": ""}] * 2)
+
+
+class VersionTests(unittest.TestCase):
+    def test_final_states_from_an_older_build_are_rerun_once(self):
+        for state in ("success", "failure"):
+            self.assertTrue(reconcile.needs_gate([status(state)], CTX, 1800, NOW, tag="[gate-v2] "))
+            old = {**status(state), "description": "[gate-v1] 2 command(s) passed"}
+            self.assertTrue(reconcile.needs_gate([old], CTX, 1800, NOW, tag="[gate-v2] "))
+            new = {**status(state), "description": "[gate-v2] 2 command(s) passed"}
+            self.assertFalse(reconcile.needs_gate([new], CTX, 1800, NOW, tag="[gate-v2] "))
+
+    def test_no_tag_keeps_final_states_final(self):
+        for state in ("success", "failure"):
+            self.assertFalse(reconcile.needs_gate([status(state)], CTX, 1800, NOW))
+            self.assertFalse(reconcile.needs_gate([status(state)], CTX, 1800, NOW, tag=""))
+
+    def test_tag_reaches_the_sweep(self):
+        get = fake_get([pr(A)], {A: [{**status("failure"), "description": "[gate-v1] x"}]})
+        gate = app.Gate(b"s", "tok", REPO, ["main"], [["true"]])
+        self.assertEqual(reconcile.sweep(gate, get, CTX, 1800, NOW, tag="[gate-v2] "), 1)
+        self.assertEqual(list(gate.jobs.queue), [A])
 
 
 if __name__ == "__main__":

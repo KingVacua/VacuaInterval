@@ -17,8 +17,11 @@ services:
         value: main
       - key: GATE_TIMEOUT
         value: "600"
+      # The test command carries "requires": a commit that predates ops/hosted-gate/tests is not
+      # judged by a suite it cannot contain. Without it, every branch cut before the gate merged
+      # fails forever on "unittest discover" and the status can never turn green.
       - key: GATE_COMMANDS
-        value: '[["python", "-m", "compileall", "-q", "."], ["python", "-W", "error", "-m", "unittest", "discover", "-s", "ops/hosted-gate/tests", "-t", "ops/hosted-gate", "-q"]]'
+        value: '[["python", "-m", "compileall", "-q", "."], {"cmd": ["python", "-W", "error", "-m", "unittest", "discover", "-s", "ops/hosted-gate/tests", "-t", "ops/hosted-gate", "-q"], "requires": "ops/hosted-gate/tests"}]'
       - key: GATE_WEBHOOK_SECRET
         sync: false
       - key: GATE_GITHUB_TOKEN

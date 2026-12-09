@@ -28,12 +28,14 @@ def _age(entry, now):
     return (now - created).total_seconds()
 
 
-def needs_gate(entries, context, stale_after, now, retry_after=0, max_retries=0):
+def needs_gate(entries, context, stale_after, now, retry_after=0, max_retries=0, tag=""):
     """entries are newest-first; only the latest status for our context matters.
 
     A stale pending is re-queued. An error (gate infrastructure failure) is re-queued after
     retry_after seconds while the head has had at most max_retries errors; max_retries=0 keeps
-    errors final. success and failure are never re-run.
+    errors final. A success or failure whose description lacks `tag` was written by an older
+    gate build, so it is re-queued once to pick up the fix. Otherwise success and failure are
+    never re-run.
     """
     ours = [entry for entry in entries if entry.get("context") == context]
     if not ours:
@@ -44,10 +46,12 @@ def needs_gate(entries, context, stale_after, now, retry_after=0, max_retries=0)
     if latest.get("state") == "error":
         errors = sum(1 for entry in ours if entry.get("state") == "error")
         return errors <= max_retries and _age(latest, now) >= retry_after
+    if tag and not str(latest.get("description") or "").startswith(tag):
+        return True
     return False
 
 
-def unreported_heads(get, repo, context, stale_after, now, retry_after=0, max_retries=0):
+def unreported_heads(get, repo, context, stale_after, now, retry_after=0, max_retries=0, tag=""):
     heads = []
     for pr in get(f"/repos/{repo}/pulls?state=open&per_page=100"):
         head = pr.get("head") or {}
@@ -59,17 +63,17 @@ def unreported_heads(get, repo, context, stale_after, now, retry_after=0, max_re
         except Exception:
             log.exception("could not read statuses for %s", sha)
             continue
-        if needs_gate(entries, context, stale_after, now, retry_after, max_retries):
+        if needs_gate(entries, context, stale_after, now, retry_after, max_retries, tag):
             heads.append(sha)
     return heads
 
 
-def sweep(gate, get, context, stale_after, now=None, retry_after=0, max_retries=0):
+def sweep(gate, get, context, stale_after, now=None, retry_after=0, max_retries=0, tag=""):
     now = now or datetime.now(timezone.utc)
     with gate.jobs.mutex:
         waiting = set(gate.jobs.queue)
     added = 0
-    for sha in unreported_heads(get, gate.repo, context, stale_after, now, retry_after, max_retries):
+    for sha in unreported_heads(get, gate.repo, context, stale_after, now, retry_after, max_retries, tag):
         if sha in waiting:
             continue
         try:
@@ -80,13 +84,14 @@ def sweep(gate, get, context, stale_after, now=None, retry_after=0, max_retries=
     return added
 
 
-def loop(gate, get, context, interval, stale_after, sleep=time.sleep, rounds=None, retry_after=0, max_retries=0):
+def loop(gate, get, context, interval, stale_after, sleep=time.sleep, rounds=None, retry_after=0, max_retries=0,
+         tag=""):
     """First round runs at startup: the queue is empty, so any pending status is orphaned."""
     done = 0
     while rounds is None or done < rounds:
         try:
             sweep(gate, get, context, 0 if done == 0 else stale_after,
-                  retry_after=retry_after, max_retries=max_retries)
+                  retry_after=retry_after, max_retries=max_retries, tag=tag)
         except Exception:
             log.exception("sweep failed")
         done += 1
