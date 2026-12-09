@@ -1,1 +1,49 @@
-{"version":1,"assets":[{"id":"BOV-CHAR-VHAEROK-REF-001","name":"Vhaerok first finished character reference","status":"pending_upload","path":null,"sha256":null,"tags":["Vhaerok","Black Army","character reference"],"chapter_associations":[{"chapter":4,"status":"tentative"}],"linked_records":["projects/BOOK-VACUA/BLACK-ARMY-AND-VHAEROK-ADDENDUM-20261121.md"],"note":"Conversation image supplied November 21, 2026. Exact repository upload and retrieval are not verified. No graphic bytes are installed by this commit."}]}
+{
+  "version": 1,
+  "assets": [
+    {
+      "id": "BOV-CHAR-VHAEROK-REF-001",
+      "name": "Vhaerok first finished character reference",
+      "status": "pending_upload",
+      "path": null,
+      "sha256": null,
+      "tags": ["Vhaerok", "Black Army", "character reference"],
+      "chapter_associations": [{"chapter": 4, "status": "tentative"}],
+      "linked_records": ["projects/BOOK-VACUA/BLACK-ARMY-AND-VHAEROK-ADDENDUM-20261121.md"],
+      "note": "Conversation image supplied November 21, 2026. Exact repository upload and retrieval are not verified. No graphic bytes are installed by this commit."
+    },
+    {
+      "id": "BOV-VISUAL-CHARACTER-NETWORK-001",
+      "name": "Vacua character network diagram",
+      "status": "saved_verified",
+      "path": "projects/BOOK-VACUA/addenda-assets/20261118/vacua-character-network.png",
+      "sha256": "06eefb9ffd4f5394b3c1920a788957b3160e9847a3a30d5e0fc973d037335fb6",
+      "tags": ["character network", "Vhaerok", "2026-11-18 addendum"],
+      "chapter_associations": [],
+      "linked_records": ["projects/BOOK-VACUA/visual-assets/REGISTRY-VISUALS-20261118.md"],
+      "note": "Companion visual of the 2026-11-18 fitter and character ecosystem addendum. Checksum taken from the committed bytes."
+    },
+    {
+      "id": "BOV-VISUAL-CONCURRENT-TIMELINES-001",
+      "name": "Vacua concurrent timelines diagram",
+      "status": "saved_verified",
+      "path": "projects/BOOK-VACUA/addenda-assets/20261118/vacua-concurrent-timelines.png",
+      "sha256": "58f14daa934dbe791a216ed6a8783fd23656e028c3aa606b238d0403175f7367",
+      "tags": ["timelines", "concurrency", "2026-11-18 addendum"],
+      "chapter_associations": [],
+      "linked_records": ["projects/BOOK-VACUA/visual-assets/REGISTRY-VISUALS-20261118.md"],
+      "note": "Companion visual of the 2026-11-18 fitter and character ecosystem addendum. Checksum taken from the committed bytes."
+    },
+    {
+      "id": "BOV-VISUAL-VIBE-MIXING-GRID-001",
+      "name": "Vacua vibe mixing grid",
+      "status": "saved_verified",
+      "path": "projects/BOOK-VACUA/addenda-assets/20261118/vacua-vibe-mixing-grid.png",
+      "sha256": "635eedcac7532e11982081a696dec48759b0dca2525c2590ca3740840d1e6a4f",
+      "tags": ["vibe mixing", "2026-11-18 addendum"],
+      "chapter_associations": [],
+      "linked_records": ["projects/BOOK-VACUA/visual-assets/REGISTRY-VISUALS-20261118.md"],
+      "note": "Companion visual of the 2026-11-18 fitter and character ecosystem addendum. Checksum taken from the committed bytes."
+    }
+  ]
+}
