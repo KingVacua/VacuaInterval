@@ -18,9 +18,15 @@ Attribution: Every name, mechanism, chapter slot, temperament, mood, and charact
 Chapter slots C1–C14 are editorial placeholders mapped to existing beats. They are not finalized chapter numbers.
 
 Companion visuals (snapshots, filed under `addenda-assets/20261118/`):
-- `vacua-concurrent-timelines.png`: storyline lanes. This is the **pre-reconciliation** v2 layout. See R4 below.
-- `vacua-character-network.png`: character network, with the R2 name fix applied.
-- `vacua-vibe-mixing-grid.png`: 8×8 temperament mood-mixing grid.
+- Storyline lanes. This is the **pre-reconciliation** v2 layout. See R4 below.
+- Character network, with the R2 name fix applied.
+- 8×8 temperament mood-mixing grid.
+
+![Vacua concurrent timelines: storyline lanes, the pre-reconciliation v2 layout](addenda-assets/20261118/vacua-concurrent-timelines.png)
+
+![Vacua character network, with the R2 name fix applied](addenda-assets/20261118/vacua-character-network.png)
+
+![Vacua vibe mixing grid: 8×8 temperament mood-mixing grid](addenda-assets/20261118/vacua-vibe-mixing-grid.png)
 
 ---
 
