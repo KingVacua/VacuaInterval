@@ -13,6 +13,8 @@ Execution status: DOCUMENTED GUIDANCE; no unattended writer or new runtime routi
 | BOOK-VACUA/sources/VACUA-ORDINARY-LIFE-AND-ARC | sources | sources/VACUA-ORDINARY-LIFE-AND-ARC.md | SOURCE_EXCERPT | OPEN; Bible attribution inherited, original transcript not independently retrieved |
 | BOOK-VACUA/conflicts/CANON-CONTINUITY-REVIEW-2026-10-28 | conflicts | conflicts/CANON-CONTINUITY-REVIEW-2026-10-28.md | CONFLICT_REVIEW | OPEN; findings unresolved and proposed resolutions not adopted |
 | BOOK-VACUA/visual/SCENE-ORCHESTRATION | visual | visual/SCENE-ORCHESTRATION.md | VISUAL_PRODUCTION_PROTOCOL | OPEN working methodology and BOOK-VACUA-PANEL/1.0 template; no scene occurrence or runtime activation |
+| BOOK-VACUA/characters/OPINION-BASIS | characters | characters/OPINION-BASIS.md | OPERATIONAL_RULE | PROPOSED; no opinion records exist |
+| BOOK-VACUA/conflicts/OPINION-CONTRADICTION-RULE | conflicts | conflicts/OPINION-CONTRADICTION-RULE.md | OPERATIONAL_RULE | PROPOSED; no contradiction records exist |
 
 Identifiers are path-based working-record IDs, not Brain patch IDs. Use explicit room names and paths rather than assuming conversational room numbers are a global numbering scheme.
 

@@ -8,7 +8,7 @@ async def probe(url,key):
     async with streamablehttp_client(url,headers={'Authorization':'Bearer '+key}) as (read,write,_):
         async with ClientSession(read,write) as session:
             await session.initialize();tools=await session.list_tools()
-            if {t.name for t in tools.tools}!={'get_project_manifest','get_project_context','get_connection_status','find_project_context'}:raise RuntimeError('Unexpected tool surface')
+            if {t.name for t in tools.tools}!={'get_project_manifest','get_project_context','get_connection_status','find_project_context','get_live_head'}:raise RuntimeError('Unexpected tool surface')
             result=await session.call_tool('get_project_manifest',{})
             if result.isError:raise RuntimeError('Manifest call failed')
             result=await session.call_tool('get_project_context',{'path':'projects/BOOK-VACUA/WORKING-BIBLE.md','offset':0,'limit':100})
@@ -33,6 +33,8 @@ def main():
                 except httpx.HTTPError:pass
                 time.sleep(0.2)
             else:raise RuntimeError('MCP startup timeout')
+            ready=client.get(base+'/readyz')
+            if ready.status_code!=200 or ready.json()['status']!='ready':raise RuntimeError('Readiness not reported ready')
             if client.post(base+'/mcp',json={}).status_code!=401:raise RuntimeError('Unauthenticated MCP not denied')
         asyncio.run(asyncio.wait_for(probe(base+'/mcp',key),timeout=30))
     finally:

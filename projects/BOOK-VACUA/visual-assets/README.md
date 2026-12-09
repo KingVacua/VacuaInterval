@@ -1,0 +1,9 @@
+# BOOK-VACUA visual asset monitoring — stage 1
+Scope: read-only audit of repository files, not chat-session monitoring or automatic placement.
+The workflow requests runs on relevant main pushes, manual dispatch, and every six hours at minute 17 UTC. Scheduled runs depend on default-branch installation and GitHub Actions availability; timing is not guaranteed. Account usage charges may apply. No Render resource or new paid service is created.
+Findings are written to the Actions run summary; nonzero findings fail the audit intentionally. GitHub notification delivery depends on the account's Actions notification settings; no separate notification channel is installed.
+Registry entries are searchable with: python3 projects/BOOK-VACUA/visual-assets/monitor.py --find Vhaerok
+This retrieves metadata only. Exact image retrieval requires a saved path and verified bytes. Vhaerok starts pending_upload, so an initial failed audit is expected and must not be presented as a successful asset archive.
+Checks: pending assets, duplicate IDs, unregistered supported visuals, missing files, checksum mismatch, missing linked records, and missing/broken simple inline Markdown image references. HTML, reference-style Markdown, remote image URLs, complex Markdown syntax and semantic placement correctness are not fully audited. No story records are modified.
+Five local unit tests passed for pending lookup, saved/linked verification, unregistered files, broken links and unsafe/missing paths. Hosted runs have not been verified at preparation time.
+Next stages require separately reviewed changes: real source API or private upload ingress, exact-byte storage, approved placement, richer Markdown parsing, authenticated image retrieval and persistent notification/health evidence. Existing governance, Brain, Bible and workflows remain unchanged. This registry is an asset index, not a new canon master.

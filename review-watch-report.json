@@ -1,0 +1,62 @@
+{
+  "schema_version": 1,
+  "project_id": "BOOK-VACUA",
+  "observed_commit": "cdfcb2c45ec1f24d3d74a8ee0953abc3c93ee86d",
+  "review_path": "contexts/BOOK-VACUA/conflicts/REVIEW-FRESHNESS-CHECKPOINT-2026-11-18-B.md",
+  "review_blob": "afe5a01b0dc4ec7c69adda11211cd3fad0df82b8",
+  "review_source_commit": "cdfcb2c45ec1f24d3d74a8ee0953abc3c93ee86d",
+  "review_scope_complete": false,
+  "status": "CURRENT_WITHIN_DECLARED_SCOPE",
+  "added_sources": [],
+  "changed_sources": [],
+  "removed_sources": [],
+  "missing_registered_sources": [],
+  "unregistered_sources": [],
+  "findings": [
+    {
+      "finding_id": "C01",
+      "editorial_status": "OPEN",
+      "freshness": "CURRENT_WITHIN_DECLARED_SCOPE",
+      "reasons": [],
+      "task_id": "e2592202b85d770ed3f82c16d56aecb107f811d11e0898ffd02ebf1cefe2e723"
+    },
+    {
+      "finding_id": "C02",
+      "editorial_status": "OPEN",
+      "freshness": "CURRENT_WITHIN_DECLARED_SCOPE",
+      "reasons": [],
+      "task_id": "f251354bdb12dbb90867c245ecde9d7effe9737a6c323d32ad06bda9c50e78ab"
+    },
+    {
+      "finding_id": "C03",
+      "editorial_status": "OPEN",
+      "freshness": "CURRENT_WITHIN_DECLARED_SCOPE",
+      "reasons": [],
+      "task_id": "9a64a66583e1e05acdfd083dc1449b2eeb8ea0096a7f2971ed07b6a901a405ce"
+    },
+    {
+      "finding_id": "C04",
+      "editorial_status": "OPEN",
+      "freshness": "CURRENT_WITHIN_DECLARED_SCOPE",
+      "reasons": [],
+      "task_id": "d107daa8d5eaefc936f9f71dcee6e05b598e6cd6039c54e83a6bb3db8e295612"
+    },
+    {
+      "finding_id": "C05",
+      "editorial_status": "OPEN",
+      "freshness": "CURRENT_WITHIN_DECLARED_SCOPE",
+      "reasons": [],
+      "task_id": "7e3f2c4cec0854a0561515d24faa7b272ad6eb0478835359e11d6755a53961d9"
+    },
+    {
+      "finding_id": "C06",
+      "editorial_status": "OPEN",
+      "freshness": "CURRENT_WITHIN_DECLARED_SCOPE",
+      "reasons": [],
+      "task_id": "9c1742323f97bb9ceac11e34ca6f4419b5a30c04042c22cac567f7621cd57c4e"
+    }
+  ],
+  "publication_ready": false,
+  "canon_modified": false,
+  "note": "Freshness is not semantic agreement, source completeness, approval or resolution."
+}
