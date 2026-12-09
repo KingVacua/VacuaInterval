@@ -8,10 +8,14 @@ on:
     paths:
       - 'projects/BOOK-VACUA/**'
       - '.github/workflows/book-vacua-visual-assets.yml'
+  pull_request:
+    paths:
+      - 'projects/BOOK-VACUA/**'
+      - '.github/workflows/book-vacua-visual-assets.yml'
 permissions:
   contents: read
 concurrency:
-  group: book-vacua-visual-audit
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: false
 jobs:
   audit:
