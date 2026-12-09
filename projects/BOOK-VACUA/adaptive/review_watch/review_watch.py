@@ -7,7 +7,7 @@ class Blocked(ValueError):pass
 def require(ok,code):
     if not ok:raise Blocked(code)
 def sha(s):return type(s) is str and re.fullmatch('[0-9a-f]{40}',s) is not None
-def safe(p):return type(p) is str and '\' not in p and all(x not in ('','.','..') for x in p.split('/'))
+def safe(p):return type(p) is str and '\\' not in p and all(x not in ('','.','..') for x in p.split('/'))
 def in_scope(p,review):
     require(safe(p),'UNSAFE_PATH')
     if p in CORE:return True
