@@ -2,7 +2,9 @@
 
 BRANCH-PROTECTION.md names two checks. If a job in the CI workflow chain is
 renamed, the note goes stale and a future protection rule would match nothing.
-These tests derive the real check names from the workflow files.
+These tests derive the real check names from the workflow files. They also
+fail if the note names a check that changes with the result, because a rule
+can never match such a name.
 """
 import re
 import unittest
@@ -44,29 +46,43 @@ def job_blocks(path):
     return jobs
 
 
-def check_names(root, workflow, chain=(), lane=None, seen=()):
-    """Collect the check names that the workflow chain produces.
+def walk(root, workflow, chain, lane, seen, names, dynamic):
+    """Collect stable check names and unstable check name prefixes.
 
     A reusable workflow call adds one name segment per job in the chain. A
-    normal job ends the chain. Template names that need runtime data other
-    than the lane input are skipped.
+    normal job ends the chain. A job whose name needs runtime data other than
+    the lane input has no stable name: only the part before ' - ' is fixed.
     """
-    path = root / workflow
     if workflow in seen:
-        return set()
-    names = set()
-    for job_id, job in job_blocks(path).items():
+        return
+    for job_id, job in job_blocks(root / workflow).items():
         display = (job['name'] or job_id).replace('${{ inputs.lane }}', lane or '')
         parts = chain + (display,)
         if job['uses']:
             reused = re.sub(r'^\./', '', job['uses'])
             if not reused.startswith('.github/workflows/'):
                 continue
-            names |= check_names(root, reused, parts, job['lane'] or lane,
-                                 seen + (workflow,))
-        elif '${{' not in display:
+            walk(root, reused, parts, job['lane'] or lane,
+                 seen + (workflow,), names, dynamic)
+        elif '${{' in display:
+            dynamic.add(' / '.join(chain + (display.split(' - ')[0],)))
+        else:
             names.add(' / '.join(parts))
-    return names
+
+
+def collect(root, workflow=WORKFLOW):
+    """Return (stable names, unstable prefixes) that the workflow chain makes."""
+    names, dynamic = set(), set()
+    walk(root, workflow, (), None, (), names, dynamic)
+    return names, dynamic
+
+
+def check_names(root, workflow=WORKFLOW):
+    return collect(root, workflow)[0]
+
+
+def dynamic_prefixes(root, workflow=WORKFLOW):
+    return collect(root, workflow)[1]
 
 
 def note_checks():
@@ -82,7 +98,7 @@ def note_checks():
 
 class CheckNameTests(unittest.TestCase):
     def setUp(self):
-        self.derived = check_names(repo_root(), WORKFLOW)
+        self.derived, self.dynamic = collect(repo_root())
         self.noted = note_checks()
 
     def test_note_names_two_checks(self):
@@ -94,6 +110,18 @@ class CheckNameTests(unittest.TestCase):
                          'BRANCH-PROTECTION.md names checks that the workflows '
                          'no longer produce: %s. Update the note or the job '
                          'names. Derived names: %s' % (missing, sorted(self.derived)))
+
+    def test_note_does_not_require_a_result_dependent_check(self):
+        self.assertTrue(self.dynamic,
+                        'No result-dependent job name found. This guard cannot '
+                        'work: check the workflow name lines.')
+        unstable = [name for name in self.noted
+                    if any(name.startswith(prefix) for prefix in self.dynamic)]
+        self.assertEqual([], unstable,
+                         'BRANCH-PROTECTION.md names a check whose name changes '
+                         'with the result: %s. A required check can never match '
+                         'it. Use the stable gate instead. Unstable prefixes: %s'
+                         % (unstable, sorted(self.dynamic)))
 
 
 if __name__ == '__main__':
