@@ -31,15 +31,15 @@ class AcceptanceWorkflowPolicyTests(unittest.TestCase):
         self.assertEqual(self.doc['jobs']['bootstrap']['permissions'],{'contents':'read','actions':'write'})
         self.assertEqual(self.doc['jobs']['collect']['permissions'],{'contents':'read','actions':'read','issues':'write'})
     def test_checkouts_and_timeouts_are_preserved(self):
-        # Policy: checkout must stay pinned to a full commit SHA, one per job, with a fixed ref
-        # and no persisted credentials. The pinned version may move with dependabot; it must
-        # never become a floating tag or branch.
+        # Policy: checkout stays pinned to the approved commit SHA (actions/checkout v7.0.1),
+        # one per job, with a fixed ref and no persisted credentials. When the pin moves, this
+        # line moves with it, so the approved version is recorded here and not only in the YAML.
         for job in self.doc['jobs'].values():
             self.assertEqual(job['runs-on'],'ubuntu-24.04')
             self.assertEqual(job['timeout-minutes'],'5')
             checkouts=[s for s in job['steps'] if s.get('uses','').startswith('actions/checkout@')]
             self.assertEqual(len(checkouts),1)
-            self.assertRegex(checkouts[0]['uses'],r'^actions/checkout@[0-9a-f]{40}$')
+            self.assertEqual(checkouts[0]['uses'],'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1')
             self.assertEqual(checkouts[0]['with'],{'ref':'${{ github.sha }}','persist-credentials':'false'})
     def test_acceptance_tests_are_not_bypassed(self):
         steps=self.doc['jobs']['collect']['steps']
