@@ -1,7 +1,9 @@
-"""End-to-end encryption tests."""
-import os, tempfile, unittest
-from world.crypto import (CryptoError, StoryVault, decrypt_bytes, decrypt_json,
-                          derive_key, encrypt_bytes, encrypt_json, new_vault)
+"""End-to-end encryption tests, including the compression frame."""
+import base64, json, os, tempfile, unittest
+from world.crypto import (CODEC_RAW, MAGIC, MAGIC_V1, NONCE_BYTES, SALT_BYTES,
+                          CryptoError, StoryVault, compress, decrypt_bytes,
+                          decrypt_json, decompress, derive_key, encrypt_bytes,
+                          encrypt_json, new_vault)
 
 
 class CryptoTests(unittest.TestCase):
@@ -84,6 +86,49 @@ class CryptoTests(unittest.TestCase):
         ct1 = encrypt_bytes(b"same", key)
         ct2 = encrypt_bytes(b"same", key)
         self.assertNotEqual(ct1, ct2)  # different salt+nonce each time
+
+
+class CompressionTests(unittest.TestCase):
+    LENS = {"lens": "biology_ecology", "pass": True, "missing": [],
+            "notes": "presence of fields, not semantic validity"}
+
+    def packet(self, records=40):
+        """A story packet shaped like the real one: many records, same keys."""
+        return {"packet": {"chapter": 7, "reviews": [dict(self.LENS) for _ in range(records)],
+                            "world": {"tick": 31, "facts": {"vacua_location": "restaurant"}}}}
+
+    def test_repetitive_packet_shrinks_before_encryption(self):
+        key = os.urandom(32)
+        obj = self.packet()
+        raw = len(json.dumps(obj, sort_keys=True, separators=(",", ":")).encode())
+        blob = encrypt_bytes(json.dumps(obj, sort_keys=True, separators=(",", ":")).encode(), key)
+        self.assertEqual(decrypt_bytes(blob, key), json.dumps(obj, sort_keys=True, separators=(",", ":")).encode())
+        self.assertEqual(blob[:len(MAGIC)], MAGIC)
+        self.assertLess(len(blob), raw, "compressed frame should be smaller than the raw JSON")
+
+    def test_small_payload_stays_raw(self):
+        key = os.urandom(32)
+        self.assertEqual(compress(b"tiny")[0], CODEC_RAW, "a payload under the limit must stay raw")
+        blob = encrypt_bytes(b"tiny", key)
+        self.assertEqual(decrypt_bytes(blob, key), b"tiny")
+
+    def test_old_v1_blob_still_decrypts(self):
+        from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+        key = os.urandom(32)
+        salt, nonce = os.urandom(SALT_BYTES), os.urandom(NONCE_BYTES)
+        plaintext = b'{"chapter":1,"content":"uncompressed"}'
+        legacy = MAGIC_V1 + salt + nonce + AESGCM(key).encrypt(nonce, plaintext, None)
+        self.assertEqual(decrypt_bytes(legacy, key), plaintext)
+
+    def test_decompress_rejects_unknown_codec(self):
+        with self.assertRaises(CryptoError):
+            decompress(bytes([9, 1, 2, 3]))
+        with self.assertRaises(CryptoError):
+            decompress(b"")
+
+    def test_compress_roundtrip_is_exact(self):
+        data = (b"vacua:" * 200) + b"\x00\xff"
+        self.assertEqual(decompress(compress(data)), data)
 
 
 if __name__ == "__main__":
