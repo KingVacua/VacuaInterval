@@ -1,0 +1,43 @@
+name: Self-hosted runner probe
+
+# Manual only. It never runs on a push or a pull request, so a machine that is
+offline or not yet registered cannot block normal work.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: self-hosted-probe-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  probe:
+    name: Probe the self-hosted runner
+    # Labels every self-hosted Linux runner has by default. Add your own label
+    # here when the machine is ready for the heavy jobs.
+    runs-on: [self-hosted, linux, x64]
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Report what this machine gives us
+        env:
+          RUNNER_NAME: ${{ runner.name }}
+          RUNNER_OS: ${{ runner.os }}
+        run: |
+          set -eu
+          echo "runner: $RUNNER_NAME ($RUNNER_OS)"
+          uname -a
+          python3 --version || echo 'python3 missing'
+          bash --version | head -1
+          echo "cpus: $(nproc)"
+          df -h . | tail -1
+          free -h 2>/dev/null | head -2 || echo 'free not available'
+      - name: Write the run summary
+        if: always()
+        run: |
+          echo '## Self-hosted probe' >> "$GITHUB_STEP_SUMMARY"
+          echo 'The job reached the machine and ran a read-only check.' >> "$GITHUB_STEP_SUMMARY"
