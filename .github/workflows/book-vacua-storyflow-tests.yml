@@ -2,8 +2,26 @@ name: BOOK-VACUA coordinated CI
 on:
   push:
     branches: [main, book-vacua/secure-ingress-v1]
+    paths:
+      - 'projects/**'
+      - 'ops/**'
+      - 'ecosystem/**'
+      - 'contexts/**'
+      - 'canon/**'
+      - 'hooks/**'
+      - '.python-version'
+      - '.github/workflows/**'
   pull_request:
     branches: [main]
+    paths:
+      - 'projects/**'
+      - 'ops/**'
+      - 'ecosystem/**'
+      - 'contexts/**'
+      - 'canon/**'
+      - 'hooks/**'
+      - '.python-version'
+      - '.github/workflows/**'
   workflow_dispatch:
 permissions:
   contents: read

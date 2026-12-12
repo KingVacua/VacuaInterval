@@ -1,8 +1,14 @@
 name: BOOK-VACUA World Kernel Tests
 on:
   pull_request:
+    paths:
+      - 'projects/BOOK-VACUA/**'
+      - '.github/workflows/book-vacua-world-tests.yml'
   push:
     branches: [main]
+    paths:
+      - 'projects/BOOK-VACUA/**'
+      - '.github/workflows/book-vacua-world-tests.yml'
   workflow_dispatch:
 permissions:
   contents: read
