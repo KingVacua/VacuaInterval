@@ -1,16 +1,16 @@
-"""Fail when our own automation could hurt the repository.
+"""Fail when a workflow could write to the repository without review.
 
-The repository is changed by machines, not only by people. A mistake in a
-workflow can corrupt a branch, publish a secret, or run code from a fork with
-our token. This check reads the workflows as text and fails on six known ways
-that happens:
+Two other checks already cover the common workflow faults:
 
-1. ``pull_request_target``: runs with our token on code from a fork.
-2. an action that is not pinned to a full commit sha.
-3. ``${{ ... }}`` pasted into a ``run:`` line: script injection.
-4. ``permissions: write-all``.
-5. ``contents: write`` outside the one reviewed workflow that needs it.
-6. ``git push`` outside that same workflow.
+- ``ecosystem/lint_workflows.py``: fork trigger, unpinned action, missing
+  timeout or permissions.
+- ``projects/BOOK-VACUA/security_audit/audit.py``: risky trigger, write
+  permissions, expression in a shell line.
+
+This check keeps only the two rules that no other check makes:
+
+1. ``contents: write`` outside the one reviewed writer.
+2. ``git push`` outside that same writer.
 
     python ops/hosted-gate/checks/faults.py
 """
@@ -23,34 +23,18 @@ from typing import List
 ROOT = Path(__file__).resolve().parents[3]
 FLOWS = ROOT / ".github" / "workflows"
 WRITERS = {"book-vacua-approved-repair.yml"}  # reviewed: it only edits its own plan branch
-USES = re.compile(r"uses:\s*(\S+)")
-SHA = re.compile(r"[0-9a-f]{40}")
 WRITE_SCOPE = re.compile(r"^\s+([a-z-]+):\s*write\s*$", re.M)
-WRITE_ALL = re.compile(r"permissions:\s*write-all")
 
 
 def faults(name: str, text: str) -> List[str]:
     """Every problem in one workflow."""
     out = []
-    if "pull_request_target" in text:
-        out.append(f"{name}: pull_request_target runs on fork code with our token")
-    for match in USES.finditer(text):
-        value = match.group(1)
-        if value.startswith("./") or value.startswith("docker://"):
-            continue
-        ref = value.rsplit("@", 1)[-1]
-        if not SHA.fullmatch(ref):
-            out.append(f"{name}: action is not pinned to a full sha: {value}")
-    for line in text.splitlines():
-        if "run:" in line and "${{ " in line:
-            out.append(f"{name}: expression inside a run line: {line.strip()[:70]}")
-        if "git push" in line and name not in WRITERS:
-            out.append(f"{name}: git push outside the reviewed writer")
-    if WRITE_ALL.search(text):
-        out.append(f"{name}: permissions: write-all")
     for scope in WRITE_SCOPE.findall(text):
         if scope == "contents" and name not in WRITERS:
             out.append(f"{name}: contents: write outside the reviewed writer")
+    for line in text.splitlines():
+        if "git push" in line and name not in WRITERS:
+            out.append(f"{name}: git push outside the reviewed writer")
     return out
 
 
