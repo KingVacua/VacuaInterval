@@ -17,18 +17,14 @@ services:
         value: main
       - key: GATE_TIMEOUT
         value: "600"
-      # The test command carries "requires": a commit that predates ops/hosted-gate/tests is not
-      # judged by a suite it cannot contain. Without it, every branch cut before the gate merged
-      # fails forever on "unittest discover" and the status can never turn green.
-      # The gate runs the repository's own checks on a free instance, so paid hosted minutes are
-      # not the only place a commit gets judged. Each command names the path it needs; a commit
-      # without that path is skipped. The checks themselves live in checks/, so they can be read
-      # and run by hand.
+      # Each command names the path it needs; a commit without that path is skipped, not failed.
+      # The checks live in checks/, so a person can read them and run them by hand.
       - key: GATE_COMMANDS
         value: >-
           [["python", "-m", "compileall", "-q", "."],
           {"cmd": ["python", "-W", "error", "-m", "unittest", "discover", "-s", "ops/hosted-gate/tests", "-t", "ops/hosted-gate", "-q"], "requires": "ops/hosted-gate/tests"},
           {"cmd": ["python", "ops/hosted-gate/checks/paths.py"], "requires": ".github/workflows"},
+          {"cmd": ["python", "ops/hosted-gate/checks/faults.py"], "requires": ".github/workflows"},
           {"cmd": ["python", "-m", "pip", "install", "--quiet", "--no-cache-dir", "coverage", "-r", "projects/BOOK-VACUA/world/requirements.txt"], "requires": "projects/BOOK-VACUA/world/requirements.txt"},
           {"cmd": ["python", "ops/hosted-gate/checks/world.py"], "requires": "projects/BOOK-VACUA/world/coverage_gate.py"}]
       - key: GATE_WEBHOOK_SECRET
