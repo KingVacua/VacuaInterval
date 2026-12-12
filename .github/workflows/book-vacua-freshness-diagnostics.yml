@@ -11,7 +11,7 @@ concurrency:
 jobs:
   diagnose:
     if: github.repository == 'KingVacua/VacuaInterval' && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'book-vacua/bridge-readonly-status-fix'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 5
     outputs:
       report: ${{ steps.report.outputs.report }}
@@ -66,7 +66,7 @@ jobs:
   publish:
     needs: diagnose
     if: always() && needs.diagnose.result == 'success' && github.repository == 'KingVacua/VacuaInterval' && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'book-vacua/bridge-readonly-status-fix'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 2
     permissions:
       pull-requests: write
