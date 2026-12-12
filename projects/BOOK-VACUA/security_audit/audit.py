@@ -23,10 +23,29 @@ def unique(loader,node,deep=False):
 Loader.add_constructor(yaml.resolver.BaseResolver.DEFAULT_MAPPING_TAG,unique)
 PIN=re.compile(r"[^@\s]+@[0-9a-f]{40}\Z")
 RISKY={"pull_request_target","workflow_run","issue_comment","pull_request_review","pull_request_review_comment"}
-# Reviewed self-hosted policy: manual-only trigger, read-only token, no secrets,
-# no write step. Only the file names here may use a self-hosted runner without a
-# HIGH finding. Anything else on a self-hosted runner still blocks the lane.
-REVIEWED_SELF_HOSTED={"self-hosted-probe.yml"}
+# A self-hosted runner is allowed only when all three hold: manual-only trigger,
+# read-only token, and no step that writes. No file name is allowlisted, so a
+# renamed or copied workflow is judged by what it does, not by what it is called.
+SELF_HOSTED_WRITE=re.compile(
+    r"\bgit\s+(?:push|commit|tag|apply|remote\s+add)\b"
+    r"|\bgh\s+pr\s+(?:create|comment|edit|merge)\b"
+    r"|\bgh\s+api\b[^\n]*(?:-X|--method)\s*(?:POST|PATCH|PUT|DELETE)\b"
+    r"|\bcurl\b[^\n]*(?:-X|--request)\s*(?:POST|PATCH|PUT|DELETE)\b")
+
+def write_step(job):
+    """True when a job has a step that writes, or a shape this check cannot read."""
+    steps=job.get("steps")
+    if not isinstance(steps,list):
+        return True
+    for step in steps:
+        if not isinstance(step,dict):
+            return True
+        run=step.get("run","")
+        if not isinstance(run,str):
+            return True
+        if SELF_HOSTED_WRITE.search(run):
+            return True
+    return False
 
 def audit(text,name="fixture"):
     findings=[]
@@ -57,8 +76,11 @@ def audit(text,name="fixture"):
                 add("PERMISSIONS","MEDIUM",jid,"Verify narrow write scopes and trusted execution")
             if job.get("secrets")=="inherit":
                 add("SECRETS","HIGH" if risky else "MEDIUM",jid,"Inherited secrets require explicit review")
-            if "self-hosted" in json.dumps(job.get("runs-on")) and Path(name).name not in REVIEWED_SELF_HOSTED:
-                add("RUNNER","HIGH",jid,"Self-hosted runner requires isolated reviewed policy")
+            if "self-hosted" in json.dumps(job.get("runs-on")):
+                manual=triggers=={"workflow_dispatch"}
+                read_only="permissions" in doc and perms!="write-all" and not writes
+                if not (manual and read_only and not write_step(job)):
+                    add("RUNNER","HIGH",jid,"Self-hosted runner requires a manual-only trigger, a read-only token and no write step")
             if "uses" not in job and "timeout-minutes" not in job:
                 add("TIMEOUT","MEDIUM",jid,"Bound job execution time")
             if re.search(r"deploy|release|publish",str(jid)+str(job.get("name","")),re.I) and "environment" not in job:
