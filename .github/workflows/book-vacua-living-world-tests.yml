@@ -79,4 +79,7 @@ jobs:
           python world/coverage_gate.py --total "$(python -m coverage report --omit='world/test_*' --format=total)"
       - name: Warn when a doc rewrite drops content
         continue-on-error: true
-        run: python projects/BOOK-VACUA/world/doc_guard.py --repo . --base "${{ github.event.before }}" --head "${{ github.sha }}"
+        env:
+          BASE: ${{ github.event.before }}
+          HEAD: ${{ github.sha }}
+        run: python projects/BOOK-VACUA/world/doc_guard.py --repo . --base "$BASE" --head "$HEAD"

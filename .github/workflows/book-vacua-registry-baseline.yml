@@ -33,9 +33,10 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       - name: Write the patch in the job log
+        env:
+          BEFORE: ${{ github.event.before }}
+          HEAD: ${{ github.sha }}
         run: |
-          BEFORE="${{ github.event.before }}"
-          HEAD="${{ github.sha }}"
           if [ -z "$BEFORE" ] || [ "$BEFORE" = "0000000000000000000000000000000000000000" ]; then
             echo "no parent commit on this push; no patch written"
             exit 0
