@@ -18,7 +18,7 @@ concurrency:
 jobs:
   apply:
     if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.actor_id == '331126179' && github.run_attempt == 1
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
       contents: write
