@@ -16,9 +16,11 @@ Source: Creator messages November 21, 2026, 00:31 and 00:34 CST, plus the preced
 ## 2. Character identification and proposal boundaries
 - Working name: Vhaerok (VAIR-ock), originally proposed by the assistant. Retained as a working name, not an independently confirmed final naming decision.
 - Visual source: creator-supplied pencil drawing in this conversation; horned male, high topknot, pointed ear, muscular shirtless torso, wide low crouch, elongated clawlike fingers, ragged cropped trousers, rectangular belt buckle and bare feet.
-- The generated image is a visual interpretation. Its ruined courtyard is not established story geography. Neither image is embedded or archived by this text save.
+- The generated image is a visual interpretation. Its ruined courtyard is not established story geography. The creator-supplied pencil drawing is not archived. The reference visual below is generated from the creator's description, not the drawing.
 - Rank, personality, history, abilities and exact first manifestation remain open. Being among the first does not establish generalship.
 - Soul origins, prior service, army size, hierarchy, purpose, consent, manifestation costs and limits remain open. Do not infer creation of souls, resurrection of original bodies, enslavement or a demonic appearance for every member.
+
+![Vhaerok reference: horned male demon in a wide low crouch, high topknot, clawlike hands](addenda-assets/20261121/vhaerok-reference.webp)
 
 ## 3. Creator-directed evolving continuity
 The story must remain responsive to new inputs while actively aligning existing inputs with one another. Operationalization below is a working editorial method, not evidence of installed automation.

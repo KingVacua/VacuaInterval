@@ -4,13 +4,24 @@
     {
       "id": "BOV-CHAR-VHAEROK-REF-001",
       "name": "Vhaerok first finished character reference",
-      "status": "pending_upload",
-      "path": null,
-      "sha256": null,
-      "tags": ["Vhaerok", "Black Army", "character reference"],
-      "chapter_associations": [{"chapter": 4, "status": "tentative"}],
-      "linked_records": ["projects/BOOK-VACUA/BLACK-ARMY-AND-VHAEROK-ADDENDUM-20261121.md"],
-      "note": "Conversation image supplied November 21, 2026. Exact repository upload and retrieval are not verified. No graphic bytes are installed by this commit."
+      "status": "saved_verified",
+      "path": "projects/BOOK-VACUA/addenda-assets/20261121/vhaerok-reference.webp",
+      "sha256": "aa3f22395dbb2d603aaebc1610a3bf0d2a6b5cd483e3d290645ca2e6cbdd17f9",
+      "tags": [
+        "Vhaerok",
+        "Black Army",
+        "character reference"
+      ],
+      "chapter_associations": [
+        {
+          "chapter": 4,
+          "status": "tentative"
+        }
+      ],
+      "linked_records": [
+        "projects/BOOK-VACUA/BLACK-ARMY-AND-VHAEROK-ADDENDUM-20261121.md"
+      ],
+      "note": "Reference visual generated December 11, 2026 from the creator's November 21, 2026 description. The original conversation image is not in the repository. The ruined courtyard is not story geography. Stored as a 384 by 576 WebP copy. Checksum taken from the committed bytes."
     },
     {
       "id": "BOV-VISUAL-CHARACTER-NETWORK-001",
@@ -18,9 +29,15 @@
       "status": "saved_verified",
       "path": "projects/BOOK-VACUA/addenda-assets/20261118/vacua-character-network.png",
       "sha256": "06eefb9ffd4f5394b3c1920a788957b3160e9847a3a30d5e0fc973d037335fb6",
-      "tags": ["character network", "Vhaerok", "2026-11-18 addendum"],
+      "tags": [
+        "character network",
+        "Vhaerok",
+        "2026-11-18 addendum"
+      ],
       "chapter_associations": [],
-      "linked_records": ["projects/BOOK-VACUA/FITTER-AND-CHARACTER-ECOSYSTEM-ADDENDUM-20261118.md"],
+      "linked_records": [
+        "projects/BOOK-VACUA/FITTER-AND-CHARACTER-ECOSYSTEM-ADDENDUM-20261118.md"
+      ],
       "note": "Companion visual of the 2026-11-18 fitter and character ecosystem addendum. Checksum taken from the committed bytes."
     },
     {
@@ -29,9 +46,15 @@
       "status": "saved_verified",
       "path": "projects/BOOK-VACUA/addenda-assets/20261118/vacua-concurrent-timelines.png",
       "sha256": "58f14daa934dbe791a216ed6a8783fd23656e028c3aa606b238d0403175f7367",
-      "tags": ["timelines", "concurrency", "2026-11-18 addendum"],
+      "tags": [
+        "timelines",
+        "concurrency",
+        "2026-11-18 addendum"
+      ],
       "chapter_associations": [],
-      "linked_records": ["projects/BOOK-VACUA/FITTER-AND-CHARACTER-ECOSYSTEM-ADDENDUM-20261118.md"],
+      "linked_records": [
+        "projects/BOOK-VACUA/FITTER-AND-CHARACTER-ECOSYSTEM-ADDENDUM-20261118.md"
+      ],
       "note": "Companion visual of the 2026-11-18 fitter and character ecosystem addendum. Checksum taken from the committed bytes."
     },
     {
@@ -40,9 +63,14 @@
       "status": "saved_verified",
       "path": "projects/BOOK-VACUA/addenda-assets/20261118/vacua-vibe-mixing-grid.png",
       "sha256": "635eedcac7532e11982081a696dec48759b0dca2525c2590ca3740840d1e6a4f",
-      "tags": ["vibe mixing", "2026-11-18 addendum"],
+      "tags": [
+        "vibe mixing",
+        "2026-11-18 addendum"
+      ],
       "chapter_associations": [],
-      "linked_records": ["projects/BOOK-VACUA/FITTER-AND-CHARACTER-ECOSYSTEM-ADDENDUM-20261118.md"],
+      "linked_records": [
+        "projects/BOOK-VACUA/FITTER-AND-CHARACTER-ECOSYSTEM-ADDENDUM-20261118.md"
+      ],
       "note": "Companion visual of the 2026-11-18 fitter and character ecosystem addendum. Checksum taken from the committed bytes."
     }
   ]
