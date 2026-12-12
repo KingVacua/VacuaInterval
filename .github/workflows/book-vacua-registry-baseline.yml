@@ -1,0 +1,24 @@
+name: BOOK-VACUA registry baseline
+on:
+  push:
+    paths:
+      - 'projects/BOOK-VACUA/**'
+      - 'contexts/BOOK-VACUA/**'
+      - 'canon/**'
+      - '.github/workflows/book-vacua-registry-baseline.yml'
+  workflow_dispatch:
+  workflow_call:
+permissions:
+  contents: read
+jobs:
+  baseline:
+    name: registry baseline check
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check registry.json covers the in-scope tree
+        run: python3 projects/BOOK-VACUA/adaptive/review_watch/refresh_registry.py --check
