@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
   "files": {
-    "README.md": "ff63ef9c1bd1e1d1a1f1c1b1a1d1e1f1a1b1c1d1",
-    "registry.json": "baa37c9e00000000000000000000000000000000",
-    "registry_refresh.py": "66379a6d00000000000000000000000000000000",
-    "run_watch.py": "8d3f2bdc00000000000000000000000000000000"
+    "README.md": "ea58cf356fa14fa7953416fc5308a174bdb56064",
+    "refresh_registry.py": "66379a6d1593d023e8b08ebf76034d2f3b29f7d8",
+    "registry.json": "baa37c9ef4fa10ddb92be38c31a79598e6b45dc9",
+    "review_watch.py": "8d3f2bdc0ad45f54f6562c6e7bf96201e383d12c"
   }
 }
