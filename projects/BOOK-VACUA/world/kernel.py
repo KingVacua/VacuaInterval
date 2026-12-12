@@ -64,7 +64,8 @@ class Event:
     probability: Optional[Probability] = None
     effects_immediate: Dict[str, Any] = field(default_factory=dict)
     effects_delayed: Dict[str, Any] = field(default_factory=dict)  # key -> (delay, effect)
-    knowledge_deliveries: List[str] = field(default_factory=list)  # fact_ids delivered
+    knowledge_deliveries: List[str] = field(default_factory=list)  # fact_ids this event makes knowable
+    knowledge_targets: List[str] = field(default_factory=list)  # presence ids that learn them
     lenses: List[str] = field(default_factory=list)
     occurred: bool = False
 
@@ -136,6 +137,16 @@ class WorldState:
             allowed, why = self.divine.may_exercise(e.law, e.jurisdiction)
             if not allowed:
                 reasons.append(f"divine event not authorized: {why}")
+        if e.knowledge_targets and not e.knowledge_deliveries:
+            reasons.append("knowledge targets given but no knowledge deliveries")
+        for fact_id in e.knowledge_deliveries:
+            if fact_id not in self.facts:
+                reasons.append(f"knowledge delivery names unknown fact: {fact_id}")
+        for pid in e.knowledge_targets:
+            if pid not in self.presences:
+                reasons.append(f"knowledge target is not a presence: {pid}")
+        if len(set(e.knowledge_targets)) != len(e.knowledge_targets):
+            reasons.append("duplicate knowledge target")
         return {"event_id": e.event_id, "eligible": not reasons, "reasons": reasons}
 
     def sample_event(self, e: Event, seed: Any) -> Dict[str, Any]:
@@ -169,10 +180,14 @@ class WorldState:
         self.pending_effects.sort(key=lambda x: x[0])
 
     def _deliver_knowledge(self, e: Event) -> None:
+        """Teach only the presences this event names.
+
+        A fact in the world is not knowledge. A presence learns it only when an
+        event names that presence. No target means the event teaches nobody.
+        """
         for fact_id in e.knowledge_deliveries:
-            if fact_id in self.facts:
-                for p in self.presences.values():
-                    p.knowledge.setdefault(fact_id, f"event:{e.event_id}")
+            for pid in e.knowledge_targets:
+                self.presences[pid].knowledge.setdefault(fact_id, f"event:{e.event_id}")
 
     def feasible_options(self, presence_id: str, options: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
         """Filter options by presence limits and facts; preserve motives."""

@@ -114,13 +114,49 @@ class KernelTests(unittest.TestCase):
         self.assertEqual(self.w.facts["door_open"], "true")
         self.assertEqual(len(fired), 1)
 
-    def test_knowledge_delivery(self):
+    def test_knowledge_delivery_reaches_named_presences_only(self):
         self.w.set_fact("cult_name", "Ity")
         e = propose_event(self.w, event_id="e8", kind="news", description="x",
-                          anchor="A1", probability=prob(1.0), knowledge_deliveries=["cult_name"])
+                          anchor="A1", probability=prob(1.0), knowledge_deliveries=["cult_name"],
+                          knowledge_targets=["vacua"])
+        self.assertTrue(review(self.w, e)["eligible"])
         sample(self.w, e, seed=2)
         self.assertIn("cult_name", self.w.presences["vacua"].knowledge)
-        self.assertIn("cult_name", self.w.presences["rhoric"].knowledge)
+        self.assertNotIn("cult_name", self.w.presences["rhoric"].knowledge)
+
+    def test_knowledge_delivery_without_targets_teaches_nobody(self):
+        self.w.set_fact("cult_name", "Ity")
+        e = propose_event(self.w, event_id="e18", kind="news", description="x",
+                          anchor="A1", probability=prob(1.0), knowledge_deliveries=["cult_name"])
+        out = sample(self.w, e, seed=3)
+        self.assertEqual(out["outcome"], "OCCURRED")
+        self.assertEqual(self.w.presences["vacua"].knowledge, {})
+        self.assertEqual(self.w.presences["rhoric"].knowledge, {})
+
+    def test_unknown_knowledge_target_blocks_before_chance(self):
+        self.w.set_fact("cult_name", "Ity")
+        e = propose_event(self.w, event_id="e19", kind="news", description="x",
+                          anchor="A1", probability=prob(1.0), knowledge_deliveries=["cult_name"],
+                          knowledge_targets=["ghost"])
+        r = review(self.w, e)
+        self.assertFalse(r["eligible"])
+        self.assertIn("knowledge target is not a presence: ghost", r["reasons"])
+        self.assertEqual(sample(self.w, e, seed=4)["outcome"], "INELIGIBLE")
+
+    def test_unknown_knowledge_fact_blocks_before_chance(self):
+        e = propose_event(self.w, event_id="e20", kind="news", description="x",
+                          anchor="A1", probability=prob(1.0), knowledge_deliveries=["unset_fact"],
+                          knowledge_targets=["vacua"])
+        r = review(self.w, e)
+        self.assertFalse(r["eligible"])
+        self.assertIn("knowledge delivery names unknown fact: unset_fact", r["reasons"])
+
+    def test_knowledge_targets_without_deliveries_blocked(self):
+        e = propose_event(self.w, event_id="e21", kind="news", description="x",
+                          anchor="A1", probability=prob(1.0), knowledge_targets=["vacua"])
+        r = review(self.w, e)
+        self.assertFalse(r["eligible"])
+        self.assertIn("knowledge targets given but no knowledge deliveries", r["reasons"])
 
     def test_feasible_options_filtering(self):
         opts = [
