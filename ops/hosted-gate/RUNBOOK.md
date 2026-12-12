@@ -4,8 +4,9 @@ The gate runs the repository checks on a free Render instance. It writes one
 commit status with the name `vacua/hosted-gate`. It uses no paid minutes.
 
 The checks it runs are in `ops/hosted-gate/render.yaml` and
-`ops/hosted-gate/checks/world.py`. You can run the world check by hand:
+`ops/hosted-gate/checks/`. You can run any of them by hand:
 
+    python ops/hosted-gate/checks/paths.py
     python ops/hosted-gate/checks/world.py
 
 ## Step 1: deploy the blueprint
@@ -57,9 +58,9 @@ Render restarts the service with the new keys. Wait for **Live** again.
    Forks are ignored.
 3. Open the commit page in GitHub. A check named `vacua/hosted-gate` appears. It
    starts as **pending** and ends as **success** or **failure**.
-4. Read the text next to the name. A pass reads like
-   `[gate-v2] 4 command(s) passed`. A commit without the world package reads like
-   `[gate-v2] 2 command(s) passed, 2 skipped (path absent at this commit)`.
+4. Read the text next to the name. A full pass reads like
+   `[gate-v2] 5 command(s) passed`. A commit without the world package reads like
+   `[gate-v2] 3 command(s) passed, 2 skipped (path absent at this commit)`.
 5. You can also read the status with the API:
 
         curl -s -H "Authorization: Bearer <token>" \
@@ -76,13 +77,12 @@ Render restarts the service with the new keys. Wait for **Live** again.
   and writes a status that is missing or older than 30 minutes. It also repairs a
   status that was written by an older gate build.
 - **The check fails and you want the reason.** The status text names the failing
-  command. Run `python ops/hosted-gate/checks/world.py` on your machine to see the
-  full output.
+  command. Run the same check by hand to see the full output.
 
 ## Limits
 
 - The gate judges only the commits it receives. It does not replace a local run.
-  Run the world check before you push.
+  Run the checks before you push.
 - A fork pull request is never gated.
-- The free instance has 512 MB of memory. The world tests take a few seconds and
-  fit easily.
+- The free instance has 512 MB of memory. The checks take a few seconds and fit
+  easily.
