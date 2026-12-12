@@ -3,9 +3,6 @@ on:
   pull_request:
   push:
     branches: [main]
-    paths:
-      - 'projects/BOOK-VACUA/**'
-      - '.github/workflows/book-vacua-world-tests.yml'
   workflow_dispatch:
 permissions:
   contents: read

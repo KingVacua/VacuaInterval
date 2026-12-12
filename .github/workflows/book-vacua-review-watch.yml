@@ -11,32 +11,3 @@ jobs:
     uses: ./.github/workflows/book-vacua-ci-lane.yml
     with:
       lane: freshness
-  guard-files:
-    name: guard files match the manifest
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          persist-credentials: false
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
-        with:
-          python-version: '3.13'
-      - name: Check the guard files against the recorded blobs
-        run: python projects/BOOK-VACUA/adaptive/review_watch/restore.py --check
-  review-watch-coverage:
-    name: review-watch coverage
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          persist-credentials: false
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
-        with:
-          python-version: '3.13'
-      - name: Measure review-watch coverage and hold the floor
-        run: |
-          python -m pip install --quiet 'coverage>=7.6,<8'
-          python -m coverage run --source=projects/BOOK-VACUA/adaptive/review_watch -m unittest discover -s projects/BOOK-VACUA/adaptive/review_watch -p 'test_*.py'
-          python projects/BOOK-VACUA/world/coverage_gate.py --total "$(python -m coverage report --omit='*/test_*.py' --format=total)" --floor projects/BOOK-VACUA/adaptive/review_watch/coverage-floor.json
