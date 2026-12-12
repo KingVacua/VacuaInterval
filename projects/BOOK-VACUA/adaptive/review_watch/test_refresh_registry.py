@@ -121,6 +121,13 @@ class RefreshRegistryTests(unittest.TestCase):
         self.assertIn('needs a review decision', done.stdout)
         self.assertEqual(self.check('--write').returncode, 1)
 
+    def test_hint_accepts_a_plain_list_of_new_paths(self):
+        import refresh_registry
+        text = refresh_registry.hint({'source_commit': 'x' * 40}, 'y' * 40, {},
+                                    [], ['projects/BOOK-VACUA/NEW.md'])
+        self.assertIn('projects/BOOK-VACUA/NEW.md', text)
+        self.assertIn('needs a coverage decision', text)
+
     def test_wrong_repository_root_blocks_the_check(self):
         nested = self.repo / 'nested'
         for path in (REL,):

@@ -47,12 +47,15 @@ def diff(config, blobs):
 
 
 def hint(config, head, changed, removed, new):
+    """Name the exact lines to update. `new` may be a mapping or a plain list."""
+    new_items = new.items() if isinstance(new, dict) else ((p, '') for p in new)
     lines = ['registry.json is stale: an in-scope source changed at ' + head + '.', '',
              'Edit projects/BOOK-VACUA/adaptive/review_watch/registry.json and update:',
              '  "source_commit": "' + head + '"']
     lines += ['  "' + p + '": "' + b + '"' for p, b in sorted(changed.items())]
     lines += ['  (removed) "' + p + '" needs a review decision' for p in removed]
-    lines += ['  (new) "' + p + '": "' + b + '" needs a coverage decision' for p, b in sorted(new.items())]
+    lines += ['  (new) "' + p + '"' + (': "' + b + '"' if b else '') + ' needs a coverage decision'
+              for p, b in sorted(new_items)]
     lines += ['', 'Then commit registry.json with the source change. Do not re-baseline silently.',
               'Refresh only records revision agreement, not review or approval.',
               'Print the revision map: python3 projects/BOOK-VACUA/adaptive/review_watch/review_watch.py --plan',
