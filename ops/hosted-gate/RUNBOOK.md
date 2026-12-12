@@ -3,10 +3,10 @@
 The gate runs the repository checks on a free Render instance. It writes one
 commit status with the name `vacua/hosted-gate`. It uses no paid minutes.
 
-The checks it runs are in `ops/hosted-gate/render.yaml` and
-`ops/hosted-gate/checks/`. You can run any of them by hand:
+The checks live in `ops/hosted-gate/checks/`. You can run them by hand:
 
     python ops/hosted-gate/checks/paths.py
+    python ops/hosted-gate/checks/faults.py
     python ops/hosted-gate/checks/world.py
 
 ## Step 1: deploy the blueprint
@@ -53,14 +53,13 @@ Render restarts the service with the new keys. Wait for **Live** again.
 1. Open the webhook and its **Recent Deliveries** list. The first delivery is the
    ping. It shows code 200 and the body `pong`. A 401 means the secret does not
    match. A 404 means the path is wrong.
-2. Push a commit to `main`. Or open a pull request. Two events the gate accepts
-   are a push to a listed branch and a pull request from a branch in this repo.
+2. Push a commit to `main`. Or open a pull request from a branch in this repo.
    Forks are ignored.
 3. Open the commit page in GitHub. A check named `vacua/hosted-gate` appears. It
    starts as **pending** and ends as **success** or **failure**.
 4. Read the text next to the name. A full pass reads like
-   `[gate-v2] 5 command(s) passed`. A commit without the world package reads like
-   `[gate-v2] 3 command(s) passed, 2 skipped (path absent at this commit)`.
+   `[gate-v2] 6 command(s) passed`. A commit without the world package reads like
+   `[gate-v2] 4 command(s) passed, 2 skipped (path absent at this commit)`.
 5. You can also read the status with the API:
 
         curl -s -H "Authorization: Bearer <token>" \
@@ -74,15 +73,12 @@ Render restarts the service with the new keys. Wait for **Live** again.
   The gate writes **pending** as soon as it starts, so the status tells you the
   service is awake.
 - **A status is missing on an older commit.** The gate sweeps every 10 minutes
-  and writes a status that is missing or older than 30 minutes. It also repairs a
-  status that was written by an older gate build.
+  and writes a status that is missing or older than 30 minutes.
 - **The check fails and you want the reason.** The status text names the failing
   command. Run the same check by hand to see the full output.
 
 ## Limits
 
 - The gate judges only the commits it receives. It does not replace a local run.
-  Run the checks before you push.
 - A fork pull request is never gated.
-- The free instance has 512 MB of memory. The checks take a few seconds and fit
-  easily.
+- The checks take a few seconds and need little memory.
