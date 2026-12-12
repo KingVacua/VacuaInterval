@@ -20,8 +20,15 @@ services:
       # The test command carries "requires": a commit that predates ops/hosted-gate/tests is not
       # judged by a suite it cannot contain. Without it, every branch cut before the gate merged
       # fails forever on "unittest discover" and the status can never turn green.
+      # The gate runs the repository's own checks on a free instance, so paid hosted minutes are
+      # not the only place a commit gets judged. It needs no GATE_COMMANDS change to stay honest:
+      # every command names the path it needs, and a commit without that path is skipped.
       - key: GATE_COMMANDS
-        value: '[["python", "-m", "compileall", "-q", "."], {"cmd": ["python", "-W", "error", "-m", "unittest", "discover", "-s", "ops/hosted-gate/tests", "-t", "ops/hosted-gate", "-q"], "requires": "ops/hosted-gate/tests"}]'
+        value: >-
+          [["python", "-m", "compileall", "-q", "."],
+          {"cmd": ["python", "-W", "error", "-m", "unittest", "discover", "-s", "ops/hosted-gate/tests", "-t", "ops/hosted-gate", "-q"], "requires": "ops/hosted-gate/tests"},
+          {"cmd": ["python", "-m", "pip", "install", "--quiet", "--no-cache-dir", "coverage", "-r", "projects/BOOK-VACUA/world/requirements.txt"], "requires": "projects/BOOK-VACUA/world/requirements.txt"},
+          {"cmd": ["sh", "-c", "cd projects/BOOK-VACUA && python -m coverage run --source=world -m unittest discover -s world -p 'test_*.py' -t . && python world/coverage_gate.py --total \"$(python -m coverage report --omit='world/test_*' --format=total)\""], "requires": "projects/BOOK-VACUA/world/coverage_gate.py"}]
       - key: GATE_WEBHOOK_SECRET
         sync: false
       - key: GATE_GITHUB_TOKEN

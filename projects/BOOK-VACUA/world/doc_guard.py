@@ -44,10 +44,17 @@ def _git(repo: str, *args: str) -> bytes:
 
 
 def changed_docs(repo: str, base: str, head: str) -> List[str]:
-    """Markdown files that differ between two revisions."""
-    if not base or not head or set(base) == {"0"}:
+    """Markdown files that differ between two revisions.
+
+    A revision the local clone does not have (a shallow clone, or the null sha
+    of a new branch) gives no list. A warning check must never stop a push.
+    """
+    if not base or not head or set(base) == {"0"} or set(head) == {"0"}:
         return []
-    out = _git(repo, "diff", "--name-only", f"{base}..{head}", "--", "*.md").decode()
+    try:
+        out = _git(repo, "diff", "--name-only", f"{base}..{head}", "--", "*.md").decode()
+    except (subprocess.SubprocessError, OSError):
+        return []
     return [line for line in out.splitlines() if line.strip()]
 
 
