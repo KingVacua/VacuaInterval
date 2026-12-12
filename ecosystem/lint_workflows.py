@@ -1,7 +1,8 @@
 """Workflow lint: lane guards, timeouts, pinned actions, capability registry coverage.
 
-Report mode (default) never fails; it writes a one-line summary the CI job name can show.
+Report mode never fails; it writes a one-line summary the CI job name can show.
 Enforce mode (registry "mode": "enforce", or --strict) exits 1 on any finding.
+The registry is set to enforce, so every new workflow must be registered and clean.
 """
 import argparse,json,re,sys
 from pathlib import Path
@@ -61,7 +62,7 @@ def markdown(line,findings):
         if len(findings)>100:rows+=['','Showing 100 of '+str(len(findings))+' findings; the artifact has all of them.']
     else:
         rows.append('No findings.')
-    rows+=['','Report mode never fails the run. Findings are guidance until the registry mode is set to enforce.']
+    rows+=['','A finding fails the run when the registry mode is enforce, or with --strict. Report mode only lists it.']
     return '\n'.join(rows)+'\n'
 def main(argv=None):
     ap=argparse.ArgumentParser()
