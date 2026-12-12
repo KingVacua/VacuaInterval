@@ -62,9 +62,34 @@ class KernelTests(unittest.TestCase):
         r = review(self.w, e)
         self.assertFalse(r["eligible"])
 
+    def test_anchor_mismatch_rejected(self):
+        e = propose_event(self.w, event_id="e10", kind="ordinary", description="x",
+                          anchor="A2", probability=prob())
+        r = review(self.w, e)
+        self.assertFalse(r["eligible"])
+        self.assertIn("anchor mismatch: A2 != A1", r["reasons"])
+
+    def test_unanchored_event_rejected_when_state_has_anchor(self):
+        e = propose_event(self.w, event_id="e11", kind="ordinary", description="x",
+                          probability=prob())
+        r = review(self.w, e)
+        self.assertFalse(r["eligible"])
+        self.assertIn("event has no anchor; state anchor is A1", r["reasons"])
+
+    def test_matching_anchor_is_eligible(self):
+        e = propose_event(self.w, event_id="e12", kind="ordinary", description="x",
+                          anchor="A1", probability=prob())
+        self.assertTrue(review(self.w, e)["eligible"])
+
+    def test_state_without_anchor_accepts_unanchored_event(self):
+        w = boot_world(branch="main")
+        e = propose_event(w, event_id="e13", kind="ordinary", description="x",
+                          probability=prob())
+        self.assertTrue(review(w, e)["eligible"])
+
     def test_duplicate_event_replay_protection(self):
         e = propose_event(self.w, event_id="e5", kind="ordinary", description="x",
-                          probability=prob(1.0))
+                          anchor="A1", probability=prob(1.0))
         r1 = sample(self.w, e, seed=42)
         self.assertEqual(r1["outcome"], "OCCURRED")
         r2 = sample(self.w, e, seed=42)
@@ -72,14 +97,14 @@ class KernelTests(unittest.TestCase):
 
     def test_seeded_sampling_deterministic(self):
         e = propose_event(self.w, event_id="e6", kind="ordinary", description="x",
-                          probability=prob(0.5))
+                          anchor="A1", probability=prob(0.5))
         a = sample(self.w, e, seed=42)
         self.assertEqual(a["roll"], 0.47530494659726563)
         self.assertEqual(a["outcome"], "OCCURRED")
 
     def test_immediate_and_delayed_effects(self):
         e = propose_event(self.w, event_id="e7", kind="discovery", description="x",
-                          probability=prob(1.0),
+                          anchor="A1", probability=prob(1.0),
                           effects_immediate={"door_found": "true"},
                           effects_delayed={"door_open": (3, "true")})
         sample(self.w, e, seed=1)
@@ -92,7 +117,7 @@ class KernelTests(unittest.TestCase):
     def test_knowledge_delivery(self):
         self.w.set_fact("cult_name", "Ity")
         e = propose_event(self.w, event_id="e8", kind="news", description="x",
-                          probability=prob(1.0), knowledge_deliveries=["cult_name"])
+                          anchor="A1", probability=prob(1.0), knowledge_deliveries=["cult_name"])
         sample(self.w, e, seed=2)
         self.assertIn("cult_name", self.w.presences["vacua"].knowledge)
         self.assertIn("cult_name", self.w.presences["rhoric"].knowledge)
@@ -128,6 +153,35 @@ class KernelTests(unittest.TestCase):
         self.assertFalse(bad["allowed"])
         bad2 = divine_check(self.w, "mind_reading", "restaurant")
         self.assertFalse(bad2["allowed"])
+
+    def test_divine_event_requires_controlled_law_and_jurisdiction(self):
+        set_divine_authority(self.w, stage="sustained-jurisdiction",
+                             laws=["spiritual_crossing"], jurisdiction="restaurant", active=True)
+        ok = propose_event(self.w, event_id="e14", kind="divine", description="x",
+                           anchor="A1", law="spiritual_crossing", jurisdiction="restaurant",
+                           probability=prob(1.0))
+        self.assertTrue(review(self.w, ok)["eligible"])
+        wrong_law = propose_event(self.w, event_id="e15", kind="divine", description="x",
+                                  anchor="A1", law="mind_reading", jurisdiction="restaurant",
+                                  probability=prob(1.0))
+        r = review(self.w, wrong_law)
+        self.assertFalse(r["eligible"])
+        self.assertIn("law not controlled: mind_reading", " ".join(r["reasons"]))
+        elsewhere = propose_event(self.w, event_id="e16", kind="divine", description="x",
+                                  anchor="A1", law="spiritual_crossing", jurisdiction="elsewhere",
+                                  probability=prob(1.0))
+        r2 = review(self.w, elsewhere)
+        self.assertFalse(r2["eligible"])
+        self.assertIn("outside jurisdiction: elsewhere", " ".join(r2["reasons"]))
+
+    def test_divine_event_without_declared_law_rejected(self):
+        set_divine_authority(self.w, stage="recognition", laws=["life"],
+                             jurisdiction="hilt", active=True)
+        e = propose_event(self.w, event_id="e17", kind="divine", description="x",
+                          probability=prob(1.0))
+        r = review(self.w, e)
+        self.assertFalse(r["eligible"])
+        self.assertIn("divine event not authorized", " ".join(r["reasons"]))
 
     def test_divine_event_blocked_without_authority(self):
         e = propose_event(self.w, event_id="e9", kind="divine", description="x",

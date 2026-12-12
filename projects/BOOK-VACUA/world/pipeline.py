@@ -50,10 +50,16 @@ def add_presence_from_record(state: WorldState, record: Dict[str, Any]) -> Prese
 
 
 def propose_world_event(state: WorldState, **kwargs) -> Event:
-    """Stage 4: propose an event; probability dict is converted."""
+    """Stage 4: propose an event; probability dict is converted.
+
+    A proposal with no anchor inherits the state anchor. A proposal from a
+different anchor stays different and the kernel rejects it.
+    """
     if "probability" in kwargs and isinstance(kwargs["probability"], dict):
         d = kwargs.pop("probability")
         kwargs["probability"] = Probability(**d)
+    if state.anchor and not kwargs.get("anchor"):
+        kwargs["anchor"] = state.anchor
     return propose_event(state, **kwargs)
 
 

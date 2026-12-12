@@ -55,7 +55,10 @@ class Event:
     kind: str  # encounter, discovery, news, conflict, twist, ordinary, animal, quiet
     description: str
     branch: str = "main"
+    anchor: str = ""  # thread anchor; must match the state anchor when one is set
     time_window: str = ""
+    law: str = ""  # required for kind="divine"
+    jurisdiction: str = ""  # required for kind="divine"
     prerequisites: List[str] = field(default_factory=list)
     prohibitions: List[str] = field(default_factory=list)
     probability: Optional[Probability] = None
@@ -116,8 +119,11 @@ class WorldState:
             reasons.append("duplicate event id (replay protection)")
         if e.branch != self.branch:
             reasons.append(f"branch mismatch: {e.branch} != {self.branch}")
-        if e.branch != self.branch or (self.anchor and e.branch != self.branch):
-            pass
+        if self.anchor:
+            if not e.anchor:
+                reasons.append(f"event has no anchor; state anchor is {self.anchor}")
+            elif e.anchor != self.anchor:
+                reasons.append(f"anchor mismatch: {e.anchor} != {self.anchor}")
         if e.probability is None:
             reasons.append("no probability supplied")
         for prereq in e.prerequisites:
@@ -126,8 +132,10 @@ class WorldState:
         for prohibition in e.prohibitions:
             if prohibition in self.facts or prohibition in self.prohibitions:
                 reasons.append(f"prohibited by: {prohibition}")
-        if e.kind == "divine" and not self.divine.active:
-            reasons.append("divine event without active authority")
+        if e.kind == "divine":
+            allowed, why = self.divine.may_exercise(e.law, e.jurisdiction)
+            if not allowed:
+                reasons.append(f"divine event not authorized: {why}")
         return {"event_id": e.event_id, "eligible": not reasons, "reasons": reasons}
 
     def sample_event(self, e: Event, seed: Any) -> Dict[str, Any]:

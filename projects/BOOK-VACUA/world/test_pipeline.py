@@ -46,6 +46,21 @@ class PipelineTests(unittest.TestCase):
         self.assertEqual(r2["stage"], "review")
         self.assertFalse(r2["eligible"])
 
+    def test_event_inherits_state_anchor(self):
+        b = prepare_brief("b", ["s"], anchor="A1")
+        w = boot_from_brief(b)
+        p = {"value": 1.0, "basis": "fiction-calibrated", "interval": "per-day"}
+        ev = propose_world_event(w, event_id="ev-anchor", kind="ordinary",
+                                  description="x", probability=dict(p))
+        self.assertEqual(ev.anchor, "A1")
+        self.assertEqual(review_and_sample(w, ev, seed=1)["stage"], "sample")
+        other = propose_world_event(w, event_id="ev-other", kind="ordinary",
+                                     description="y", anchor="A2", probability=dict(p))
+        r = review_and_sample(w, other, seed=1)
+        self.assertEqual(r["stage"], "review")
+        self.assertFalse(r["eligible"])
+        self.assertTrue(any("anchor mismatch" in x for x in r["reasons"]))
+
     def test_story_packet_shape(self):
         b = prepare_brief("Vacua works", ["src"])
         w = boot_from_brief(b)
