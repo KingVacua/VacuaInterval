@@ -56,11 +56,20 @@ jobs:
                       'test_production.py', 'test_relics.py', 'test_tech.py', 'test_token_docket.py',
                       'test_manager.py'}
           problems = ['missing test module: ' + n for n in sorted(expected - {p.name for p in modules})]
+          def under(target, start):
+              start = start.strip('/').lstrip('./').rstrip('/')
+              return target.startswith(start + '/') or ('/' + start + '/') in ('/' + target)
           for path in modules:
               target = str(path).replace('\\', '/')
-              if not any((target == start or target.startswith(start + '/')) and fnmatch.fnmatch(path.name, pattern)
+              if not any(under(target, start) and fnmatch.fnmatch(path.name, pattern)
                          for start, pattern in runs):
                   problems.append('test module is never run by a workflow: ' + target)
           print(len(modules), 'test modules,', len(runs), 'discover runs')
           sys.exit('\n'.join(problems) if problems else 0)
           PY
+      - name: Measure real coverage and hold the floor
+        run: |
+          python -m pip install --quiet 'coverage>=7.6,<8' -r projects/BOOK-VACUA/world/requirements.txt
+          cd projects/BOOK-VACUA
+          python -m coverage run --source=world -m unittest discover -s world -p 'test_*.py' -t .
+          python world/coverage_gate.py --total "$(python -m coverage report --omit='world/test_*' --format=total)"
