@@ -1,7 +1,7 @@
 """World kernel tests. Deterministic given fixed seeds."""
 import unittest
 from world.kernel import (DivineAuthority, Event, KernelError, Presence,
-                          Probability, WorldState)
+                          Probability, WorldState, odds_for_elapsed)
 from world.operations import (advance, boot_world, comfort, divine_check,
                               feasible_actions, propose_event, register_presence,
                               review, sample, set_divine_authority, snapshot)
@@ -231,6 +231,47 @@ class KernelTests(unittest.TestCase):
         self.assertEqual(s["presences"]["vacua"]["kind"], "person")
         s["facts"]["tamper"] = "x"
         self.assertNotIn("tamper", self.w.facts)
+
+
+class IntervalTests(unittest.TestCase):
+    """A per-interval value must cover the whole advanced window, once."""
+
+    def p(self, value=0.5, interval="per-day"):
+        return prob(v=value, interval=interval)
+
+    def test_no_elapsed_keeps_stored_odds(self):
+        self.assertEqual(odds_for_elapsed(self.p()), 0.5)
+
+    def test_per_day_scales_with_days(self):
+        self.assertAlmostEqual(odds_for_elapsed(self.p(), 2), 0.75)
+        self.assertAlmostEqual(odds_for_elapsed(self.p(), 0.5), 1 - 0.5 ** 0.5)
+
+    def test_per_hour_scales_with_hours(self):
+        self.assertAlmostEqual(odds_for_elapsed(self.p(0.5, "per-hour"), 1), 1 - 0.5 ** 24)
+
+    def test_per_encounter_does_not_scale(self):
+        self.assertEqual(odds_for_elapsed(self.p(0.3, "per-encounter"), 5), 0.3)
+
+    def test_negative_elapsed_blocked(self):
+        with self.assertRaises(KernelError):
+            odds_for_elapsed(self.p(), -1)
+
+    def test_sample_uses_the_elapsed_window(self):
+        w = boot_world(branch="main", anchor="A1")
+        e = propose_event(w, event_id="e30", kind="quiet", description="x", anchor="A1",
+                          probability=prob(0.5))
+        out = sample(w, e, seed=42, elapsed_days=2)
+        self.assertAlmostEqual(out["odds"], 0.75)
+        self.assertEqual(out["outcome"], "OCCURRED")
+
+    def test_sample_without_elapsed_is_unchanged(self):
+        w = boot_world(branch="main", anchor="A1")
+        e = propose_event(w, event_id="e6", kind="quiet", description="x", anchor="A1",
+                          probability=prob(0.5))
+        out = sample(w, e, seed=42)
+        self.assertIsNone(out["elapsed_days"])
+        self.assertEqual(out["odds"], 0.5)
+        self.assertEqual(out["roll"], 0.47530494659726563)
 
 
 class FieldTests(unittest.TestCase):
