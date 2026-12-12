@@ -3,6 +3,7 @@
   "mode": "enforce",
   "note": "Capability cards for the reviewed workflows. A workflow not listed shows as UNREGISTERED, and enforce mode then fails the run. Add an entry only after reading the workflow. Tiers: self-serve (read-only checks and diagnostics), auto-fix-review (writes comments or artifacts, a human merges), owner-only (canon, releases, spending, secrets, deploys, merges, branch protection).",
   "workflows": {
+    "self-hosted-probe.yml": {"kind":"entrypoint","lane":"runner-probe","tier":"self-serve","reads":["repo"],"writes":[],"note":"manual only; tests a self-hosted machine before heavy jobs move to it"},
     "apollyon-observer.yml": {"kind":"entrypoint","lane":"apollyon","tier":"self-serve","reads":["repo"],"writes":["artifact"]},
     "apollyon-world-work.yml": {"kind":"entrypoint","lane":"apollyon","tier":"auto-fix-review","reads":["repo"],"writes":["artifact"]},
     "book-vacua-acceptance-evidence.yml": {"kind":"entrypoint","lane":"acceptance","tier":"owner-only","reads":["repo"],"writes":["event-dispatch"]},
