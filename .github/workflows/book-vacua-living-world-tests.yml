@@ -39,14 +39,28 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: '3.13'
-      - name: Fail if a required test module disappears
+      - name: Fail if a required test module is missing or never runs
         run: |
           python - <<'PY'
-          import pathlib, sys
-          root = pathlib.Path('projects/BOOK-VACUA')
-          required = {'test_kernel.py', 'test_pipeline.py', 'test_crypto.py', 'test_assistant.py', 'test_art.py', 'test_living_world.py', 'test_tech.py'}
-          found = {p.name for p in root.rglob('test_*.py')}
-          missing = sorted(required - found)
-          print(len(found), 'test modules found')
-          sys.exit('missing required test modules: ' + ', '.join(missing) if missing else 0)
+          import fnmatch, pathlib, re, sys
+          runs = []
+          for wf in pathlib.Path('.github/workflows').glob('*.yml'):
+              for m in re.finditer(r"unittest discover -s (\S+) -p '([^']+)'", wf.read_text(encoding='utf-8')):
+                  runs.append((m.group(1).rstrip('/'), m.group(2)))
+          if not runs:
+              sys.exit('no unittest discover runs found in .github/workflows')
+          roots = ('projects/BOOK-VACUA/world', 'projects/BOOK-VACUA/production-manager')
+          modules = sorted(p for root in roots for p in pathlib.Path(root).rglob('test_*.py'))
+          expected = {'test_art.py', 'test_assistant.py', 'test_council.py', 'test_council_margin.py',
+                      'test_crypto.py', 'test_kernel.py', 'test_living_world.py', 'test_pipeline.py',
+                      'test_production.py', 'test_relics.py', 'test_tech.py', 'test_token_docket.py',
+                      'test_manager.py'}
+          problems = ['missing test module: ' + n for n in sorted(expected - {p.name for p in modules})]
+          for path in modules:
+              target = str(path).replace('\\', '/')
+              if not any((target == start or target.startswith(start + '/')) and fnmatch.fnmatch(path.name, pattern)
+                         for start, pattern in runs):
+                  problems.append('test module is never run by a workflow: ' + target)
+          print(len(modules), 'test modules,', len(runs), 'discover runs')
+          sys.exit('\n'.join(problems) if problems else 0)
           PY
