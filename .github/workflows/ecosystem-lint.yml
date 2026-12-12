@@ -13,7 +13,7 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   lint:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 5
     outputs:
       summary: ${{ steps.scan.outputs.summary }}
@@ -38,7 +38,7 @@ jobs:
     needs: lint
     if: always()
     name: "ecosystem lint - ${{ needs.lint.outputs.summary || 'UNAVAILABLE' }}"
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 2
     steps:
       - name: Metadata only
