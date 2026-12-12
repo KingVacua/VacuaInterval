@@ -7,6 +7,10 @@ Two other checks already cover the common workflow faults:
 - ``projects/BOOK-VACUA/security_audit/audit.py``: risky trigger, write
   permissions, expression in a shell line.
 
+Both fail the build today. The lint job exits 1 with ``--strict``, or when the
+registry mode is ``enforce``. The security audit exits 1 on a HIGH finding, and
+the coordinated CI lane runs it for every workflow change.
+
 This check keeps only the two rules that no other check makes:
 
 1. ``contents: write`` outside the one reviewed writer.
