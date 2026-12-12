@@ -170,10 +170,10 @@ class ChapterAssistant:
         # SAR proposal
         sar = to_sar_proposal(packet, session_id="assistant", base_ledger_rev="pending")
 
-        # encrypt the whole thing
-        encrypted_packet = self.vault.encrypt(packet)
-        encrypted_sar = self.vault.encrypt(sar)
-        encrypted_structure = self.vault.encrypt(structure)
+        # encrypt the whole thing; each blob records its own purpose
+        encrypted_packet = self.vault.encrypt(packet, purpose="packet")
+        encrypted_sar = self.vault.encrypt(sar, purpose="sar")
+        encrypted_structure = self.vault.encrypt(structure, purpose="structure")
 
         return {
             "status": "OPEN_PROPOSAL_ENCRYPTED",
@@ -188,7 +188,13 @@ class ChapterAssistant:
         }
 
     def decrypt_packet(self, encrypted: str) -> Dict[str, Any]:
-        return self.vault.decrypt(encrypted)
+        return self.vault.decrypt(encrypted, purpose="packet")
+
+    def decrypt_sar(self, encrypted: str) -> Dict[str, Any]:
+        return self.vault.decrypt(encrypted, purpose="sar")
+
+    def decrypt_structure(self, encrypted: str) -> Dict[str, Any]:
+        return self.vault.decrypt(encrypted, purpose="structure")
 
 
 def quick_chapter(passphrase: str, brief: str, sources: List[str],
