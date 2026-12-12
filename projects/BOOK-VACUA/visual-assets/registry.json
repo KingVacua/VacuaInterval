@@ -6,7 +6,7 @@
       "name": "Vhaerok first finished character reference",
       "status": "saved_verified",
       "path": "projects/BOOK-VACUA/addenda-assets/20261121/vhaerok-reference.webp",
-      "sha256": "aa3f22395dbb2d603aaebc1610a3bf0d2a6b5cd483e3d290645ca2e6cbdd17f9",
+      "sha256": "41f4b20d36f241c53fea03d78e9aa9a666fc471c00227b92a25ebc98eeb84635",
       "tags": [
         "Vhaerok",
         "Black Army",
@@ -21,7 +21,7 @@
       "linked_records": [
         "projects/BOOK-VACUA/BLACK-ARMY-AND-VHAEROK-ADDENDUM-20261121.md"
       ],
-      "note": "Reference visual generated December 11, 2026 from the creator's November 21, 2026 description. The original conversation image is not in the repository. The ruined courtyard is not story geography. Stored as a 384 by 576 WebP copy. Checksum taken from the committed bytes."
+      "note": "Reference visual generated December 11, 2026 from the creator's November 21, 2026 description. The original conversation image is not in the repository. The ruined courtyard is not story geography. Stored as a 512 by 768 WebP copy. Checksum taken from the committed bytes."
     },
     {
       "id": "BOV-VISUAL-CHARACTER-NETWORK-001",
