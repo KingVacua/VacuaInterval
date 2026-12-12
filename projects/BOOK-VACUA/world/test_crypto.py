@@ -1,6 +1,8 @@
 """End-to-end encryption tests, including the compression frame."""
 import base64, json, os, tempfile, unittest
-from world.crypto import (CODEC_RAW, MAGIC, MAGIC_V1, NONCE_BYTES, SALT_BYTES,
+from pathlib import Path
+from world.crypto import (CODEC_LZMA, CODEC_RAW, CODEC_ZLIB, MAGIC, MAGIC_V1, MAGIC_V3,
+                          NONCE_BYTES, SALT_BYTES,
                           CryptoError, StoryVault, compress, decrypt_bytes,
                           decrypt_json, decompress, derive_key, encrypt_bytes,
                           encrypt_json, new_vault)
@@ -129,6 +131,83 @@ class CompressionTests(unittest.TestCase):
     def test_compress_roundtrip_is_exact(self):
         data = (b"vacua:" * 200) + b"\x00\xff"
         self.assertEqual(decompress(compress(data)), data)
+
+
+class PurposeTests(unittest.TestCase):
+    """A blob bound to one purpose cannot be opened as another."""
+
+    def test_purpose_roundtrip(self):
+        key = os.urandom(32)
+        blob = encrypt_bytes(b"a story packet", key, "packet")
+        self.assertEqual(blob[:len(MAGIC_V3)], MAGIC_V3)
+        self.assertEqual(decrypt_bytes(blob, key, "packet"), b"a story packet")
+
+    def test_wrong_purpose_refused(self):
+        key = os.urandom(32)
+        blob = encrypt_bytes(b"packet", key, "packet")
+        with self.assertRaises(CryptoError):
+            decrypt_bytes(blob, key, "sar")
+        with self.assertRaises(CryptoError):
+            decrypt_bytes(blob, key)
+        self.assertIn("purpose: packet", str(_captured(blob, key, "sar")))
+
+    def test_legacy_blob_ignores_purpose(self):
+        key = os.urandom(32)
+        blob = encrypt_bytes(b"legacy", key)  # BVE2: no purpose recorded
+        self.assertEqual(decrypt_bytes(blob, key, "packet"), b"legacy")
+
+    def test_purpose_format_checked(self):
+        key = os.urandom(32)
+        with self.assertRaises(CryptoError):
+            encrypt_bytes(b"x", key, "")
+        with self.assertRaises(CryptoError):
+            encrypt_bytes(b"x", key, "x" * 33)
+
+    def test_large_payload_is_compressed(self):
+        data = b"lens-record:" * 5000
+        frame = compress(data)
+        self.assertIn(frame[0], (CODEC_ZLIB, CODEC_LZMA))
+        self.assertLess(len(frame), len(data))
+        self.assertEqual(decompress(frame), data)
+
+    def test_lzma_frame_roundtrip(self):
+        import lzma
+        data = b"packet:" * 4000
+        frame = bytes([CODEC_LZMA]) + lzma.compress(data, preset=6)
+        self.assertEqual(decompress(frame), data)
+        with self.assertRaises(CryptoError):
+            decompress(bytes([CODEC_LZMA]) + b"not lzma")
+
+
+def _captured(blob, key, purpose):
+    try:
+        decrypt_bytes(blob, key, purpose)
+    except CryptoError as exc:
+        return exc
+    return CryptoError("no error")
+
+
+class FixtureTests(unittest.TestCase):
+    """Stored blobs from older frames must keep opening, or the format broke."""
+
+    folder = Path(__file__).with_name("fixtures")
+
+    def open(self, name, purpose=None):
+        import hashlib
+        data = json.loads((self.folder / name).read_text(encoding="utf-8"))
+        plain = decrypt_bytes(base64.b64decode(data["blob_b64"]),
+                              bytes.fromhex(data["key_hex"]), purpose)
+        self.assertEqual(hashlib.sha256(plain).hexdigest(), data["plaintext_sha256"])
+        return plain
+
+    def test_v1_fixture_still_decrypts(self):
+        self.assertIn(b"legacy v1 payload", self.open("legacy-v1.json"))
+
+    def test_v1_fixture_ignores_purpose(self):
+        self.assertIn(b"kept", self.open("legacy-v1.json", "packet"))
+
+    def test_v2_fixture_still_decrypts(self):
+        self.assertIn(b"biology_ecology", self.open("v2-compressed.json"))
 
 
 if __name__ == "__main__":
