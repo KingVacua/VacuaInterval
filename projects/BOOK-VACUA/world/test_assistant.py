@@ -72,9 +72,10 @@ class AssistantTests(unittest.TestCase):
     def test_sar_proposal_not_approved(self):
         a = ChapterAssistant(PASS)
         r = a.create_chapter(brief="Vacua works", sources=["s"])
-        sar = a.decrypt_packet(r["encrypted_sar_proposal"]) if "encrypted_sar_proposal" in r else None
-        # the SAR is encrypted separately; decrypt via vault
-        sar = a.vault.decrypt(r["encrypted_sar_proposal"])
+        # a SAR blob is bound to its own purpose and must not open as a packet
+        with self.assertRaises(Exception):
+            a.decrypt_packet(r["encrypted_sar_proposal"])
+        sar = a.vault.decrypt(r["encrypted_sar_proposal"], purpose="sar")
         self.assertFalse(sar["user_approved"])
         self.assertEqual(sar["origin"], "assistant-proposal")
 
