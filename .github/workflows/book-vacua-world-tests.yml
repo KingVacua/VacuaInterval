@@ -3,6 +3,9 @@ on:
   pull_request:
   push:
     branches: [main]
+    paths:
+      - 'projects/BOOK-VACUA/**'
+      - '.github/workflows/book-vacua-world-tests.yml'
   workflow_dispatch:
 permissions:
   contents: read
@@ -30,5 +33,7 @@ jobs:
           python -m unittest discover -s projects/BOOK-VACUA -p 'test_assistant.py' -v
           python -m unittest discover -s projects/BOOK-VACUA -p 'test_art.py' -v
           python -m unittest discover -s projects/BOOK-VACUA -p 'test_production.py' -v
+          python -m unittest discover -s projects/BOOK-VACUA -p 'test_provenance.py' -v
+          python -m unittest discover -s projects/BOOK-VACUA -p 'test_doc_guard.py' -v
           python -m unittest discover -s projects/BOOK-VACUA -p 'test_council*.py' -v
           python -m unittest discover -s projects/BOOK-VACUA/production-manager -p 'test_manager.py' -v

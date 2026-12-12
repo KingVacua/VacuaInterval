@@ -22,3 +22,26 @@ jobs:
           persist-credentials: false
       - name: Check registry.json covers the in-scope tree
         run: python3 projects/BOOK-VACUA/adaptive/review_watch/refresh_registry.py --check
+  push-patch:
+    name: patch of this push
+    if: github.event_name == 'push'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Write the patch in the job log
+        run: |
+          BEFORE="${{ github.event.before }}"
+          HEAD="${{ github.sha }}"
+          if [ -z "$BEFORE" ] || [ "$BEFORE" = "0000000000000000000000000000000000000000" ]; then
+            echo "no parent commit on this push; no patch written"
+            exit 0
+          fi
+          NAME="change-${HEAD:0:12}.patch"
+          git diff "$BEFORE" "$HEAD" > "$NAME"
+          echo "patch: $NAME"
+          wc -l "$NAME"
+          head -40 "$NAME"

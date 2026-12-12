@@ -6,6 +6,9 @@ on:
       - '.github/workflows/book-vacua-living-world-tests.yml'
   push:
     branches: [main]
+    paths:
+      - 'projects/BOOK-VACUA/**'
+      - '.github/workflows/book-vacua-living-world-tests.yml'
   workflow_dispatch:
 permissions:
   contents: read
@@ -35,6 +38,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
+          fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -73,3 +77,6 @@ jobs:
           cd projects/BOOK-VACUA
           python -m coverage run --source=world -m unittest discover -s world -p 'test_*.py' -t .
           python world/coverage_gate.py --total "$(python -m coverage report --omit='world/test_*' --format=total)"
+      - name: Warn when a doc rewrite drops content
+        continue-on-error: true
+        run: python projects/BOOK-VACUA/world/doc_guard.py --repo . --base "${{ github.event.before }}" --head "${{ github.sha }}"
