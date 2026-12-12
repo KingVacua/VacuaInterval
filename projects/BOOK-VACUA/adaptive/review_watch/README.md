@@ -19,8 +19,19 @@ Findings remain OPEN. Dependency changes mark associated findings for reassessme
 
 The existing Hilt addendum was added after c27f8ad3757e9c8b466730507184857b046c3b4b. It should therefore produce REASSESSMENT_REQUIRED on the first real run, rather than a green acceptance result. This is expected drift, not a failed regression test. The old review remains valid as a historical review of its stated checkpoint, not a review of the new addendum. Other known but unregistered files are listed explicitly; the review remains partial because the original Bible read truncated during section 16.3.
 
-## When a registered source changes
-Any byte change to a registered source, including an image link or a caption in an addendum, makes the review stale. The gate reports REASSESSMENT_REQUIRED and the report `plan` block names the new commit and the exact blob revisions. Run from repository root: python3 projects/BOOK-VACUA/adaptive/review_watch/review_watch.py --plan. The plan is evidence, not approval. A reviewed decision update still advances `source_commit` and the changed `sources` entries.
+## When a registered source changes (the refresh step)
+Any byte change to a registered source, including an image link or a caption in an addendum, makes the review stale. The gate reports REASSESSMENT_REQUIRED and the report `plan` block names the new commit and the exact blob revisions.
+
+In the usual case you update two lines in projects/BOOK-VACUA/adaptive/review_watch/registry.json:
+
+- `"source_commit"`: set it to the commit that holds the changed source.
+- the changed path inside `"sources"`: set it to the new blob revision of that file.
+
+To print them, run from repository root: python3 projects/BOOK-VACUA/adaptive/review_watch/refresh_registry.py --check. It exits 1 while the registry is stale and names both lines. Then edit the lines by hand, or let the script write them: python3 projects/BOOK-VACUA/adaptive/review_watch/refresh_registry.py --write. The script changes only `source_commit` and the stale `sources` entries. It does not touch `review_blob`, `findings`, `scope_complete`, the review document or any source text. It refuses to write when a registered source was removed, because that needs a reviewer.
+
+Where the guard runs: the `baseline` job in .github/workflows/book-vacua-review-watch.yml runs the same check on every push that calls BOOK-VACUA coordinated CI. test_checkout_tree_freshness also prints the same two lines when it fails. A stale registry now fails with the fix in the job log, not only with a gate status.
+
+Run from repository root to print the report plan too: python3 projects/BOOK-VACUA/adaptive/review_watch/review_watch.py --plan. The plan and the refresh are evidence, not approval. A reviewed decision update still advances `source_commit` and the changed `sources` entries.
 
 ## Operation and cost
 Run from repository root: python3 projects/BOOK-VACUA/adaptive/review_watch/review_watch.py.
