@@ -1,7 +1,7 @@
 name: Self-hosted runner probe
 
 # Manual only. It never runs on a push or a pull request, so a machine that is
-offline or not yet registered cannot block normal work.
+# offline or not yet registered cannot block normal work.
 on:
   workflow_dispatch:
 
