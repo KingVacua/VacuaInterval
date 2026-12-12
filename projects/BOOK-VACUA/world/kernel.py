@@ -90,6 +90,28 @@ class DivineAuthority:
         return True, "authorized"
 
 
+INTERVAL_UNIT_DAYS = {"per-encounter": 0.0, "per-hour": 1.0 / 24.0, "per-day": 1.0}
+
+
+def odds_for_elapsed(probability: Probability, elapsed_days: Optional[float] = None) -> float:
+    """Odds that the event happens at least once over the elapsed window.
+
+    The stored value is the odds for one interval. A story that advances two
+    days rolls once for two days, not twice for one day.
+    """
+    value = probability.value
+    if elapsed_days is None:
+        return value
+    if elapsed_days < 0:
+        raise KernelError("elapsed_days cannot be negative")
+    unit = INTERVAL_UNIT_DAYS.get(probability.interval)
+    if unit is None:
+        raise KernelError(f"unknown interval: {probability.interval}")
+    if unit == 0.0 or elapsed_days == 0:
+        return value
+    return 1.0 - (1.0 - value) ** (elapsed_days / unit)
+
+
 class WorldState:
     """Mutable world model. Facts are keyed; knowledge is per-presence."""
 
@@ -149,8 +171,12 @@ class WorldState:
             reasons.append("duplicate knowledge target")
         return {"event_id": e.event_id, "eligible": not reasons, "reasons": reasons}
 
-    def sample_event(self, e: Event, seed: Any) -> Dict[str, Any]:
-        """Seeded sampling. Never reroll for a desired outcome."""
+    def sample_event(self, e: Event, seed: Any, elapsed_days: Optional[float] = None) -> Dict[str, Any]:
+        """Seeded sampling. Never reroll for a desired outcome.
+
+        With no elapsed_days the stored interval odds are used, as before.
+        With elapsed_days the odds cover the whole advanced window.
+        """
         if e.event_id in self.seen_event_ids:
             return {"event_id": e.event_id, "outcome": "ALREADY_SEEN", "roll": None}
         review = self.review_event(e)
@@ -159,7 +185,8 @@ class WorldState:
         digest = hashlib.sha256(f"{seed}:{e.event_id}:{self.tick}".encode()).digest()
         rng = random.Random(int.from_bytes(digest[:8], "big"))
         roll = rng.random()
-        occurred = roll < e.probability.value
+        odds = odds_for_elapsed(e.probability, elapsed_days)
+        occurred = roll < odds
         self.seen_event_ids.add(e.event_id)
         self.events[e.event_id] = e
         if occurred:
@@ -168,7 +195,8 @@ class WorldState:
             self._schedule_delayed(e)
             self._deliver_knowledge(e)
         return {"event_id": e.event_id, "outcome": "OCCURRED" if occurred else "NO_EVENT",
-                "roll": roll, "probability": e.probability.value, "basis": e.probability.basis}
+                "roll": roll, "probability": e.probability.value, "odds": odds,
+                "elapsed_days": elapsed_days, "basis": e.probability.basis}
 
     def _apply_immediate(self, e: Event) -> None:
         for key, value in e.effects_immediate.items():

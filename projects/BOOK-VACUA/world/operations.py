@@ -31,8 +31,8 @@ def review(state: WorldState, e: Event) -> Dict[str, Any]:
     return state.review_event(e)
 
 
-def sample(state: WorldState, e: Event, seed: Any) -> Dict[str, Any]:
-    return state.sample_event(e, seed=seed)
+def sample(state: WorldState, e: Event, seed: Any, elapsed_days: Optional[float] = None) -> Dict[str, Any]:
+    return state.sample_event(e, seed=seed, elapsed_days=elapsed_days)
 
 
 def feasible_actions(state: WorldState, presence_id: str, options: List[Dict[str, Any]]) -> List[Dict[str, Any]]:

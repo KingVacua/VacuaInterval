@@ -63,12 +63,13 @@ different anchor stays different and the kernel rejects it.
     return propose_event(state, **kwargs)
 
 
-def review_and_sample(state: WorldState, e: Event, seed: Any) -> Dict[str, Any]:
+def review_and_sample(state: WorldState, e: Event, seed: Any,
+                       elapsed_days: Optional[float] = None) -> Dict[str, Any]:
     """Stage 5: review eligibility, then sample if eligible."""
     r = review(state, e)
     if not r["eligible"]:
         return {"stage": "review", "eligible": False, "reasons": r["reasons"]}
-    s = sample(state, e, seed=seed)
+    s = sample(state, e, seed=seed, elapsed_days=elapsed_days)
     return {"stage": "sample", **s}
 
 
@@ -121,8 +122,13 @@ def to_sar_proposal(packet: Dict[str, Any], session_id: str, base_ledger_rev: st
 def holistic_run(brief: str, sources: List[str], presences: List[Dict[str, Any]],
                   events: List[Dict[str, Any]], seed: Any = 42,
                   branch: str = "main", anchor: str = "",
-                  lenses: Optional[List[str]] = None) -> Dict[str, Any]:
-    """Full pipeline: brief -> world -> events -> packet -> SAR proposal."""
+                  lenses: Optional[List[str]] = None,
+                  record_dir: Optional[str] = None) -> Dict[str, Any]:
+    """Full pipeline: brief -> world -> events -> packet -> SAR proposal.
+
+    With record_dir the run also writes one provenance record, so the same
+    inputs and seed can be run again and compared.
+    """
     brief_data = prepare_brief(brief, sources, branch, anchor)
     state = boot_from_brief(brief_data)
     for p in presences:
@@ -135,4 +141,14 @@ def holistic_run(brief: str, sources: List[str], presences: List[Dict[str, Any]]
     field_reviews = [interdisciplinary_review(ev, lenses) for ev in events]
     packet = produce_story_packet(state, brief_data, sampled)
     sar = to_sar_proposal(packet, session_id="session", base_ledger_rev="pending")
-    return {"packet": packet, "field_reviews": field_reviews, "sar_proposal": sar}
+    result = {"packet": packet, "field_reviews": field_reviews, "sar_proposal": sar}
+    if record_dir:
+        from .provenance import run_record, write_record
+        record = run_record(inputs={"brief": brief, "sources": sources,
+                                    "presences": presences, "events": events,
+                                    "branch": branch, "anchor": anchor},
+                            outputs=result, seed=seed,
+                            notes=["probabilities are fiction-calibrated or exploratory; no calibration is claimed"])
+        result["run_record"] = record
+        result["run_record_path"] = str(write_record(record, record_dir))
+    return result
