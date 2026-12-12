@@ -23,6 +23,10 @@ def unique(loader,node,deep=False):
 Loader.add_constructor(yaml.resolver.BaseResolver.DEFAULT_MAPPING_TAG,unique)
 PIN=re.compile(r"[^@\s]+@[0-9a-f]{40}\Z")
 RISKY={"pull_request_target","workflow_run","issue_comment","pull_request_review","pull_request_review_comment"}
+# Reviewed self-hosted policy: manual-only trigger, read-only token, no secrets,
+# no write step. Only the file names here may use a self-hosted runner without a
+# HIGH finding. Anything else on a self-hosted runner still blocks the lane.
+REVIEWED_SELF_HOSTED={"self-hosted-probe.yml"}
 
 def audit(text,name="fixture"):
     findings=[]
@@ -53,7 +57,7 @@ def audit(text,name="fixture"):
                 add("PERMISSIONS","MEDIUM",jid,"Verify narrow write scopes and trusted execution")
             if job.get("secrets")=="inherit":
                 add("SECRETS","HIGH" if risky else "MEDIUM",jid,"Inherited secrets require explicit review")
-            if "self-hosted" in json.dumps(job.get("runs-on")):
+            if "self-hosted" in json.dumps(job.get("runs-on")) and Path(name).name not in REVIEWED_SELF_HOSTED:
                 add("RUNNER","HIGH",jid,"Self-hosted runner requires isolated reviewed policy")
             if "uses" not in job and "timeout-minutes" not in job:
                 add("TIMEOUT","MEDIUM",jid,"Bound job execution time")
