@@ -25,6 +25,7 @@ services:
           {"cmd": ["python", "-W", "error", "-m", "unittest", "discover", "-s", "ops/hosted-gate/tests", "-t", "ops/hosted-gate", "-q"], "requires": "ops/hosted-gate/tests"},
           {"cmd": ["python", "ops/hosted-gate/checks/paths.py"], "requires": ".github/workflows"},
           {"cmd": ["python", "ops/hosted-gate/checks/faults.py"], "requires": ".github/workflows"},
+          {"cmd": ["python", "ops/hosted-gate/checks/state.py"], "requires": "ops/SYSTEM-STATE.md"},
           {"cmd": ["python", "-m", "pip", "install", "--quiet", "--no-cache-dir", "coverage", "-r", "projects/BOOK-VACUA/world/requirements.txt"], "requires": "projects/BOOK-VACUA/world/requirements.txt"},
           {"cmd": ["python", "ops/hosted-gate/checks/world.py"], "requires": "projects/BOOK-VACUA/world/coverage_gate.py"}]
       - key: GATE_WEBHOOK_SECRET
