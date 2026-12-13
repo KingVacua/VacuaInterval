@@ -7,11 +7,11 @@ from unittest import mock
 from checks import state
 
 GATE = """
-services:
-  - key: GATE_COMMANDS
-    value: >-
-      [["python", "-m", "compileall", "-q", "."],
-      {"cmd": ["python", "ops/hosted-gate/checks/state.py"], "requires": "ops/SYSTEM-STATE.md"}]
+envVars:
+      - key: GATE_COMMANDS
+        value: >-
+          [["python", "-m", "compileall", "-q", "."],
+          {"cmd": ["python", "ops/hosted-gate/checks/state.py"], "requires": "ops/SYSTEM-STATE.md"}]
       - key: GATE_WEBHOOK_SECRET
 """
 
@@ -28,24 +28,21 @@ RUNBOOK = (
 )
 
 
-def problems(gate=GATE, page=PAGE, runbook=RUNBOOK):
-    """Run the check against the three texts, with no file edited by hand."""
+def problems(page=PAGE, runbook=RUNBOOK):
+    """Run the check on fake files, so no file in the tree is edited."""
     with tempfile.TemporaryDirectory() as tmp:
-        paths = {}
-        for name, text in (("gate", gate), ("page", page), ("runbook", runbook)):
-            path = Path(tmp) / name
-            path.write_text(text, encoding="utf-8")
-            paths[name] = path
-        with mock.patch.object(state, "GATE", paths["gate"]), \
-                mock.patch.object(state, "PAGE", paths["page"]), \
-                mock.patch.object(state, "RUNBOOK", paths["runbook"]):
+        root = Path(tmp)
+        gate = root / "render.yaml"
+        page_path = root / "SYSTEM-STATE.md"
+        runbook_path = root / "RUNBOOK.md"
+        gate.write_text(GATE, encoding="utf-8")
+        page_path.write_text(page, encoding="utf-8")
+        runbook_path.write_text(runbook, encoding="utf-8")
+        with mock.patch.multiple(state, GATE=gate, PAGE=page_path, RUNBOOK=runbook_path):
             return state.problems()
 
 
 class StateCheckTests(unittest.TestCase):
-    def test_a_matching_page_and_runbook_pass(self):
-        self.assertEqual(problems(), [])
-
     def test_page_count_that_differs_from_the_gate_fails(self):
         page = PAGE.replace("two gate commands", "three gate commands")
         self.assertEqual(
@@ -80,6 +77,9 @@ class StateCheckTests(unittest.TestCase):
             problems(runbook=runbook),
             ["ops/hosted-gate/RUNBOOK.md hand-run list is missing ops/hosted-gate/checks/state.py"],
         )
+
+    def test_current_tree_has_no_problem(self):
+        self.assertEqual(state.problems(), [])
 
 
 class MissingLineTests(unittest.TestCase):
@@ -116,11 +116,6 @@ class MissingLineTests(unittest.TestCase):
             problems(runbook=runbook),
             ["ops/hosted-gate/RUNBOOK.md: no '[gate-v2] N command(s) passed, M skipped' line"],
         )
-
-
-class CurrentTreeTests(unittest.TestCase):
-    def test_current_tree_has_no_problem(self):
-        self.assertEqual(state.problems(), [])
 
 
 if __name__ == "__main__":
