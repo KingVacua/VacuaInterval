@@ -7,6 +7,7 @@ The checks live in `ops/hosted-gate/checks/`. You can run them by hand:
 
     python ops/hosted-gate/checks/paths.py
     python ops/hosted-gate/checks/faults.py
+    python ops/hosted-gate/checks/state.py
     python ops/hosted-gate/checks/world.py
 
 ## Step 1: deploy the blueprint
@@ -58,8 +59,8 @@ Render restarts the service with the new keys. Wait for **Live** again.
 3. Open the commit page in GitHub. A check named `vacua/hosted-gate` appears. It
    starts as **pending** and ends as **success** or **failure**.
 4. Read the text next to the name. A full pass reads like
-   `[gate-v2] 6 command(s) passed`. A commit without the world package reads like
-   `[gate-v2] 4 command(s) passed, 2 skipped (path absent at this commit)`.
+   `[gate-v2] 7 command(s) passed`. A commit without the world package reads like
+   `[gate-v2] 5 command(s) passed, 2 skipped (path absent at this commit)`.
 5. You can also read the status with the API:
 
         curl -s -H "Authorization: Bearer <token>" \
