@@ -18,12 +18,12 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           path: working
           ref: ${{ github.sha }}
           persist-credentials: false
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           path: support
           ref: 82228a92ece7e9d46efcb3f82b628fca27b0ab08
@@ -35,7 +35,7 @@ jobs:
         run: python3 working/projects/BOOK-VACUA/adaptive/automation.py discover
       - name: Recover validated-run baseline
         if: steps.prior.outputs.has_baseline == 'true'
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
         with:
           name: book-vacua-adaptive-state
           run-id: ${{ steps.prior.outputs.baseline_run }}
@@ -67,7 +67,7 @@ jobs:
           fi
       - name: Publish successful baseline
         if: success()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         with:
           name: book-vacua-adaptive-state
           path: adaptive-output/
@@ -75,7 +75,7 @@ jobs:
           retention-days: 30
       - name: Preserve blocked-run diagnostics
         if: failure()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         with:
           name: book-vacua-adaptive-failure
           path: adaptive-output/

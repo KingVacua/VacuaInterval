@@ -1,7 +1,7 @@
 name: CI incident reporting
 on:
   schedule:
-    - cron: '11,26,41,56 * * * *'
+    - cron: '3,18,33,48 * * * *'
   workflow_dispatch:
 permissions: {}
 concurrency:
@@ -20,7 +20,7 @@ jobs:
       actions: read
       issues: write
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
@@ -35,10 +35,23 @@ jobs:
           WEBHOOK_URL: ${{ secrets.CI_INCIDENT_WEBHOOK_URL }}
           WEBHOOK_SECRET: ${{ secrets.CI_INCIDENT_WEBHOOK_SECRET }}
           INCIDENT_ASSIGNEE: ${{ vars.CI_INCIDENT_ASSIGNEE }}
-        run: python3 ops/ci-response/poll.py
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          missing=0
+          for name in CI_SLACK_BOT_TOKEN CI_INCIDENT_WEBHOOK_URL CI_INCIDENT_WEBHOOK_SECRET; do
+            if [ -z "${!name:-}" ]; then
+              echo "::error::Missing secret: $name is not set. Add the repository secret $name."
+              missing=1
+            fi
+          done
+          if [ "$missing" -ne 0 ]; then
+            exit 1
+          fi
+          python3 ops/ci-response/poll.py
       - name: Preserve polling diagnostics
         if: always()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         with:
           name: response-${{ github.run_id }}-${{ github.run_attempt }}
           path: response-output/
