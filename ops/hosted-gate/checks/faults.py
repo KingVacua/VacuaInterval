@@ -26,7 +26,15 @@ from typing import List
 
 ROOT = Path(__file__).resolve().parents[3]
 FLOWS = ROOT / ".github" / "workflows"
-WRITERS = {"book-vacua-approved-repair.yml"}  # reviewed: it only edits its own plan branch
+# Reviewed writers. A workflow is added here only after reading it, and the
+# comment says exactly what it may write.
+WRITERS = {
+    "book-vacua-approved-repair.yml",  # reviewed: it only edits its own plan branch
+    # reviewed: it only commits status/health.json, status/heal.json and
+    # .github/keepalive.md on main, and only re-runs, enables or dispatches this
+    # repository's own workflows. It reads no secret.
+    "self-check.yml",
+}
 WRITE_SCOPE = re.compile(r"^\s+([a-z-]+):\s*write\s*$", re.M)
 
 
