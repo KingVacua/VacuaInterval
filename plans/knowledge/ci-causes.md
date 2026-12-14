@@ -93,3 +93,13 @@ Evidence: the audit ran as a one-off script and was read by eye. Nothing stopped
 Fix: `pre-push-audit` now holds the rules. `scripts/hardening_rules.py` has P11 to P19 (P11 permissions, P12 timeout, P13 concurrency and cancel-in-progress, P14 persist-credentials, P15 secret in env only, P16 a guard that names the secret, P17 two workflows on one minute, P18 a keepalive for a schedule, P19 a release comment on a pin). `scripts/check_all.py` runs P1 to P19. The nightly checker and the Monday weekly audit both use it, and the weekly audit keeps one issue open while a finding stands.
 
 Rule: a new or changed workflow is not finished until `python3 scripts/check_all.py <repo> --repo-name KingVacua/<repo>` reports 0 findings.
+
+## 2026-12-14 - a test class whose name does not start with `Test` never runs
+
+Cause: `tests/test_progression.py` in `VacuaInterval-RiftWardens` held two plain classes, `TheRule` and `TheRealPlan`, with 18 tests between them. pytest collects a plain class only when its name starts with `Test`, so all 18 were skipped on every run. The suite printed `28 passed` and CI stayed green while 2 of the 18 tests were broken.
+
+Evidence: `pytest tests/test_progression.py --collect-only -q` printed `no tests collected`. Forced with `-o python_classes=The`, 2 of the 18 failed: `test_missing_gate_key_counts_as_always_open` raised `KeyError: 'requires_issue'`, and `test_releasing_never_closes_a_chapter` dropped issue 1 from the released set, a state the game cannot reach.
+
+Fix: rename the classes to `TestRule` and `TestRealPlan`, read the gate key the way `game/progression.gd` reads it (`chapter.get("requires_issue", 0)`), keep the released set growing in the step test, and add `tests/test_collectable.py`, which parses every `tests/test_*.py` and fails with the file name when a class does not start with `Test` or a test name does not start with `test_`.
+
+Rule: a test class whose name does not start with `Test` never runs, so CI can be green while a test is broken. A guard test that walks the test files catches it.
