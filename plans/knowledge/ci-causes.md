@@ -53,3 +53,33 @@ Evidence: read-only audit of the two automations schedules, 2026-12-14: the `cro
 Fix: change the `cron:` line and every `github.event.schedule` literal in the same commit.
 
 Rule: a checker fails when a workflow has both a `schedule:` cron and a `github.event.schedule ==` literal, and the literal minute is not a minute of the cron field.
+
+## 2026-12-14 - a monitor stops the whole run when the token hits the API limit
+
+Cause: a scheduled reader calls the API once per repo and treats HTTP 403 with `X-RateLimit-Remaining: 0` as an ordinary error, so the run ends red and the status file never lands.
+
+Evidence: design review of the uptime heartbeat, 2026-12-14. The heartbeat is built the other way: `LimitReached` stops the loop, the status file is written for the repos already read, the step exits 0 with a `::warning::` line, and the next 15-minute run continues.
+
+Fix: a poller treats the limit as a stop signal, not a failure. It writes what it has, prints one warning, and exits 0.
+
+Rule: a checker fails a scheduled workflow that calls `api.github.com` more than once when its script has no `X-RateLimit-Remaining` check and no clean stop path.
+
+## 2026-12-14 - GitHub switches a schedule off after 60 days without activity
+
+Cause: GitHub disables a `schedule:` trigger when the repository sees no activity for 60 days. A quiet repository therefore stops its own automation without any red run.
+
+Evidence: GitHub documentation for scheduled workflows; the nine scheduled workflows in this account run on 4 of the 18 repos, 2026-12-14.
+
+Fix: a monthly job in `pre-push-audit` appends one dated line to `.github/keepalive.md` in every repo that has a schedule.
+
+Rule: a checker fails when a repo has a `schedule:` trigger and no `keepalive` file, or when the keepalive file has no date line inside the last 45 days.
+
+## 2026-12-14 - two scheduled workflows start in the same 5-minute slot
+
+Cause: crons were chosen one at a time. In `VacuaInterval`, `9,24,39,54` and `7,22,37,52` shared all four slots every hour, so four pairs of jobs always started together.
+
+Evidence: slot analysis of every cron in the 18 repos, 2026-12-14. Twelve of the twelve 5-minute slots in each hour were taken by the three 15-minute workflows, so every other workflow had to land on a taken slot.
+
+Fix: give each workflow its own slot per hour. The governance observer runs every 30 minutes instead of every 15, which frees two slots an hour; the other five workflows moved into the free slots. Runs per day fell from 298 to 254.
+
+Rule: a checker fails when two scheduled workflows in one repo start in the same minute, or when one repo has more than one workflow start in the same 5-minute slot.
