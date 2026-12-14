@@ -1,0 +1,62 @@
+{
+  "artifacts": {
+    "black-army-vhaerok-addendum": {
+      "editions": [
+        {
+          "content_hash": "0x8814875a0f3a71070f2284d4689bc1ccaa82d85aaa1945b98bc97e1d0b8ca4e7",
+          "file": "projects/BOOK-VACUA/BLACK-ARMY-AND-VHAEROK-ADDENDUM-20261121.md",
+          "parent_hash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "recorded_at": "2026-12-14T03:55:38+00:00",
+          "revision": 1,
+          "status": "OPEN",
+          "uri": "projects/BOOK-VACUA/BLACK-ARMY-AND-VHAEROK-ADDENDUM-20261121.md"
+        }
+      ],
+      "grants": []
+    },
+    "editorial-delegation-status": {
+      "editions": [
+        {
+          "content_hash": "0x7a62b3626234be87ef13642dfcac979f6198533e073e4a4cbd74b17703ae386e",
+          "file": "projects/BOOK-VACUA/EDITORIAL-DELEGATION-AND-BUILD-STATUS.md",
+          "parent_hash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "recorded_at": "2026-12-14T03:55:38+00:00",
+          "revision": 1,
+          "status": "OPEN",
+          "uri": "projects/BOOK-VACUA/EDITORIAL-DELEGATION-AND-BUILD-STATUS.md"
+        }
+      ],
+      "grants": []
+    },
+    "fitter-character-addendum": {
+      "editions": [
+        {
+          "content_hash": "0x781b7027e5eb6cf5df92d727ab6b52c03f1400f6f2b1ce44f9b10ed51d1cc260",
+          "file": "projects/BOOK-VACUA/FITTER-AND-CHARACTER-ECOSYSTEM-ADDENDUM-20261118.md",
+          "parent_hash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "recorded_at": "2026-12-14T03:55:37+00:00",
+          "revision": 1,
+          "status": "OPEN",
+          "uri": "projects/BOOK-VACUA/FITTER-AND-CHARACTER-ECOSYSTEM-ADDENDUM-20261118.md"
+        }
+      ],
+      "grants": []
+    },
+    "living-world-addendum": {
+      "editions": [
+        {
+          "content_hash": "0xa838f3f12499043128d70a2173d355adec5f6b118c7b78ed11ddcff07192b196",
+          "file": "projects/BOOK-VACUA/LIVING-WORLD-AND-DIVINITY-ADDENDUM.md",
+          "parent_hash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "recorded_at": "2026-12-14T03:55:37+00:00",
+          "revision": 1,
+          "status": "OPEN",
+          "uri": "projects/BOOK-VACUA/LIVING-WORLD-AND-DIVINITY-ADDENDUM.md"
+        }
+      ],
+      "grants": []
+    }
+  },
+  "project": "BOOK-VACUA",
+  "version": 1
+}

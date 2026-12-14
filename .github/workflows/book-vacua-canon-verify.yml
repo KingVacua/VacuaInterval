@@ -1,0 +1,23 @@
+name: BOOK-VACUA canon gate
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: book-vacua-canon-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  verify:
+    name: Canon ledger verify
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Test the ledger tool
+        run: python3 -m unittest discover -s bridge/tools -p 'test_*.py' -v
+      - name: Re-hash recorded files and check the hash chain
+        run: python3 bridge/tools/canon_bridge.py verify
