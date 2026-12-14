@@ -41,6 +41,7 @@
     "book-vacua-canon-verify.yml": {"kind": "entrypoint", "lane": "canon", "tier": "self-serve", "reads": ["repo"], "writes": [], "may_call": []},
     "ecosystem-lint.yml": {"kind": "entrypoint", "lane": "ecosystem", "tier": "self-serve", "reads": ["repo"], "writes": ["artifact", "job-summary"], "may_call": []},
     "state-drift.yml": {"kind": "entrypoint", "lane": "canon", "tier": "self-serve", "reads": ["repo", "notion"], "writes": [], "may_call": [], "note": "fails when ops/SYSTEM-STATE.md and its Notion page disagree; needs the NOTION_TOKEN secret"},
-    "hosted-gate-tests.yml": {"kind": "entrypoint", "lane": "hosted-gate", "tier": "self-serve", "reads": ["repo"], "writes": [], "may_call": []}
+    "hosted-gate-tests.yml": {"kind": "entrypoint", "lane": "hosted-gate", "tier": "self-serve", "reads": ["repo"], "writes": [], "may_call": []},
+    "self-check.yml": {"kind": "entrypoint", "lane": "self-check", "tier": "owner-only", "reads": ["repo", "actions"], "writes": ["status-file", "keepalive-commit", "workflow-rerun"], "may_call": [], "note": "every 15 minutes: re-runs, enables or dispatches this repository's own scheduled workflows and commits status/health.json; never acts inside 02:00-03:00 America/Chicago; reads no secret"}
   }
 }
