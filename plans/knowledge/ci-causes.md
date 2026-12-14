@@ -83,3 +83,13 @@ Evidence: slot analysis of every cron in the 18 repos, 2026-12-14. Twelve of the
 Fix: give each workflow its own slot per hour. The governance observer runs every 30 minutes instead of every 15, which frees two slots an hour; the other five workflows moved into the free slots. Runs per day fell from 298 to 254.
 
 Rule: a checker fails when two scheduled workflows in one repo start in the same minute, or when one repo has more than one workflow start in the same 5-minute slot.
+
+## 2026-12-14 - the audit checklist is now tested by the checker (P11 to P19)
+
+Cause: the audit of 2026-12-14 found 172 gaps that no checker rule tested, so the same gap could land again: no `permissions:` block, no `timeout-minutes`, no `concurrency:`, a checkout that keeps the token, a secret on a command line, a guard that does not name its secret, two workflows on one minute, a schedule with no keepalive, and a pin with no release comment.
+
+Evidence: the audit ran as a one-off script and was read by eye. Nothing stopped the next workflow from repeating a finding.
+
+Fix: `pre-push-audit` now holds the rules. `scripts/hardening_rules.py` has P11 to P19 (P11 permissions, P12 timeout, P13 concurrency and cancel-in-progress, P14 persist-credentials, P15 secret in env only, P16 a guard that names the secret, P17 two workflows on one minute, P18 a keepalive for a schedule, P19 a release comment on a pin). `scripts/check_all.py` runs P1 to P19. The nightly checker and the Monday weekly audit both use it, and the weekly audit keeps one issue open while a finding stands.
+
+Rule: a new or changed workflow is not finished until `python3 scripts/check_all.py <repo> --repo-name KingVacua/<repo>` reports 0 findings.

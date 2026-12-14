@@ -46,7 +46,7 @@ jobs:
           unset ALLOW_INGRESS_TEST_DDL
           mkdir -p "$DB_HYGIENE_REPORT_DIR"
           if [[ -z "${INGRESS_TEST_DATABASE_URL:-}" || -z "${DB_HYGIENE_DATABASE:-}" ]]; then
-            echo "::error::Configure the audit database secret and database-name variable before activation."
+            echo "::error::DB_HYGIENE_AUDIT_DATABASE_URL is not set, or DB_HYGIENE_DATABASE is empty. Add the repository secret DB_HYGIENE_AUDIT_DATABASE_URL and the variable DB_HYGIENE_DATABASE before activation."
             exit 1
           fi
           cli="$RUNNER_TEMP/db-hygiene-venv/bin/db-hygiene"
