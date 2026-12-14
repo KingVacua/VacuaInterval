@@ -288,8 +288,17 @@ def _stored_source(source: Path, root: Path) -> str:
 
 
 def _inside(root: Path, value: str) -> Path | None:
-    """Join a repository path onto the root, and refuse anything that leaves it."""
-    candidate = (root / check_repo_path(value)).resolve()
+    """Join a repository path onto the root, and refuse anything that leaves it.
+
+    An unusable path returns None: the caller reports it as a missing or invalid
+    file. A ledger whose recorded `uri` is illegal is refused earlier, when the
+    ledger shape is checked.
+    """
+    try:
+        relative = check_repo_path(value)
+    except Refused:
+        return None
+    candidate = (root / relative).resolve()
     try:
         candidate.relative_to(root)
     except ValueError:
