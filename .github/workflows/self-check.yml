@@ -58,6 +58,8 @@ jobs:
         run: |
           set -Eeuo pipefail
           status=0
+          # A repository that has never written a status file has no folder yet.
+          mkdir -p "$(dirname "$SELF_CHECK_STATUS")" "$(dirname "$SELF_CHECK_STATE")"
           python3 .github/self-check/self_check.py run \
             --repo "${{ github.repository }}" \
             --root . \
