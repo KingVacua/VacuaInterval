@@ -17,10 +17,8 @@ on:
   workflow_dispatch:
 
 permissions:
-  # Re-run, enable and dispatch this repository's own workflows.
-  actions: write
-  # Commit status/health.json and .github/keepalive.md on main.
-  contents: write
+  actions: write    # re-run, enable and dispatch this repository's own workflows
+  contents: write   # commit status/health.json and .github/keepalive.md
 
 concurrency:
   group: self-check-${{ github.event.schedule || 'manual' }}
@@ -58,8 +56,6 @@ jobs:
         run: |
           set -Eeuo pipefail
           status=0
-          # A repository that has never written a status file has no folder yet.
-          mkdir -p "$(dirname "$SELF_CHECK_STATUS")" "$(dirname "$SELF_CHECK_STATE")"
           python3 .github/self-check/self_check.py run \
             --repo "${{ github.repository }}" \
             --root . \
