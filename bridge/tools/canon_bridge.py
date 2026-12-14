@@ -14,6 +14,7 @@ import hashlib
 import json
 import os
 import re
+import subprocess
 import sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path, PurePosixPath
@@ -227,9 +228,49 @@ def _resolve_source(record: dict, ledger_path: Path) -> Path | None:
     return None
 
 
+def _git_blob(ref: str, repo_path: str) -> bytes:
+    """Read one file from a commit, so the check does not use the working tree."""
+    done = subprocess.run(
+        ["git", "cat-file", "blob", f"{ref}:{repo_path}"],
+        capture_output=True,
+    )
+    if done.returncode != 0:
+        raise Refused(f"{repo_path} is missing at {ref}")
+    return done.stdout
+
+
+def _ledger_in_ref(ref: str, value: str) -> dict:
+    """Read the ledger from a commit, so the check does not use the disk."""
+    path = Path(value)
+    if path.is_absolute():
+        try:
+            value = path.relative_to(Path.cwd()).as_posix()
+        except ValueError as exc:
+            raise Refused("with --ref, --ledger must be inside the current directory") from exc
+    return json.loads(_git_blob(ref, value).decode("utf-8"))
+
+
+def _content_problem(artifact_id: str, edition: dict, ref: str | None, ledger_path: Path) -> str | None:
+    """Return a problem text, or None when the recorded file still matches."""
+    if ref is not None:
+        try:
+            current = _sha256_bytes(_git_blob(ref, edition["uri"]))
+        except Refused as exc:
+            return f"{artifact_id}: {exc}"
+    else:
+        source = _resolve_source(edition, ledger_path)
+        if source is None:
+            return f"{artifact_id}: file missing: {edition['file']}"
+        current = sha256_file(source)
+    if current != edition["content_hash"]:
+        return f"{artifact_id}: file hash changed since revision {edition['revision']}"
+    return None
+
+
 def cmd_verify(args) -> int:
     path = Path(args.ledger)
-    ledger = load_ledger(path)
+    ref = args.ref
+    ledger = _ledger_in_ref(ref, args.ledger) if ref is not None else load_ledger(path)
     problems: list[str] = []
     if ledger.get("project") != PROJECT:
         problems.append("project is not BOOK-VACUA")
@@ -245,11 +286,9 @@ def cmd_verify(args) -> int:
             if i > 1 and edition.get("parent_hash") != editions[i - 2]["content_hash"]:
                 problems.append(f"{artifact_id}: revision {i} parent hash does not match")
         latest = editions[-1]
-        source = _resolve_source(latest, path)
-        if source is None:
-            problems.append(f"{artifact_id}: file missing: {latest['file']}")
-        elif sha256_file(source) != latest["content_hash"]:
-            problems.append(f"{artifact_id}: file hash changed since revision {latest['revision']}")
+        problem = _content_problem(artifact_id, latest, ref, path)
+        if problem:
+            problems.append(problem)
 
         open_grants = [g for g in artifact.get("grants", []) if g.get("open")]
         if latest.get("status") == "RETIRED" and open_grants:
@@ -265,7 +304,8 @@ def cmd_verify(args) -> int:
         for problem in problems:
             print(f"FAIL {problem}", file=sys.stderr)
         return 1
-    print("OK: hashes, hash chain, editions and grants agree")
+    where = f" at {ref}" if ref is not None else ""
+    print(f"OK: hashes, hash chain, editions and grants agree{where}")
     return 0
 
 
@@ -316,6 +356,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.set_defaults(func=cmd_burn)
 
     p = sub.add_parser("verify", help="re-hash files and check the ledger")
+    p.add_argument("--ref", help="check the ledger and the files at this commit, not on disk")
     p.set_defaults(func=cmd_verify)
 
     p = sub.add_parser("status", help="print a short ledger summary")
