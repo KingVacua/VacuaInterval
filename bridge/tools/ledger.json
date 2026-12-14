@@ -55,6 +55,34 @@
         }
       ],
       "grants": []
+    },
+    "scenes-index": {
+      "editions": [
+        {
+          "content_hash": "0xede0d0d0c45c3e3faf1a27e49331e848c07aa51a1de1fcfd9ba0760bb51399af",
+          "file": "contexts/BOOK-VACUA/scenes/README.md",
+          "parent_hash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "recorded_at": "2026-12-14T04:06:19+00:00",
+          "revision": 1,
+          "status": "OPEN",
+          "uri": "contexts/BOOK-VACUA/scenes/README.md"
+        }
+      ],
+      "grants": []
+    },
+    "vacua-precapture-work-handoff": {
+      "editions": [
+        {
+          "content_hash": "0x843b9b551c1e41f1ffb6e447df57321b10d884c2e472b2ceaae8bfb0cd63ed53",
+          "file": "contexts/BOOK-VACUA/scenes/VACUA-PRECAPTURE-WORK-HANDOFF.md",
+          "parent_hash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "recorded_at": "2026-12-14T04:06:19+00:00",
+          "revision": 1,
+          "status": "OPEN",
+          "uri": "contexts/BOOK-VACUA/scenes/VACUA-PRECAPTURE-WORK-HANDOFF.md"
+        }
+      ],
+      "grants": []
     }
   },
   "project": "BOOK-VACUA",
