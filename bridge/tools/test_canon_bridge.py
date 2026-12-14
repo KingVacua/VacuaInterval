@@ -3,12 +3,16 @@
 import io
 import json
 import os
+import shutil
+import subprocess
 import tempfile
 import unittest
 from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 
 import canon_bridge as cb
+
+REPO_ROOT = Path(cb.__file__).resolve().parent.parent.parent
 
 
 class Base(unittest.TestCase):
@@ -169,6 +173,102 @@ class TestVerify(Base):
         with self.assertRaises(SystemExit) as raised:
             cb.main(["--ledger", str(self.ledger), "promote", "--artifact", "scene-01"])
         self.assertEqual(raised.exception.code, 2)
+
+
+SCENE_PATH = "contexts/BOOK-VACUA/scenes/index.md"
+
+
+@unittest.skipUnless(shutil.which("git"), "git is not installed")
+class TestPrePushHook(unittest.TestCase):
+    """The local gate must read the refs on stdin and check those commits."""
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self._tmp.name)
+        self.repo = self.root / "repo"
+        (self.repo / "bridge" / "tools").mkdir(parents=True)
+        (self.repo / ".githooks").mkdir()
+        shutil.copy2(Path(cb.__file__), self.repo / "bridge" / "tools" / "canon_bridge.py")
+        shutil.copy2(REPO_ROOT / "bridge" / "tools" / "pre_push_canon.sh",
+                     self.repo / "bridge" / "tools" / "pre_push_canon.sh")
+
+        self.scene = self.repo / SCENE_PATH
+        self.scene.parent.mkdir(parents=True)
+        self.scene.write_text("scene one\n", encoding="utf-8")
+        self.ledger = self.repo / "bridge" / "tools" / "ledger.json"
+        code = cb.main(["--ledger", str(self.ledger), "lock", "--artifact", "scenes-index",
+                        "--file", str(self.scene), "--repo-path", SCENE_PATH])
+        self.assertEqual(code, 0)
+
+        self.env = {k: v for k, v in os.environ.items()
+                    if k not in ("GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE")}
+        self.env.update({
+            "GIT_AUTHOR_NAME": "Test", "GIT_AUTHOR_EMAIL": "test@example.com",
+            "GIT_COMMITTER_NAME": "Test", "GIT_COMMITTER_EMAIL": "test@example.com",
+            "GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_SYSTEM": os.devnull,
+        })
+        self.git("init", "-q")
+        self.git("add", "-A")
+        self.git("commit", "-q", "-m", "record the scene")
+
+    def tearDown(self):
+        self._tmp.cleanup()
+
+    def git(self, *args):
+        done = subprocess.run(["git", *args], cwd=self.repo,
+                              capture_output=True, text=True, env=self.env)
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        return done.stdout.strip()
+
+    def head(self):
+        return self.git("rev-parse", "HEAD")
+
+    def hook(self, stdin=""):
+        return subprocess.run(["sh", "bridge/tools/pre_push_canon.sh"], cwd=self.repo, input=stdin,
+                              capture_output=True, text=True, env=self.env)
+
+    def push_line(self, sha):
+        return f"refs/heads/main {sha} refs/heads/main {'0' * 40}\n"
+
+    def test_clean_commit_passes(self):
+        done = self.hook(self.push_line(self.head()))
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        self.assertIn("OK:", done.stdout)
+        self.assertIn(self.head(), done.stdout)
+
+    def test_reads_the_commit_not_the_disk(self):
+        self.scene.write_text("scene one, edited, not committed\n", encoding="utf-8")
+        done = self.hook(self.push_line(self.head()))
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+
+    def test_changed_scene_in_the_commit_stops_the_push(self):
+        self.scene.write_text("scene one, edited\n", encoding="utf-8")
+        self.git("add", "-A")
+        self.git("commit", "-q", "-m", "edit the scene")
+        sha = self.head()
+        self.scene.write_text("scene one\n", encoding="utf-8")  # disk looks clean
+        done = self.hook(self.push_line(sha))
+        self.assertEqual(done.returncode, 1, done.stdout + done.stderr)
+        self.assertIn("file hash changed", done.stderr)
+        self.assertIn("push stopped", done.stderr)
+        self.assertIn(sha, done.stderr)
+
+    def test_ledger_removed_in_the_commit_stops_the_push(self):
+        self.ledger.unlink()
+        self.git("add", "-A")
+        self.git("commit", "-q", "-m", "drop the ledger")
+        done = self.hook(self.push_line(self.head()))
+        self.assertEqual(done.returncode, 1, done.stdout + done.stderr)
+        self.assertIn("missing at", done.stderr)
+
+    def test_deleted_ref_is_skipped(self):
+        done = self.hook(f"(delete) {'0' * 40} refs/heads/old {self.head()}\n")
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+
+    def test_without_stdin_it_checks_head(self):
+        done = self.hook("")
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        self.assertIn("OK:", done.stdout)
 
 
 if __name__ == "__main__":
