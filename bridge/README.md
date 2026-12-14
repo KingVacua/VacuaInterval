@@ -102,7 +102,7 @@ Additional operational assumptions:
 | Check | Result |
 |---|---|
 | `forge test` | 54 / 54 pass: 26 token-bridge tests, 27 canon-bridge tests and 1 invariant suite. Each campaign runs 512 sequences of 50 calls (25,600 calls, 0 reverts) |
-| `python3 -m unittest discover -s tools -p "test_*.py"` | 21 / 21 pass (canon ledger tool and the pre-push canon gate) |
+| `python3 -m unittest discover -s tools -p "test_*.py"` | 38 / 38 pass (canon ledger tool, state-drift tool and the pre-push canon gate) |
 | Slither (`--exclude-informational`, lib/test filtered) | 6 low/benign findings, reviewed: strict `== 0` guard (intended), timestamp use in rate limit (intended), reentrancy-benign into the bridge's own immutable token while `nonReentrant` is held |
 
 Covered attacks: replay, below-threshold, duplicate signer, non-validator, removed validator,
