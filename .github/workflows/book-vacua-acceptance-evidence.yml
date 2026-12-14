@@ -6,7 +6,7 @@ on:
   # Poll trusted main-branch metadata instead of a privileged completion trigger.
   # Four collection runs per day; scheduled runs never dispatch new tests.
   schedule:
-    - cron: '29 */6 * * *'
+    - cron: '23 */6 * * *'
   workflow_dispatch:
     inputs:
       dispatch_tests:
