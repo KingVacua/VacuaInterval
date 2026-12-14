@@ -20,4 +20,5 @@ jobs:
           persist-credentials: false
 
       - name: Run hosted-gate tests
-        run: python3 -m unittest discover -s ops/hosted-gate/tests -v
+        working-directory: ops/hosted-gate
+        run: python3 -m unittest discover -s tests -t . -v

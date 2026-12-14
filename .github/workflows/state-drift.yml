@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['ops/SYSTEM-STATE.md', 'bridge/tools/state_drift.py', '.github/workflows/state-drift.yml']
+    paths: ['ops/SYSTEM-STATE.md', 'bridge/tools/state_drift.py', 'bridge/tools/test_state_drift.py', '.github/workflows/state-drift.yml']
 permissions:
   contents: read
 concurrency:
