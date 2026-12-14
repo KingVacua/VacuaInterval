@@ -7,7 +7,7 @@ permissions:
   contents: read
 concurrency:
   group: book-vacua-freshness-diagnostics-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 jobs:
   diagnose:
     if: github.repository == 'KingVacua/VacuaInterval' && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'book-vacua/bridge-readonly-status-fix'
