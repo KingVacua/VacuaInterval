@@ -29,7 +29,7 @@ Alerts include build failure/cancellation/timeout, stuck queued/running runs old
 The adaptive workflow schedules every 15 minutes; GitHub may delay/drop scheduled events. Keep this worker outside Actions for genuine independent polling. Store status/db privately; do not expose status via an unauthenticated web host. Back up/restore the state disk, rotate credentials, monitor disk usage, enforce single-instance placement and require protected checks/independent review before changing automation. Do not automatically modify code from failed log text. Use reviewed exact-write repairs, then retest.
 
 ## Acceptance gates
-1. Run the regression suite; the added CI rejects zero/fewer-than-19 discovered monitor tests.
+1. Run the regression suite; the added CI rejects zero/fewer-than-31 discovered monitor tests.
 2. Configure the repository-scoped credential and approved receiver in the host secret manager.
 3. Run --once; verify latest run IDs/conclusions against GitHub and receive a signed fresh heartbeat.
 4. Test an authorized failure in a disposable workflow; verify failed job trace count, alert and no duplicate for the same run attempt.

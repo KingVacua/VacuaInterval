@@ -31,7 +31,7 @@ print(sample(w, e, seed=42))
 ```
 
 ## Tests
-`python -m unittest discover -s projects/BOOK-VACUA -p 'test_kernel.py' -v` (31 tests).
+`python -m unittest discover -s projects/BOOK-VACUA -p 'test_kernel.py' -v` (38 tests).
 
 ## Holistic pipeline (`pipeline.py`)
 Connects the kernel to the storyflow SAR system:
@@ -50,7 +50,7 @@ Stages: brief validation -> world boot -> presences -> event proposal -> review/
 -> 25-lens interdisciplinary review -> story packet -> SAR proposal (never auto-approved).
 
 ## Tests
-`test_kernel.py` (31) + `test_pipeline.py` (8) = 39 tests.
+`test_kernel.py` (38) + `test_pipeline.py` (8) = 46 tests.
 
 ## End-to-end encryption (`crypto.py`)
 AES-256-GCM with PBKDF2-HMAC-SHA256 key derivation (600k iterations).
@@ -81,7 +81,7 @@ full pipeline (world boot, presences, sampling, 25-lens review, chapter
 structure), advances world time, and encrypts everything.
 
 ## Tests
-`test_kernel.py` (31) + `test_pipeline.py` (8) + `test_crypto.py` (18) + `test_assistant.py` (11) = 68 tests.
+`test_kernel.py` (38) + `test_pipeline.py` (8) + `test_crypto.py` (27) + `test_assistant.py` (11) = 84 tests.
 
 ## Art pipeline (`art.py`)
 Produces art specs after chapter outlines, all encrypted. The legacy helper
@@ -97,7 +97,7 @@ Maintains consistent art style (ART_STYLE) and character designs
 (DEFAULT_DESIGNS) across the entire build.
 
 ## Tests
-68 + 10 art tests. See `test_production.py` for the production-loop suite (30 tests).
+84 + 10 art tests. See `test_production.py` for the production-loop suite (30 tests).
 
 ## Coverage
 
