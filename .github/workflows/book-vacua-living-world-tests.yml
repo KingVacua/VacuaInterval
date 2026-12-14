@@ -44,7 +44,7 @@ jobs:
           python-version: '3.13'
       - name: Measure real coverage and hold the floor
         run: |
-          python -m pip install --quiet 'coverage>=7.6,<8' -r projects/BOOK-VACUA/world/requirements.txt
+          python -m pip install --quiet 'coverage==7.18.0' -r projects/BOOK-VACUA/world/requirements.txt
           cd projects/BOOK-VACUA
           python -m coverage run --source=world -m unittest discover -s world -p 'test_*.py' -t .
           python world/coverage_gate.py --total "$(python -m coverage report --omit='world/test_*' --format=total)"
