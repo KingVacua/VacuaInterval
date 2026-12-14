@@ -1,7 +1,7 @@
 name: Database hygiene audit
 on:
   schedule:
-    - cron: '17 3 * * *'
+    - cron: '57 3 * * *'
   workflow_dispatch:
 permissions:
   contents: read
