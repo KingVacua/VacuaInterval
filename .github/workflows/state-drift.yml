@@ -20,10 +20,29 @@ jobs:
           persist-credentials: false
       - name: Test the check itself
         run: python3 -m unittest discover -s bridge/tools -p 'test_state_drift.py' -v
-      - name: Compare ops/SYSTEM-STATE.md with the Notion page
+      - name: Notice if Notion is off
+        id: notion
         env:
           NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
         run: |
           set -Eeuo pipefail
-          [[ -n "${NOTION_TOKEN:-}" ]] || { echo '::error::NOTION_TOKEN is not set. Add the repository secret NOTION_TOKEN.'; exit 1; }
+          if [ -n "${NOTION_TOKEN:-}" ]; then
+            echo "on=true" >> "$GITHUB_OUTPUT"
+            echo "Notion is on: the compare step runs."
+          else
+            echo "on=false" >> "$GITHUB_OUTPUT"
+            echo "NOTION publishing is off: NOTION_TOKEN is not set"
+            echo "::notice title=Notion off::NOTION publishing is off: NOTION_TOKEN is not set"
+            {
+              echo 'NOTION publishing is off: NOTION_TOKEN is not set.'
+              echo ''
+              echo 'The file check above still ran. Add the repository secret `NOTION_TOKEN` and this step turns the compare on by itself: one Notion integration with access to the page.'
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Compare ops/SYSTEM-STATE.md with the Notion page
+        if: steps.notion.outputs.on == 'true'
+        env:
+          NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
+        run: |
+          set -Eeuo pipefail
           python3 bridge/tools/state_drift.py
