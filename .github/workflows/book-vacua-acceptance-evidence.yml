@@ -6,7 +6,7 @@ on:
   # Poll trusted main-branch metadata instead of a privileged completion trigger.
   # Four collection runs per day; scheduled runs never dispatch new tests.
   schedule:
-    - cron: '23 */6 * * *'
+    - cron: '29 */6 * * *'
   workflow_dispatch:
     inputs:
       dispatch_tests:
@@ -27,7 +27,7 @@ jobs:
       contents: read
       actions: write
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
@@ -54,7 +54,7 @@ jobs:
       actions: read
       issues: write
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
