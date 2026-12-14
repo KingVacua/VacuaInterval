@@ -1,4 +1,4 @@
-# System state
+# VacuaInterval system state
 
 Shared truth for GitHub, Render and any assistant. If a service disagrees with
 this page, this page wins.
