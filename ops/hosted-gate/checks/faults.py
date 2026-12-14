@@ -13,8 +13,8 @@ the coordinated CI lane runs it for every workflow change.
 
 This check keeps only the two rules that no other check makes:
 
-1. ``contents: write`` outside the one reviewed writer.
-2. ``git push`` outside that same writer.
+1. ``contents: write`` outside the reviewed writers.
+2. ``git push`` outside the reviewed writers.
 
     python ops/hosted-gate/checks/faults.py
 """
@@ -26,7 +26,13 @@ from typing import List
 
 ROOT = Path(__file__).resolve().parents[3]
 FLOWS = ROOT / ".github" / "workflows"
-WRITERS = {"book-vacua-approved-repair.yml"}  # reviewed: it only edits its own plan branch
+WRITERS = {
+    # It only edits its own plan branch.
+    "book-vacua-approved-repair.yml",
+    # It commits its own status/health.json and its own keepalive line to main,
+    # with its own token. It touches no other file and no other repository.
+    "self-check.yml",
+}
 WRITE_SCOPE = re.compile(r"^\s+([a-z-]+):\s*write\s*$", re.M)
 
 
