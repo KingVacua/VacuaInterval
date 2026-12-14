@@ -24,6 +24,9 @@ this page, this page wins.
 - Recording rule: one change, one commit, and that commit updates this page.
   One writer per file. Hashes and text live in the repository, so GitHub, chat
   sessions and parallel runs read the same page.
+- Mirror in Notion: "VacuaInterval system state", at
+  https://app.notion.com/p/VacuaInterval-system-state-436793225307818497decce966656913
+  It holds this same text. If the two disagree, this page wins.
 
 Details: `ops/hosted-gate/RUNBOOK.md`, `ops/hosted-gate/render.yaml`,
 `bridge/CANON-BRIDGE.md`.
