@@ -287,17 +287,25 @@ def _stored_source(source: Path, root: Path) -> str:
         return ""
 
 
-def _inside(root: Path, value: str) -> Path | None:
+def _inside(root: Path, value: str, prefix_required: bool = True) -> Path | None:
     """Join a repository path onto the root, and refuse anything that leaves it.
 
-    An unusable path returns None: the caller reports it as a missing or invalid
-    file. A ledger whose recorded `uri` is illegal is refused earlier, when the
-    ledger shape is checked.
+    The `uri` of an edition must also start with an allowed prefix. The legacy
+    `file` field was recorded relative to the ledger directory, so it only has to
+    stay inside the root. An unusable path returns None: the caller reports it as
+    a missing file. A ledger whose recorded `uri` is illegal is refused earlier,
+    when the ledger shape is checked.
     """
-    try:
-        relative = check_repo_path(value)
-    except Refused:
-        return None
+    if prefix_required:
+        try:
+            relative = check_repo_path(value)
+        except Refused:
+            return None
+    else:
+        relative = PurePosixPath(value)
+        if relative.is_absolute() or ".." in relative.parts or not relative.parts:
+            return None
+        relative = relative.as_posix()
     candidate = (root / relative).resolve()
     try:
         candidate.relative_to(root)
@@ -307,14 +315,21 @@ def _inside(root: Path, value: str) -> Path | None:
 
 
 def _resolve_source(record: dict, root: Path) -> Path | None:
-    """Find the recorded file inside the root. No parent directory is searched."""
-    candidate = _inside(root, str(record.get("uri", "")))
-    if candidate is not None and candidate.is_file():
-        return candidate
+    """Find the recorded file by its repository path, then by the stored path.
+
+    The repository path is tried under the root and under the current directory,
+    so a ledger kept outside the checkout still finds the working tree. No parent
+    directory of either base is searched.
+    """
+    bases = [root, Path.cwd().resolve()]
+    for base in dict.fromkeys(bases):
+        candidate = _inside(base, str(record.get("uri", "")))
+        if candidate is not None and candidate.is_file():
+            return candidate
     stored = record.get("file") or ""
     if not stored:
         return None
-    legacy = _inside(root, stored)
+    legacy = _inside(root, stored, prefix_required=False)
     if legacy is not None and legacy.is_file():
         return legacy
     return None
@@ -490,6 +505,10 @@ def build_parser() -> argparse.ArgumentParser:
     p.set_defaults(func=cmd_status)
 
     return parser
+
+
+if __name__ == "__main__":
+    pass
 
 
 def main(argv: list[str] | None = None) -> int:
