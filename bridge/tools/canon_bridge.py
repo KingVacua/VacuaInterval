@@ -49,14 +49,61 @@ def sha256_file(path: Path) -> str:
     return _sha256_bytes(path.read_bytes())
 
 
-def load_ledger(path: Path, project: str = PROJECT) -> dict:
+def load_ledger(path: Path, project: str = PROJECT, require: bool = False) -> dict:
+    """Read the ledger. A missing file is an empty ledger only when not required."""
     if not path.exists():
+        if require:
+            raise Refused(f"ledger not found: {path}")
         return {"version": 1, "project": project, "artifacts": {}}
-    data = json.loads(path.read_text(encoding="utf-8"))
+    if not path.is_file():
+        raise Refused(f"ledger is not a file: {path}")
+    try:
+        text = path.read_text(encoding="utf-8")
+    except OSError as exc:
+        raise Refused(f"ledger cannot be read: {exc.strerror or exc}") from exc
+    try:
+        data = json.loads(text)
+    except json.JSONDecodeError as exc:
+        raise Refused(f"ledger is not valid JSON: line {exc.lineno} column {exc.colno}") from exc
+    _check_ledger_shape(data, project)
+    return data
+
+
+def _check_ledger_shape(data: object, project: str = PROJECT) -> None:
+    """Refuse a ledger that does not have the documented shape."""
+    if not isinstance(data, dict):
+        raise Refused("ledger must be a JSON object")
     if data.get("project") != project:
         raise Refused(f"ledger project is {data.get('project')!r}, not {project!r}")
-    data.setdefault("artifacts", {})
-    return data
+    artifacts = data.setdefault("artifacts", {})
+    if not isinstance(artifacts, dict):
+        raise Refused("ledger 'artifacts' must be a JSON object")
+    for artifact_id, artifact in artifacts.items():
+        check_artifact(str(artifact_id))
+        if not isinstance(artifact, dict):
+            raise Refused(f"{artifact_id}: artifact must be a JSON object")
+        editions = artifact.setdefault("editions", [])
+        grants = artifact.setdefault("grants", [])
+        if not isinstance(editions, list) or not isinstance(grants, list):
+            raise Refused(f"{artifact_id}: 'editions' and 'grants' must be lists")
+        for edition in editions:
+            if not isinstance(edition, dict):
+                raise Refused(f"{artifact_id}: edition must be a JSON object")
+            if not HASH_RE.match(str(edition.get("content_hash", ""))):
+                raise Refused(f"{artifact_id}: edition content hash is not a 32-byte hash")
+            revision = edition.get("revision")
+            if not isinstance(revision, int) or isinstance(revision, bool):
+                raise Refused(f"{artifact_id}: edition revision must be an integer")
+            if not isinstance(edition.get("uri"), str) or not edition["uri"]:
+                raise Refused(f"{artifact_id}: edition has no repository path")
+            check_repo_path(edition["uri"])
+        for grant in grants:
+            if not isinstance(grant, dict):
+                raise Refused(f"{artifact_id}: grant must be a JSON object")
+            if not HASH_RE.match(str(grant.get("grant_id", ""))):
+                raise Refused(f"{artifact_id}: grant id is not a 32-byte hash")
+            if not HASH_RE.match(str(grant.get("content_hash", ""))):
+                raise Refused(f"{artifact_id}: grant content hash is not a 32-byte hash")
 
 
 def save_ledger(path: Path, data: dict) -> None:
@@ -144,7 +191,7 @@ def cmd_lock(args) -> int:
         "parent_hash": parent,
         "status": "OPEN",
         "uri": repo_path,
-        "file": str(source),
+        "file": _stored_source(source, _repo_root(path)),
         "recorded_at": _now(),
     }
     artifact["editions"].append(record)
@@ -212,19 +259,55 @@ def cmd_burn(args) -> int:
     return 0
 
 
-def _resolve_source(record: dict, ledger_path: Path) -> Path | None:
-    """Find the recorded file. A checkout lives at another path, so try the repository path."""
-    stored = Path(record.get("file", ""))
-    if stored.is_file():
-        return stored
-    uri = record.get("uri")
-    if not uri:
+def _repo_root(ledger_path: Path) -> Path:
+    """The one directory that recorded repository paths are read inside.
+
+    The root is the git top level of the ledger's directory when there is one,
+    and the ledger's directory otherwise. Nothing above the root is read.
+    """
+    start = ledger_path.resolve().parent
+    try:
+        done = subprocess.run(
+            ["git", "-C", str(start), "rev-parse", "--show-toplevel"],
+            capture_output=True,
+            text=True,
+        )
+    except OSError:
+        return start
+    if done.returncode == 0 and done.stdout.strip():
+        return Path(done.stdout.strip()).resolve()
+    return start
+
+
+def _stored_source(source: Path, root: Path) -> str:
+    """Store a repository-relative path. A file outside the root is not stored."""
+    try:
+        return source.resolve().relative_to(root).as_posix()
+    except ValueError:
+        return ""
+
+
+def _inside(root: Path, value: str) -> Path | None:
+    """Join a repository path onto the root, and refuse anything that leaves it."""
+    candidate = (root / check_repo_path(value)).resolve()
+    try:
+        candidate.relative_to(root)
+    except ValueError:
         return None
-    bases = (Path.cwd(), *Path.cwd().parents, ledger_path.parent, *ledger_path.parent.parents)
-    for base in bases:
-        candidate = base / uri
-        if candidate.is_file():
-            return candidate
+    return candidate
+
+
+def _resolve_source(record: dict, root: Path) -> Path | None:
+    """Find the recorded file inside the root. No parent directory is searched."""
+    candidate = _inside(root, str(record.get("uri", "")))
+    if candidate is not None and candidate.is_file():
+        return candidate
+    stored = record.get("file") or ""
+    if not stored:
+        return None
+    legacy = _inside(root, stored)
+    if legacy is not None and legacy.is_file():
+        return legacy
     return None
 
 
@@ -247,10 +330,13 @@ def _ledger_in_ref(ref: str, value: str) -> dict:
             value = path.relative_to(Path.cwd()).as_posix()
         except ValueError as exc:
             raise Refused("with --ref, --ledger must be inside the current directory") from exc
-    return json.loads(_git_blob(ref, value).decode("utf-8"))
+    try:
+        return json.loads(_git_blob(ref, value).decode("utf-8"))
+    except json.JSONDecodeError as exc:
+        raise Refused(f"ledger at {ref} is not valid JSON: line {exc.lineno}") from exc
 
 
-def _content_problem(artifact_id: str, edition: dict, ref: str | None, ledger_path: Path) -> str | None:
+def _content_problem(artifact_id: str, edition: dict, ref: str | None, root: Path) -> str | None:
     """Return a problem text, or None when the recorded file still matches."""
     if ref is not None:
         try:
@@ -258,9 +344,9 @@ def _content_problem(artifact_id: str, edition: dict, ref: str | None, ledger_pa
         except Refused as exc:
             return f"{artifact_id}: {exc}"
     else:
-        source = _resolve_source(edition, ledger_path)
+        source = _resolve_source(edition, root)
         if source is None:
-            return f"{artifact_id}: file missing: {edition['file']}"
+            return f"{artifact_id}: file missing: {edition['uri']}"
         current = sha256_file(source)
     if current != edition["content_hash"]:
         return f"{artifact_id}: file hash changed since revision {edition['revision']}"
@@ -270,33 +356,65 @@ def _content_problem(artifact_id: str, edition: dict, ref: str | None, ledger_pa
 def cmd_verify(args) -> int:
     path = Path(args.ledger)
     ref = args.ref
-    ledger = _ledger_in_ref(ref, args.ledger) if ref is not None else load_ledger(path)
+    if ref is not None:
+        ledger = _ledger_in_ref(ref, args.ledger)
+        root = Path.cwd().resolve()
+    else:
+        # A missing ledger is a failure, not an empty pass.
+        ledger = load_ledger(path, require=True)
+        root = _repo_root(path)
+    _check_ledger_shape(ledger)
     problems: list[str] = []
     if ledger.get("project") != PROJECT:
         problems.append("project is not BOOK-VACUA")
+    if not ledger["artifacts"]:
+        problems.append("ledger records no artifacts")
 
     for artifact_id, artifact in sorted(ledger["artifacts"].items()):
         editions = artifact.get("editions", [])
         if not editions:
             problems.append(f"{artifact_id}: no editions")
             continue
+        recorded_at: dict[str, int] = {}
+        newest_path: dict[str, dict] = {}
         for i, edition in enumerate(editions, start=1):
             if edition.get("revision") != i:
                 problems.append(f"{artifact_id}: revision {edition.get('revision')} at position {i}")
             if i > 1 and edition.get("parent_hash") != editions[i - 2]["content_hash"]:
                 problems.append(f"{artifact_id}: revision {i} parent hash does not match")
-        latest = editions[-1]
-        problem = _content_problem(artifact_id, latest, ref, path)
-        if problem:
-            problems.append(problem)
+            if edition["content_hash"] in recorded_at:
+                problems.append(
+                    f"{artifact_id}: revisions {recorded_at[edition['content_hash']]} and {i} "
+                    "record the same content hash"
+                )
+            recorded_at.setdefault(edition["content_hash"], i)
+            newest_path[edition["uri"]] = edition
 
+        # Re-hash every recorded path, not only the newest edition. Editions of
+        # one path share one file, so the newest edition of each path holds the
+        # hash to re-check; older ones are covered by the chain and the
+        # duplicate-hash check above.
+        for uri in sorted(newest_path):
+            problem = _content_problem(artifact_id, newest_path[uri], ref, root)
+            if problem:
+                problems.append(problem)
+
+        latest = editions[-1]
         open_grants = [g for g in artifact.get("grants", []) if g.get("open")]
         if latest.get("status") == "RETIRED" and open_grants:
             problems.append(f"{artifact_id}: retired but {len(open_grants)} grant(s) open")
         for grant in open_grants:
-            if grant["content_hash"] != latest["content_hash"]:
-                problems.append(f"{artifact_id}: grant {grant['grant_id']} has an old hash")
-            expiry = datetime.fromisoformat(grant["expiry"])
+            # A normal lock after a grant moves the artifact on to a new hash.
+            # The grant stays valid while its hash is any recorded revision.
+            if grant["content_hash"] not in recorded_at:
+                problems.append(
+                    f"{artifact_id}: grant {grant['grant_id']} has a hash that is not a recorded revision"
+                )
+            try:
+                expiry = datetime.fromisoformat(grant["expiry"])
+            except (KeyError, TypeError, ValueError):
+                problems.append(f"{artifact_id}: grant {grant['grant_id']} has no valid expiry")
+                continue
             if expiry <= datetime.now(timezone.utc):
                 problems.append(f"{artifact_id}: grant {grant['grant_id']} expired")
 
@@ -372,6 +490,10 @@ def main(argv: list[str] | None = None) -> int:
         return args.func(args)
     except Refused as exc:
         print(f"refused: {exc}", file=sys.stderr)
+        return 1
+    except (OSError, KeyError, TypeError, ValueError) as exc:
+        # Bad input must give a verdict, never a traceback.
+        print(f"refused: {type(exc).__name__}: {exc}", file=sys.stderr)
         return 1
 
 
