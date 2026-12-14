@@ -1,0 +1,26 @@
+name: BOOK-VACUA state drift
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['ops/SYSTEM-STATE.md', 'bridge/tools/state_drift.py', '.github/workflows/state-drift.yml']
+permissions:
+  contents: read
+concurrency:
+  group: book-vacua-state-drift-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  drift:
+    name: File and Notion page agree
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Test the check itself
+        run: python3 -m unittest discover -s bridge/tools -p 'test_state_drift.py' -v
+      - name: Compare ops/SYSTEM-STATE.md with the Notion page
+        env:
+          NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
+        run: python3 bridge/tools/state_drift.py

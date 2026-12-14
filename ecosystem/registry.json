@@ -39,6 +39,7 @@
     "ci-response-reusable.yml": {"kind": "reusable", "lane": "ci-response", "tier": "self-serve", "reads": ["repo"], "writes": ["artifact"], "may_call": []},
     "book-vacua-freshness-diagnostics.yml": {"kind": "entrypoint", "lane": "freshness", "tier": "auto-fix-review", "reads": ["repo"], "writes": ["pr-comment"], "may_call": [], "status": "dead: jobs only run for branch book-vacua/bridge-readonly-status-fix; retarget pending"},
     "book-vacua-canon-verify.yml": {"kind": "entrypoint", "lane": "canon", "tier": "self-serve", "reads": ["repo"], "writes": [], "may_call": []},
-    "ecosystem-lint.yml": {"kind": "entrypoint", "lane": "ecosystem", "tier": "self-serve", "reads": ["repo"], "writes": ["artifact", "job-summary"], "may_call": []}
+    "ecosystem-lint.yml": {"kind": "entrypoint", "lane": "ecosystem", "tier": "self-serve", "reads": ["repo"], "writes": ["artifact", "job-summary"], "may_call": []},
+    "state-drift.yml": {"kind": "entrypoint", "lane": "canon", "tier": "self-serve", "reads": ["repo", "notion"], "writes": [], "may_call": [], "note": "fails when ops/SYSTEM-STATE.md and its Notion page disagree; needs the NOTION_TOKEN secret"}
   }
 }
