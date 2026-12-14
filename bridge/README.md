@@ -102,7 +102,7 @@ Additional operational assumptions:
 | Check | Result |
 |---|---|
 | `forge test` | 54 / 54 pass: 26 token-bridge tests, 27 canon-bridge tests and 1 invariant suite. Each campaign runs 512 sequences of 50 calls (25,600 calls, 0 reverts) |
-| `python3 -m unittest discover -s tools -p "test_*.py"` | 15 / 15 pass (canon ledger tool) |
+| `python3 -m unittest discover -s tools -p "test_*.py"` | 21 / 21 pass (canon ledger tool and the pre-push canon gate) |
 | Slither (`--exclude-informational`, lib/test filtered) | 6 low/benign findings, reviewed: strict `== 0` guard (intended), timestamp use in rate limit (intended), reentrancy-benign into the bridge's own immutable token while `nonReentrant` is held |
 
 Covered attacks: replay, below-threshold, duplicate signer, non-validator, removed validator,
@@ -158,6 +158,32 @@ python3 tools/canon_bridge.py verify
 The tool records hashes and grants. It has no `promote` command. Only the sovereign key can call
 `promote()`, `unlock()` or `retire()` on chain. The ledger (`tools/ledger.json` by default) is
 local working data, not canon.
+
+### Local pre-push check
+
+The canon check runs in two places. The GitHub workflow needs Actions minutes. The local hook does
+not. `bridge/tools/pre_push_canon.sh` reads the refs on stdin, then runs
+`bridge/tools/canon_bridge.py verify --ref <commit>` for each commit about to be sent. It stops the
+push when the ledger and the files disagree at that commit. It does not read the working tree, so an
+uncommitted edit does not stop a push, and a committed edit stops it even if the disk looks clean.
+
+`hooks/pre-push-chain.sh` runs the audit gates and then the canon gate. Install it once in a clone:
+
+```bash
+cp hooks/pre-push-chain.sh .git/hooks/pre-push
+chmod +x .git/hooks/pre-push
+bash hooks/pre-push-chain.sh --check   # the same gates now, with no push
+```
+
+Run the canon check alone:
+
+```bash
+echo | bridge/tools/pre_push_canon.sh                    # checks HEAD
+python3 bridge/tools/canon_bridge.py verify --ref HEAD   # the same check, on its own
+```
+
+A commit with no `bridge/tools/ledger.json` fails the check. This stops a push that removes the
+ledger to hide a change. To skip the hook on purpose, use `git push --no-verify`.
 
 ## Pre-deployment checklist
 
