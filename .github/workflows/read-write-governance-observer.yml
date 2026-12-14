@@ -3,7 +3,7 @@ name: Read-Write Governance Observer
 on:
   workflow_dispatch:
   schedule:
-    - cron: '11,26,41,56 * * * *'
+    - cron: '9,24,39,54 * * * *'
 
 permissions: {}
 

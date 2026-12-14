@@ -18,7 +18,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
@@ -35,11 +35,11 @@ jobs:
         run: |
           set -Eeuo pipefail
           [[ -n "${AUDIT_URL:-}" && -n "${AUDIT_DB:-}" ]] || {
-            echo '::error::Audit secret or database-name variable is unavailable.'
+            echo '::error::Missing secret or variable: set DB_HYGIENE_AUDIT_DATABASE_URL (repository secret) and DB_HYGIENE_DATABASE (repository variable).'
             exit 1
           }
           echo 'Effective configuration present; scope and connectivity are not proven.' >> "$GITHUB_STEP_SUMMARY"
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         if: always()
         with:
           name: hygiene-setup-readiness-${{ github.run_id }}-${{ github.run_attempt }}
