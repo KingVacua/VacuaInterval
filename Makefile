@@ -1,14 +1,18 @@
-# Test entry point for gate 5 of hooks/pre-push-audit.sh: the gate runs `make test`.
-# The suites live in nested tests/ folders, so each one runs from its own folder,
-# because the tests import modules relative to it.
+# Gate 5 of hooks/pre-push-audit.sh runs `make test`.
 #
-# The PostgreSQL suite in projects/BOOK-VACUA/ci_reporting/system_hygiene/tests
-# needs pytest and a live database, so database-hygiene-ci.yml runs that one.
+# Every tests/ folder runs with unittest, from its parent folder, because the
+# tests import modules relative to it. The skip needs pytest and a live
+# PostgreSQL database; database-hygiene-ci.yml runs that one.
 
 PYTHON ?= python3
+SKIP   := projects/BOOK-VACUA/ci_reporting/system_hygiene
 
 .PHONY: test
 test:
-	cd ops/hosted-gate && $(PYTHON) -m unittest discover -s tests -p 'test_*.py'
-	$(PYTHON) -m unittest discover -s ops/ci-response/tests -p 'test_*.py'
-	$(PYTHON) -m unittest discover -s projects/BOOK-VACUA/reconciliation/tests -p 'test_*.py'
+	@set -e; \
+	for d in $$(find . -type d -name tests -not -path "./.git/*" -not -path "./.venv/*" \
+	              -not -path "*/node_modules/*" | sed "s|^\./||; s|/tests$$||"); do \
+	  [ -n "$$d" ] || d=.; \
+	  case " $(SKIP) " in *" $$d "*) echo "make test: skip $$d (needs pytest and PostgreSQL)"; continue ;; esac; \
+	  ( cd "$$d" && $(PYTHON) -m unittest discover -s tests ); \
+	done
