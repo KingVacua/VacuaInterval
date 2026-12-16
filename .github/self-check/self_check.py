@@ -233,7 +233,7 @@ class Client:
                 if method == "GET":
                     return None
                 raise NotFound("HTTP 404 on %s %s" % (method, path)) from error
-            raise RuntimeError("HTTP %s on %s %s" % (error.code, method, path)) from error if False else RuntimeError("HTTP %d on %s %s" % (error.code, method, path)) from error
+            raise RuntimeError("HTTP %d on %s %s" % (error.code, method, path)) from error
 
     def get(self, path):
         return self.request(path)
