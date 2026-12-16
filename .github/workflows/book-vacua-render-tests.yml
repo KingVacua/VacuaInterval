@@ -1,3 +1,5 @@
+# Purpose: Run BOOK-VACUA render deployment regression tests.
+# State: live
 name: BOOK-VACUA Render deployment regression
 on:
   workflow_dispatch:

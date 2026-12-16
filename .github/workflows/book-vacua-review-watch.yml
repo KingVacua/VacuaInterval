@@ -1,3 +1,5 @@
+# Purpose: Check BOOK-VACUA adaptive review freshness.
+# State: live
 name: BOOK-VACUA adaptive review freshness
 on:
   workflow_call:

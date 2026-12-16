@@ -1,3 +1,5 @@
+# Purpose: Collect BOOK-VACUA acceptance evidence.
+# State: live
 name: BOOK-VACUA acceptance evidence
 on:
   push:

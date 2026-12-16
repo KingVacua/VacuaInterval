@@ -1,3 +1,5 @@
+# Purpose: Run BOOK-VACUA Living World tests and the coverage ratchet.
+# State: live
 name: BOOK-VACUA Living World Tests
 on:
   pull_request:

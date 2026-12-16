@@ -1,3 +1,5 @@
+# Purpose: Run hosted gate tests.
+# State: live
 name: hosted gate tests
 
 on:

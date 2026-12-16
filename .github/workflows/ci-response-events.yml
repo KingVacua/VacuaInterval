@@ -1,3 +1,6 @@
+# Purpose: Report CI incidents when polling is enabled.
+# State: gated
+# Gate: vars.CI_POLLING_ENABLED
 name: CI incident reporting
 on:
   schedule:

@@ -1,3 +1,6 @@
+# Purpose: Run the database hygiene audit when enabled.
+# State: gated
+# Gate: vars.DB_HYGIENE_AUDIT_ENABLED
 name: Database hygiene audit
 on:
   schedule:

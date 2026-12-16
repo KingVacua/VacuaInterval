@@ -1,3 +1,5 @@
+# Purpose: Observe Apollyon state on a schedule.
+# State: live
 name: Apollyon read-only observer
 on:
   schedule:

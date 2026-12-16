@@ -1,3 +1,5 @@
+# Purpose: Run database hygiene CI tests.
+# State: live
 name: Database hygiene CI
 on:
   pull_request:

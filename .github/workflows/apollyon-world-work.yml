@@ -1,3 +1,5 @@
+# Purpose: Run the Apollyon OPEN world writing batch on a schedule.
+# State: live
 name: Apollyon OPEN world writing batch
 on:
   schedule:
