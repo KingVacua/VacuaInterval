@@ -1,5 +1,13 @@
 name: BOOK-VACUA apply approved repair
 on:
+  push:
+    paths:
+      - 'projects/BOOK-VACUA/reconciliation/**'
+      - '.github/workflows/book-vacua-approved-repair.yml'
+  pull_request:
+    paths:
+      - 'projects/BOOK-VACUA/reconciliation/**'
+      - '.github/workflows/book-vacua-approved-repair.yml'
   workflow_dispatch:
     inputs:
       repair_plan:
@@ -16,7 +24,21 @@ concurrency:
   group: book-vacua-approved-repair
   cancel-in-progress: false
 jobs:
+  checks:
+    name: Approved repair tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Test installed structural gate
+        run: python3 projects/BOOK-VACUA/reconciliation/document_checks.py --self-test
+      - name: Test approved repair boundaries
+        run: python3 -m unittest discover -s projects/BOOK-VACUA/reconciliation/tests -v
   apply:
+    needs: checks
     if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.actor_id == '331126179' && github.run_attempt == 1
     runs-on: ubuntu-24.04
     timeout-minutes: 10
@@ -28,10 +50,6 @@ jobs:
           ref: ${{ github.sha }}
           fetch-depth: 0
           persist-credentials: false
-      - name: Test installed structural gate
-        run: python3 projects/BOOK-VACUA/reconciliation/document_checks.py --self-test
-      - name: Test approved repair boundaries
-        run: python3 -m unittest discover -s projects/BOOK-VACUA/reconciliation/tests -v
       - name: Apply approved content with bounded recovery
         env:
           REPAIR_TOKEN: ${{ github.token }}

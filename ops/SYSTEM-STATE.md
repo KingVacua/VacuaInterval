@@ -5,7 +5,6 @@ this page, this page wins.
 
 - GitHub Actions: every workflow on `ubuntu-24.04`, every workflow in
   `ecosystem/registry.json`.
-- One manual probe on a self-hosted runner: `self-hosted-probe.yml`.
 - Render free plan runs seven gate commands and writes `vacua/hosted-gate`.
   A commit without the world package reads `5 command(s) passed, 2 skipped`.
 - Checks: ecosystem lint (enforce), security audit (HIGH fails), paths, faults,
