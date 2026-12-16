@@ -60,12 +60,12 @@ jobs:
         run: |
           set -Eeuo pipefail
           python3 .github/self-check/heal_missed_schedules.py \
-            --repo "${{ github.repository }}" \
+            --repo "$GITHUB_REPOSITORY" \
             --root . \
             --state "$SELF_CHECK_STATE" \
-            --event "${{ github.event_name }}" \
-            --self-workflow "${{ github.workflow_ref }}" \
-            --self-name "${{ github.workflow }}"
+            --event "$GITHUB_EVENT_NAME" \
+            --self-workflow "$GITHUB_WORKFLOW_REF" \
+            --self-name "$GITHUB_WORKFLOW"
 
       - name: Re-run, enable or dispatch this repository's own workflows
         env:
@@ -107,7 +107,7 @@ jobs:
           if git push --quiet origin HEAD:main; then
             echo "Status pushed."
           else
-            # Main moved while this job ran. Re-sync with main, keep this run's
+            # Main moved while this job ran. Re-sync with origin/main, keep this run's
             # status files, and try once more.
             echo "Push rejected; re-syncing with origin/main and retrying once."
             cp -a status "$RUNNER_TEMP/status"
