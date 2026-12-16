@@ -1,3 +1,5 @@
+# Purpose: Run BOOK-VACUA MCP bridge tests.
+# State: live
 name: BOOK-VACUA MCP bridge tests
 on:
   workflow_dispatch:

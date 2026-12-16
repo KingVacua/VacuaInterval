@@ -1,3 +1,5 @@
+# Purpose: Run coordinated BOOK-VACUA Storyflow tests.
+# State: live
 name: BOOK-VACUA coordinated CI
 on:
   push:

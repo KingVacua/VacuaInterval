@@ -1,3 +1,5 @@
+# Purpose: Validate BOOK-VACUA round-trip records.
+# State: live
 name: BOOK-VACUA round-trip record validation
 on:
   workflow_dispatch:

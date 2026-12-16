@@ -1,3 +1,6 @@
+# Purpose: Check hygiene setup readiness when enabled.
+# State: gated
+# Gate: vars.HYGIENE_SETUP_ENABLED
 name: Hygiene setup readiness
 on:
   workflow_dispatch:

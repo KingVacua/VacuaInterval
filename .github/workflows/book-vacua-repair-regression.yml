@@ -1,3 +1,5 @@
+# Purpose: Run BOOK-VACUA repair regression tests.
+# State: live
 name: BOOK-VACUA repair regression
 on:
   push:

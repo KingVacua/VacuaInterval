@@ -1,3 +1,5 @@
+# Purpose: Apply an approved BOOK-VACUA repair after checks.
+# State: live
 name: BOOK-VACUA apply approved repair
 on:
   push:

@@ -1,3 +1,5 @@
+# Purpose: Check BOOK-VACUA state drift between files and Notion.
+# State: live
 name: BOOK-VACUA state drift
 on:
   workflow_dispatch:

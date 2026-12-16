@@ -1,3 +1,5 @@
+# Purpose: Run BOOK-VACUA ecosystem lint checks.
+# State: live
 name: BOOK-VACUA ecosystem lint
 on:
   workflow_dispatch:

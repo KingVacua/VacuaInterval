@@ -1,3 +1,5 @@
+# Purpose: Run the BOOK-VACUA evidence lane.
+# State: live
 name: BOOK-VACUA evidence lane
 on:
   workflow_call:

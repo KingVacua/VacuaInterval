@@ -1,3 +1,5 @@
+# Purpose: Run the BOOK-VACUA CI security audit.
+# State: live
 name: BOOK-VACUA CI security audit
 on:
   workflow_call:

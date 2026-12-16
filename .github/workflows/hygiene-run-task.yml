@@ -1,3 +1,6 @@
+# Purpose: Run one approved hygiene task when enabled.
+# State: gated
+# Gate: vars.HYGIENE_TASK_LAUNCHER_ENABLED
 name: Run approved hygiene task
 on:
   workflow_dispatch:

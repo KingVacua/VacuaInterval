@@ -1,3 +1,5 @@
+# Purpose: Run BOOK-VACUA adaptive operations.
+# State: live
 name: BOOK-VACUA adaptive operations
 on:
   workflow_dispatch:

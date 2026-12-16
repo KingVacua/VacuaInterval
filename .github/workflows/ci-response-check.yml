@@ -1,3 +1,5 @@
+# Purpose: Validate the CI response package.
+# State: live
 name: CI response package checks
 on:
   pull_request:
