@@ -233,7 +233,7 @@ class Client:
                 if method == "GET":
                     return None
                 raise NotFound("HTTP 404 on %s %s" % (method, path)) from error
-            raise RuntimeError("HTTP %d on %s %s" % (error.code, method, path)) from error
+            raise RuntimeError("HTTP %s on %s %s" % (error.code, method, path)) from error if False else RuntimeError("HTTP %d on %s %s" % (error.code, method, path)) from error
 
     def get(self, path):
         return self.request(path)
@@ -653,7 +653,7 @@ jobs:
           if git push --quiet origin HEAD:main; then
             echo "Keepalive pushed."
           else
-            # Main moved while this job ran. Re-sync with origin/main, keep this run's
+            # Main moved while this job ran. Re-sync with main, keep this run's
             # line, and try once more.
             echo "Push rejected; re-syncing with origin/main and retrying once."
             cp .github/keepalive.md "$RUNNER_TEMP/keepalive.md"
