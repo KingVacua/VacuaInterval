@@ -57,9 +57,24 @@ def hint(config, head, changed, removed, new):
     lines += ['  (new) "' + p + '"' + (': "' + b + '"' if b else '') + ' needs a coverage decision'
               for p, b in sorted(new_items)]
     lines += ['', 'Then commit registry.json with the source change. Do not re-baseline silently.',
-              'Refresh only records revision agreement, not review or approval.',
+              'Refresh only records revision agreement, not review or approval. This is rule K-19.',
               'Print the revision map: python3 projects/BOOK-VACUA/adaptive/review_watch/review_watch.py --plan',
               'Refresh the changed lines: python3 projects/BOOK-VACUA/adaptive/review_watch/refresh_registry.py --write']
+    return '\n'.join(lines)
+
+
+def baseline_hint(config, changed, removed, new):
+    """Name the mismatch between source_commit's tree and the registered sources."""
+    lines = ['registry baseline is inconsistent at source_commit ' + config['source_commit'] + '.',
+             'The tree at source_commit does not match the registered sources:']
+    lines += ['  (changed) "' + p + '": registered "' + config['sources'][p] + '", at source_commit "' + b + '"'
+              for p, b in sorted(changed.items())]
+    lines += ['  (removed) "' + p + '" is registered but absent at source_commit' for p in removed]
+    lines += ['  (new) "' + p + '": "' + b + '" is in scope at source_commit but not registered'
+              for p, b in sorted(new.items())]
+    lines += ['', 'Set "source_commit" to the commit that holds the registered source blobs, or run:',
+              '  python3 projects/BOOK-VACUA/adaptive/review_watch/refresh_registry.py --write',
+              'Do not re-baseline silently. This is rule K-19.']
     return '\n'.join(lines)
 
 
@@ -73,15 +88,21 @@ def main(argv=None):
         config = w.registry(REGISTRY)
         repo_root()
         head = head_of(args.ref)
+        base_changed, base_removed, base_new = diff(config, in_scope_blobs(config, config['source_commit']))
         changed, removed, new = diff(config, in_scope_blobs(config, head))
     except (w.Blocked, ValueError, KeyError, TypeError, OSError) as exc:
         code = str(exc) if isinstance(exc, w.Blocked) else type(exc).__name__
         print('refresh check could not run: ' + code)
         return 1
-    if not changed and not removed and not new:
+    base_bad = bool(base_changed or base_removed or base_new)
+    head_bad = bool(changed or removed or new)
+    if not base_bad and not head_bad:
         print('registry baseline is current at ' + head + ': source_commit ' + config['source_commit'])
         return 0
-    print(hint(config, head, changed, removed, new))
+    if base_bad:
+        print(baseline_hint(config, base_changed, base_removed, base_new))
+    if head_bad:
+        print(hint(config, head, changed, removed, new))
     if not args.write:
         return 1
     if removed:

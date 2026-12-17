@@ -98,6 +98,26 @@ class RefreshRegistryTests(unittest.TestCase):
         self.assertEqual(registry['source_commit'], head)
         self.assertEqual(self.check('--check').returncode, 0)
 
+    def test_stale_source_commit_fails_even_when_sources_match_head(self):
+        path = self.repo / NOTE
+        path.write_text('# note changed\n', encoding='utf-8')
+        self.commit('change note')
+        data = json.loads((self.watch / 'registry.json').read_text(encoding='utf-8'))
+        data['sources'][NOTE] = self.blob(NOTE)
+        (self.watch / 'registry.json').write_text(json.dumps(data, indent=2) + '\n', encoding='utf-8')
+        self.commit('update source line only')
+        done = self.check('--check')
+        self.assertEqual(done.returncode, 1)
+        self.assertIn('source_commit', done.stdout)
+        self.assertIn('K-19', done.stdout)
+        self.assertIn(NOTE, done.stdout)
+
+        wrote = self.check('--write')
+        self.assertEqual(wrote.returncode, 0, wrote.stdout + wrote.stderr)
+        registry = json.loads((self.watch / 'registry.json').read_text(encoding='utf-8'))
+        self.assertEqual(registry['source_commit'], git(self.repo, 'rev-parse', 'HEAD'))
+        self.assertEqual(self.check('--check').returncode, 0)
+
     def test_new_in_scope_source_fails_and_write_refuses(self):
         new = self.repo / 'projects/BOOK-VACUA/NEW.md'
         new.write_text('# new\n', encoding='utf-8')
