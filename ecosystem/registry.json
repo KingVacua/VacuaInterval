@@ -7,7 +7,7 @@
     "apollyon-world-work.yml": {"kind":"entrypoint","lane":"apollyon","tier":"auto-fix-review","reads":["repo"],"writes":["artifact"]},
     "book-vacua-acceptance-evidence.yml": {"kind":"entrypoint","lane":"acceptance","tier":"owner-only","reads":["repo","actions","issues"],"writes":["event-dispatch","issue-body"]},
     "book-vacua-adaptive.yml": {"kind":"entrypoint","lane":"adaptive","tier":"auto-fix-review","reads":["repo","actions"],"writes":["artifact","job-summary"]},
-    "book-vacua-approved-repair.yml": {"kind":"entrypoint","lane":"repair","tier":"owner-only","reads":["repo"],"writes":["branch","artifact"],"note":"owner-only manual dispatch from the repository owner applies a reviewed plan directly to main through the GitHub API and uploads a receipt"},
+    "book-vacua-approved-repair.yml": {"kind":"entrypoint","lane":"repair","tier":"owner-only","reads":["repo"],"writes":["branch","artifact"],"note":"owner-only manual dispatch from the repository owner applies a reviewed plan directly to main through the GitHub API using GITHUB_TOKEN (github.token) and uploads a receipt"},
     "book-vacua-registry-baseline.yml": {"kind":"reusable","lane":"registry","tier":"self-serve","reads":["repo"],"writes":[],"called_by":["book-vacua-review-watch.yml"]},
     "book-vacua-run-monitor-tests.yml": {"kind":"entrypoint","lane":"run-monitor","tier":"self-serve","reads":["repo"],"writes":[]},
     "book-vacua-storyflow-boundaries.yml": {"kind":"entrypoint","lane":"boundaries","tier":"self-serve","reads":["repo"],"writes":[]},
