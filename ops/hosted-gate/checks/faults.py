@@ -27,7 +27,8 @@ from typing import List
 ROOT = Path(__file__).resolve().parents[3]
 FLOWS = ROOT / ".github" / "workflows"
 WRITERS = {
-    # It only edits its own plan branch.
+    # Owner-only manual dispatch from the repository owner. It applies a reviewed
+    # repair plan directly to main through the GitHub API and uploads a receipt.
     "book-vacua-approved-repair.yml",
     # It commits its own status/health.json and its own keepalive line to main,
     # with its own token. It touches no other file and no other repository.
