@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "repo": "KingVacua/VacuaInterval",
-  "changed_at": "2026-12-18T07:23:14Z",
+  "changed_at": "2026-12-18T14:12:00Z",
   "maintenance": false,
   "window_local": "02:00-03:00",
   "window_tz": "America/Chicago",
@@ -11,33 +11,22 @@
       "repo": "KingVacua/VacuaInterval",
       "newest": {
         "workflow": "self-check",
-        "sha": "bcb3e20",
+        "sha": "30713f3",
         "conclusion": "in_progress",
-        "started_at": "2026-12-18T07:23:02Z"
+        "started_at": "2026-12-18T14:11:45Z"
       },
       "late": [
         {
-          "workflow": "Apollyon OPEN world writing batch",
-          "file": "apollyon-world-work.yml",
-          "last": null,
-          "reason": "no run on main"
-        },
-        {
           "workflow": "CI incident reporting",
           "file": "ci-response-events.yml",
-          "last": "2026-12-18T05:57:54Z",
-          "reason": "quiet for 85 minutes"
+          "last": "2026-12-18T12:29:04Z",
+          "reason": "quiet for 102 minutes"
         }
       ],
       "failed": [],
-      "healed": [
-        {
-          "workflow": "Apollyon OPEN world writing batch",
-          "action": "dispatch"
-        }
-      ],
+      "healed": [],
       "skipped": [],
-      "checked_at": "2026-12-18T07:23:14Z",
+      "checked_at": "2026-12-18T14:12:00Z",
       "window_local": "02:00-03:00",
       "window_tz": "America/Chicago",
       "window_utc": "08:00-09:00 UTC",
