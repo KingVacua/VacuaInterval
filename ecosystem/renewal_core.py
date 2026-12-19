@@ -6,6 +6,8 @@ themselves, groups work so one target is never split without need, and plans cap
 import hashlib
 import heapq
 import math
+import os
+import re
 from datetime import date, timedelta
 
 KINDS = ('workflow', 'repo', 'env', 'decision', 'page', 'dependency', 'doc', 'automation', 'service', 'root')
@@ -18,6 +20,26 @@ REQUIRED = ('id', 'kind', 'title', 'tier', 'canon_status', 'risk', 'review_inter
 FLOOR = {'FRESH': 0.0, 'DUE': 0.7, 'STALE': 1.0, 'EXPIRED': 1.5}
 THRESHOLDS = (0.7, 1.0, 1.5)
 MAX_ITEMS = 2000
+ID_RE = re.compile(r'^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$')
+ITEM_FIELDS = frozenset((
+    'id', 'kind', 'title', 'tier', 'canon_status', 'risk', 'review_interval_days',
+    'last_verified_at', 'changed_at', 'depends_on', 'successor_id', 'failing', 'effort',
+    'action', 'target', 'lane', 'options', 'check', 'policy'))
+CHECK_FIELDS = frozenset(('type', 'path', 'text'))
+OPTION_FIELDS = frozenset(('id', 'effect'))
+POLICY_FIELDS = frozenset((
+    'kill_switch', 'max_tasks_per_run', 'max_effort_per_day', 'max_effort_per_batch',
+    'breaker_failures', 'breaker_cooldown_hours', 'retry_max', 'retry_backoff_minutes',
+    'lease_ttl_minutes'))
+POLICY_LIMITS = {
+    'max_tasks_per_run': (1, 1000),
+    'max_effort_per_day': (1, 100000),
+    'max_effort_per_batch': (0, 10000),
+    'breaker_failures': (1, 100),
+    'breaker_cooldown_hours': (1, 8760),
+    'retry_max': (0, 20),
+    'lease_ttl_minutes': (1, 1440),
+}
 
 
 def parse_day(value):
@@ -28,6 +50,69 @@ def _int(v, lo, hi=None):
     return isinstance(v, int) and not isinstance(v, bool) and v >= lo and (hi is None or v <= hi)
 
 
+def _bad_rel_path(value):
+    if not isinstance(value, str) or not value or len(value) > 512:
+        return True
+    if '\x00' in value or '\\' in value or value.startswith('/') or os.path.isabs(value):
+        return True
+    return any(part in ('', '.', '..') for part in value.split('/'))
+
+
+def _valid_check(check):
+    if not isinstance(check, dict) or any(k not in CHECK_FIELDS for k in check):
+        return False
+    kind = check.get('type')
+    if kind not in CHECKS or _bad_rel_path(check.get('path')):
+        return False
+    if kind in ('file_contains', 'file_not_contains'):
+        text = check.get('text')
+        return isinstance(text, str) and bool(text)
+    if 'text' in check:
+        return isinstance(check['text'], str) and bool(check['text'])
+    return True
+
+
+def _valid_options(options):
+    if not isinstance(options, list):
+        return False
+    seen = set()
+    for opt in options:
+        if not isinstance(opt, dict) or any(k not in OPTION_FIELDS for k in opt):
+            return False
+        oid, effect = opt.get('id'), opt.get('effect')
+        if not isinstance(oid, str) or not oid or not isinstance(effect, str) or not effect:
+            return False
+        if oid in seen:
+            return False
+        seen.add(oid)
+    return True
+
+
+def _valid_policy(policy):
+    if not isinstance(policy, dict):
+        return False
+    for key, val in policy.items():
+        if key not in POLICY_FIELDS:
+            return False
+        if key == 'kill_switch':
+            if not isinstance(val, bool):
+                return False
+        elif key == 'retry_backoff_minutes':
+            if not isinstance(val, list) or not (1 <= len(val) <= 20):
+                return False
+            if any(not _int(x, 1, 1440) for x in val):
+                return False
+        else:
+            lo, hi = POLICY_LIMITS[key]
+            if not _int(val, lo, hi):
+                return False
+    return True
+
+
+def _safe_field(value):
+    return value if isinstance(value, str) and re.fullmatch(r'[A-Za-z0-9_.-]{1,64}', value) else '?'
+
+
 def validate(items):
     problems, ids = [], {}
     if not isinstance(items, list):
@@ -35,44 +120,84 @@ def validate(items):
     if len(items) > MAX_ITEMS:
         return ['ITEMS:TOO_MANY']
     for n, it in enumerate(items):
+        label = 'item[%d]' % n
         if not isinstance(it, dict):
-            problems.append('item[%d]:NOT_OBJECT' % n)
+            problems.append(label + ':NOT_OBJECT')
             continue
-        iid = str(it.get('id', 'item[%d]' % n))
+        raw_id = it.get('id')
+        if 'id' not in it:
+            iid = label
+        elif not isinstance(raw_id, str) or not ID_RE.fullmatch(raw_id):
+            iid = label
+            problems.append(label + ':BAD_ID')
+        else:
+            iid = raw_id
+            if iid in ids:
+                problems.append('%s:DUPLICATE_ID' % iid)
+            else:
+                ids[iid] = it
         problems += ['%s:MISSING_%s' % (iid, k) for k in REQUIRED if k not in it]
-        if iid in ids:
-            problems.append('%s:DUPLICATE_ID' % iid)
-        ids[iid] = it
+        problems += ['%s:UNKNOWN_FIELD:%s' % (iid, _safe_field(field)) for field in it if field not in ITEM_FIELDS]
         for field, allowed in (('kind', KINDS), ('tier', TIERS), ('canon_status', CANON)):
-            if field in it and it[field] not in allowed:
+            if field in it and (not isinstance(it[field], str) or it[field] not in allowed):
                 problems.append('%s:BAD_%s' % (iid, field.upper()))
+        if 'title' in it and (not isinstance(it['title'], str) or not it['title'].strip() or len(it['title']) > 500):
+            problems.append('%s:BAD_TITLE' % iid)
         if 'risk' in it and not _int(it['risk'], 1, 5):
             problems.append('%s:BAD_RISK' % iid)
         if 'review_interval_days' in it and not _int(it['review_interval_days'], 1, 3650):
             problems.append('%s:BAD_INTERVAL' % iid)
         if 'effort' in it and not _int(it['effort'], 1, 5):
             problems.append('%s:BAD_EFFORT' % iid)
-        if it.get('action') is not None and it['action'] not in ACTIONS:
+        if 'action' in it and it['action'] is not None and (not isinstance(it['action'], str) or it['action'] not in ACTIONS):
             problems.append('%s:BAD_ACTION' % iid)
-        if it.get('check') is not None and (not isinstance(it['check'], dict) or it['check'].get('type') not in CHECKS):
+        if it.get('check') is not None and not _valid_check(it['check']):
             problems.append('%s:BAD_CHECK' % iid)
-        if it.get('options') is not None and not (isinstance(it['options'], list) and all(
-                isinstance(o, dict) and o.get('id') and o.get('effect') for o in it['options'])):
+        if it.get('options') is not None and not _valid_options(it['options']):
             problems.append('%s:BAD_OPTIONS' % iid)
-        if it.get('policy') is not None and not isinstance(it['policy'], dict):
+        if it.get('policy') is not None and not _valid_policy(it['policy']):
             problems.append('%s:BAD_POLICY' % iid)
         for field in ('last_verified_at', 'changed_at'):
-            if it.get(field):
-                try:
-                    parse_day(it[field])
-                except (ValueError, TypeError):
+            if field in it and it[field] is not None:
+                val = it[field]
+                if not isinstance(val, str) or not val:
                     problems.append('%s:BAD_DATE_%s' % (iid, field))
-    for iid, it in ids.items():
-        for ref in it.get('depends_on', []) or []:
-            if ref not in ids:
-                problems.append('%s:UNKNOWN_DEPENDENCY:%s' % (iid, ref))
+                else:
+                    try:
+                        parse_day(val)
+                    except (ValueError, TypeError):
+                        problems.append('%s:BAD_DATE_%s' % (iid, field))
+        if 'depends_on' in it and it['depends_on'] is not None:
+            deps = it['depends_on']
+            if not isinstance(deps, list):
+                problems.append('%s:BAD_DEPENDS_ON' % iid)
+            else:
+                seen = set()
+                for ref in deps:
+                    if not isinstance(ref, str) or not ID_RE.fullmatch(ref):
+                        problems.append('%s:BAD_DEPENDS_ON' % iid)
+                    elif ref in seen:
+                        problems.append('%s:DUPLICATE_DEPENDENCY' % iid)
+                    else:
+                        seen.add(ref)
+        if 'successor_id' in it and it['successor_id'] is not None:
+            succ = it['successor_id']
+            if not isinstance(succ, str) or not ID_RE.fullmatch(succ):
+                problems.append('%s:BAD_SUCCESSOR_ID' % iid)
+        if 'failing' in it and not isinstance(it['failing'], bool):
+            problems.append('%s:BAD_FAILING' % iid)
+        if 'lane' in it and it['lane'] is not None and (not isinstance(it['lane'], str) or not it['lane'].strip() or len(it['lane']) > 128):
+            problems.append('%s:BAD_LANE' % iid)
+        if 'target' in it and it['target'] is not None and (not isinstance(it['target'], str) or not it['target'].strip() or len(it['target']) > 512):
+            problems.append('%s:BAD_TARGET' % iid)
+    for iid, it in sorted(ids.items()):
+        deps = it.get('depends_on')
+        if isinstance(deps, list):
+            for ref in deps:
+                if isinstance(ref, str) and ID_RE.fullmatch(ref) and ref not in ids:
+                    problems.append('%s:UNKNOWN_DEPENDENCY:%s' % (iid, ref))
         succ = it.get('successor_id')
-        if succ and succ not in ids:
+        if isinstance(succ, str) and ID_RE.fullmatch(succ) and succ not in ids:
             problems.append('%s:UNKNOWN_SUCCESSOR:%s' % (iid, succ))
         if it.get('action') == 'retire' and not succ:
             problems.append('%s:RETIRE_WITHOUT_SUCCESSOR' % iid)
@@ -82,18 +207,30 @@ def validate(items):
 def _cycles(ids):
     state, found = {}, []
 
-    def visit(node):
-        state[node] = 1
-        for ref in ids[node].get('depends_on', []) or []:
-            if ref in ids and state.get(ref) == 1:
-                found.append('%s:CYCLE_VIA:%s' % (node, ref))
-            elif ref in ids and ref not in state:
-                visit(ref)
-        state[node] = 2
+    def refs(node):
+        deps = ids[node].get('depends_on')
+        if not isinstance(deps, list):
+            return []
+        return [ref for ref in deps if isinstance(ref, str) and ref in ids]
 
-    for node in sorted(ids):
-        if node not in state:
-            visit(node)
+    for start in sorted(ids):
+        if start in state:
+            continue
+        state[start] = 1
+        stack = [(start, iter(refs(start)))]
+        while stack:
+            node, it = stack[-1]
+            try:
+                ref = next(it)
+            except StopIteration:
+                state[node] = 2
+                stack.pop()
+                continue
+            if state.get(ref) == 1:
+                found.append('%s:CYCLE_VIA:%s' % (node, ref))
+            elif ref not in state:
+                state[ref] = 1
+                stack.append((ref, iter(refs(ref))))
     return found
 
 
@@ -122,6 +259,10 @@ def classify(item, today, by_id, check=None):
     elif check == 'FAIL':
         st = 'EXPIRED'
         reasons.append('CHECK_FAILED')
+    elif check is not None:
+        reasons.append('CHECK_UNKNOWN')
+        if STATES.index(st) < STATES.index('STALE'):
+            st = 'STALE'
     return st, ratio, reasons
 
 
@@ -289,27 +430,28 @@ def make_units(rows, capacity):
 
 
 def _find_cycle(graph):
-    state, stack = {}, []
-
-    def visit(n):
-        state[n] = 1
-        stack.append(n)
-        for m in sorted(graph.get(n, ())):
-            if state.get(m) == 1:
-                return stack[stack.index(m):]
-            if m not in state:
-                found = visit(m)
-                if found:
-                    return found
-        stack.pop()
-        state[n] = 2
-        return None
-
-    for n in sorted(graph):
-        if n not in state:
-            found = visit(n)
-            if found:
-                return found
+    state = {}
+    for start in sorted(graph):
+        if start in state:
+            continue
+        state[start] = 1
+        path = [start]
+        stack = [(start, iter(sorted(graph.get(start, ()))))]
+        while stack:
+            node, refs = stack[-1]
+            try:
+                nxt = next(refs)
+            except StopIteration:
+                state[node] = 2
+                path.pop()
+                stack.pop()
+                continue
+            if state.get(nxt) == 1:
+                return path[path.index(nxt):]
+            if nxt not in state:
+                state[nxt] = 1
+                path.append(nxt)
+                stack.append((nxt, iter(sorted(graph.get(nxt, ())))))
     return None
 
 

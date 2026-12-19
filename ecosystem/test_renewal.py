@@ -1,4 +1,6 @@
 '''Renewal package tests: schema, states, self-checks, groups, capacity, limiters, CLI safety.'''
+import contextlib
+import io
 import json
 import os
 import tempfile
@@ -332,7 +334,12 @@ class SeedAndCliTests(unittest.TestCase):
         write(os.path.join(d, 'i.json'), json.dumps({'items': [item('a', risk=0)]}))
         args = ['--items', os.path.join(d, 'i.json'), '--today', '2026-11-28']
         self.assertEqual((cli.main(args), cli.main(args + ['--strict'])), (0, 1))
-        self.assertEqual(cli.main(['--items', '/nonexistent/x.json', '--today', '2026-11-28']), 0)
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            code = cli.main(['--items', '/nonexistent/x.json', '--today', '2026-11-28'])
+        self.assertNotEqual(code, 0)
+        self.assertEqual([row for row in (out.getvalue() + err.getvalue()).splitlines() if row.strip()],
+                         ['Error: items file missing'])
 
     def test_kill_switch_env_denies_all(self):
         d = tempfile.mkdtemp()
