@@ -1,0 +1,41 @@
+# Purpose: Append the new K-31 cause lesson on this branch.
+# State: temporary
+name: Apply temporary K-31 lesson
+
+on:
+  push:
+    branches: [audit/lesson-k31]
+
+permissions:
+  contents: write
+
+jobs:
+  apply:
+    if: github.event.head_commit.message == 'Trigger K-31 lesson'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+        with:
+          fetch-depth: 0
+      - name: Append K-31 lesson
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat >> plans/knowledge/ci-causes.md <<'EOF'
+
+          ## 2026-12-19 - browser smoke tests failed poorly and hook trusted bad input (K-31) - ApollyonCore
+
+          Cause (K-31): `timeline/smoke.py` let a missing browser, a browser that closed mid-test, a page that never loaded, a hung test, and missing or read-only report or screenshot paths end in a raw traceback or a zero exit with no artifact. The ApollyonCore hook copy split changed files on newlines, passed leading-dash names as linter options, echoed unbounded single-line output, let invalid UTF-8 bytes reach stdout and the JSON audit log, and recorded PASS for a step that exited 0 while printing an error.
+
+          Evidence: local reproduction before the fix. The first adversarial run on the old code ran 19 tests; 13 failed and 5 errored. Separate tests for one 2,000,000-byte output line and for a passing unittest suite with an expected `error:` line also failed. After the fixes, 21 adversarial tests and all 143 tests pass locally; the demo and hook `--check` pass. ApollyonCore PR runs `50532471376` (CI: test 3.10, 3.11, 3.12 and real browser `timeline-smoke`) and `50532471383` (pre-push audit) are green. Newest main runs `50532666622` (CI) and `50532666610` (pre-push audit) at merge `25c45999de1fc918a1884a34f0c16e0f09cdba38` are green.
+
+          Fix: `KingVacua/ApollyonCore` PR #18 (merge `25c45999de1fc918a1884a34f0c16e0f09cdba38`) makes `timeline/smoke.py` print one plain `error:` line and exit nonzero for every browser, timeout and artifact failure; adds finite action timeout and watchdog; requires writable report and screenshot paths when set; pins `timeline-smoke` to `ubuntu-24.04`, Python `3.12` and `playwright==1.56.0` (Chromium `141.0.7390.37`) with a recording guard; adds a CI check for `^error:` after a zero exit and `if-no-files-found: error`; adds `tests/test_adversarial.py` and `docs/audits/apollyoncore-adversarial.md`. The stricter hook was promoted to `KingVacua/pre-push-audit` PR #184 (merge `4b5922271565056c3f094e7830672f0bd671fecf`) with canonical tests; no contract file changed.
+
+          Rule (K-31): every browser failure must print exactly one plain `error:` line and exit nonzero. Keep finite action and whole-test timeouts, require writable report or screenshot paths when set, fail CI on `^error:` after a zero exit, and keep runner and browser pins matched in a guard test and audit document. Run the hook on NUL-separated changed files with `./` prefixes, cap captured output, sanitize invalid bytes in logs, and block a zero exit that prints an error line unless a test runner prints its own success summary. Promote a stricter hook copy into canonical rather than dropping it.
+          EOF
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add plans/knowledge/ci-causes.md
+          git commit -m 'Add K-31 browser smoke and hook input-output lesson'
+          git push origin HEAD:audit/lesson-k31
