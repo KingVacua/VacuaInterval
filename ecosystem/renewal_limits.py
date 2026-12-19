@@ -23,7 +23,103 @@ def _parse(s):
     return datetime.fromisoformat(s) if s else None
 
 
+def _valid_iso(value):
+    if not isinstance(value, str) or not value:
+        return False
+    try:
+        datetime.fromisoformat(value)
+    except (ValueError, TypeError):
+        return False
+    return True
+
+
+def validate_state(state):
+    if state is None:
+        return True
+    if not isinstance(state, dict):
+        return False
+    if any(k not in {'lanes', 'day', 'effort_today', 'lease', 'attempts'} for k in state):
+        return False
+    day = state.get('day')
+    if day is not None and not _valid_iso(day):
+        return False
+    effort = state.get('effort_today', 0)
+    if not isinstance(effort, int) or isinstance(effort, bool) or effort < 0:
+        return False
+    lanes = state.get('lanes', {})
+    if not isinstance(lanes, dict):
+        return False
+    for lane, br in lanes.items():
+        if not isinstance(lane, str) or not isinstance(br, dict):
+            return False
+        if any(k not in {'failures', 'opened_at'} for k in br):
+            return False
+        failures = br.get('failures', 0)
+        if not isinstance(failures, int) or isinstance(failures, bool) or failures < 0:
+            return False
+        opened = br.get('opened_at')
+        if opened is not None and not _valid_iso(opened):
+            return False
+    lease = state.get('lease')
+    if lease is not None:
+        if not isinstance(lease, dict) or any(k not in {'holder', 'expires'} for k in lease):
+            return False
+        if not isinstance(lease.get('holder'), str) or not lease['holder'] or not _valid_iso(lease.get('expires')):
+            return False
+    attempts = state.get('attempts', {})
+    if not isinstance(attempts, dict):
+        return False
+    for tid, att in attempts.items():
+        if not isinstance(tid, str) or not isinstance(att, dict):
+            return False
+        if any(k not in {'n', 'next_at'} for k in att):
+            return False
+        n = att.get('n', 0)
+        if not isinstance(n, int) or isinstance(n, bool) or n < 0:
+            return False
+        next_at = att.get('next_at')
+        if next_at is not None and not _valid_iso(next_at):
+            return False
+    return True
+
+
+LIMIT_RANGES = {
+    'max_tasks_per_run': (1, 1000),
+    'max_effort_per_day': (1, 100000),
+    'max_effort_per_batch': (0, 10000),
+    'breaker_failures': (1, 100),
+    'breaker_cooldown_hours': (1, 8760),
+    'retry_max': (0, 20),
+    'lease_ttl_minutes': (1, 1440),
+}
+
+
+def _valid_policy(policy):
+    if policy is None:
+        return True
+    if not isinstance(policy, dict):
+        return False
+    for key, val in policy.items():
+        if key not in DEFAULT_POLICY:
+            return False
+        if key == 'kill_switch':
+            if not isinstance(val, bool):
+                return False
+        elif key == 'retry_backoff_minutes':
+            if not isinstance(val, list) or not (1 <= len(val) <= 20):
+                return False
+            if any(not isinstance(x, int) or isinstance(x, bool) or not 1 <= x <= 1440 for x in val):
+                return False
+        else:
+            lo, hi = LIMIT_RANGES[key]
+            if not isinstance(val, int) or isinstance(val, bool) or not lo <= val <= hi:
+                return False
+    return True
+
+
 def merged_policy(global_policy=None, lane_policy=None):
+    if not _valid_policy(global_policy) or not _valid_policy(lane_policy):
+        raise ValueError('invalid policy')
     out = dict(DEFAULT_POLICY)
     out.update(global_policy or {})
     out.update(lane_policy or {})

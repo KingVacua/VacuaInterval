@@ -1,10 +1,21 @@
 '''Batch selector. Penalised binary energy (QUBO-compatible once the capacity hinge uses slack bits).
 Runs on a classical CPU today: greedy baseline, simulated annealing, exact search for small sets.
 The greedy baseline is feasible by construction and the solver never returns anything worse.'''
+import math
 import random
 import time
 
 EXACT_LIMIT = 16
+
+
+def _check_limits(capacity, seed, max_seconds):
+    if not isinstance(capacity, int) or isinstance(capacity, bool) or not 1 <= capacity <= 1000000:
+        raise ValueError('invalid capacity')
+    if not isinstance(seed, int) or isinstance(seed, bool) or not 0 <= seed <= 2 ** 32 - 1:
+        raise ValueError('invalid seed')
+    if (not isinstance(max_seconds, (int, float)) or isinstance(max_seconds, bool)
+            or not math.isfinite(max_seconds) or not 0 < max_seconds <= 60):
+        raise ValueError('invalid max_seconds')
 
 
 def energy(x, cand, capacity, a_pen, b_pen):
@@ -32,6 +43,8 @@ def greedy(cand, capacity, order):
 
 
 def exact(cand, capacity, a_pen, b_pen):
+    if not isinstance(capacity, int) or isinstance(capacity, bool) or not 1 <= capacity <= 1000000:
+        raise ValueError('invalid capacity')
     best, best_e = None, None
     for mask in range(1 << len(cand)):
         x = [bool(mask >> i & 1) for i in range(len(cand))]
@@ -44,6 +57,7 @@ def exact(cand, capacity, a_pen, b_pen):
 
 
 def anneal(cand, capacity, a_pen, b_pen, start, seed=7, max_seconds=3.0):
+    _check_limits(capacity, seed, max_seconds)
     rng = random.Random(seed)
     x = list(start)
     cur = energy(x, cand, capacity, a_pen, b_pen)
@@ -71,6 +85,7 @@ def anneal(cand, capacity, a_pen, b_pen, start, seed=7, max_seconds=3.0):
 
 
 def solve(cand, capacity, order, seed=7, max_seconds=3.0):
+    _check_limits(capacity, seed, max_seconds)
     top = max([c['p'] for c in cand] + [1.0])
     a_pen = b_pen = 10.0 * (top + 1.0)
     base = greedy(cand, capacity, order)

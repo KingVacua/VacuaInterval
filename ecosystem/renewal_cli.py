@@ -1,8 +1,10 @@
 '''Renewal sweep and bot plan. Report-only: writes at most the paths you name, nothing else.'''
 import argparse
 import json
+import math
 import os
 import sys
+import tempfile
 from datetime import date, datetime
 
 import renewal_checks as checks
@@ -11,12 +13,43 @@ import renewal_limits as limits
 import renewal_qubo as qubo
 
 BAR = 24
+MAX_BYTES = checks.MAX_BYTES
+
+
+class CliError(Exception):
+    pass
+
+
+class _Parser(argparse.ArgumentParser):
+    def error(self, message):
+        raise CliError('invalid arguments')
+
+
+def _one_line(text):
+    return ' '.join(str(text).split())
+
+
+def _same_path(first, second):
+    try:
+        return os.path.realpath(os.path.abspath(os.fspath(first))) == os.path.realpath(os.path.abspath(os.fspath(second)))
+    except (TypeError, ValueError, OSError):
+        return False
 
 
 def run(items, today, capacity=8, seed=7, max_seconds=3.0, applied=(), root=None, state=None,
         now=None, kill=False):
-    problems = core.validate(items)
-    report = {'mode': 'report', 'today': today.isoformat(), 'problems': problems}
+    problems = list(core.validate(items))
+    if not (isinstance(capacity, int) and not isinstance(capacity, bool) and 1 <= capacity <= 1000):
+        problems.append('CAPACITY:OUT_OF_RANGE')
+    if not (isinstance(seed, int) and not isinstance(seed, bool) and 0 <= seed <= 2 ** 32 - 1):
+        problems.append('SEED:OUT_OF_RANGE')
+    if not (isinstance(max_seconds, (int, float)) and not isinstance(max_seconds, bool)
+            and math.isfinite(max_seconds) and 0 < max_seconds <= 60):
+        problems.append('MAX_SECONDS:OUT_OF_RANGE')
+    if state is not None and not limits.validate_state(state):
+        problems.append('STATE:INVALID')
+    report = {'mode': 'report', 'today': today.isoformat() if hasattr(today, 'isoformat') else str(today),
+              'problems': sorted(set(problems))}
     if problems:
         report['status'] = 'INVALID_SCHEMA'
         return report
@@ -89,22 +122,135 @@ def markdown(report):
     return '\n'.join(out) + '\n'
 
 
-def _write(path, text):
+def _read_bytes(path, what):
+    if not isinstance(path, str) or not path or '\x00' in path:
+        raise CliError(what + ' file missing')
+    try:
+        if not os.path.isfile(path):
+            raise CliError(what + ' file missing')
+        if os.path.getsize(path) > MAX_BYTES:
+            raise CliError(what + ' file too large')
+        with open(path, 'rb') as fh:
+            raw = fh.read(MAX_BYTES + 1)
+    except CliError:
+        raise
+    except OSError:
+        raise CliError(what + ' file unreadable')
+    if len(raw) > MAX_BYTES:
+        raise CliError(what + ' file too large')
+    return raw
+
+
+def _read_text(path, what):
+    raw = _read_bytes(path, what)
+    try:
+        return raw.decode('utf-8')
+    except UnicodeDecodeError:
+        raise CliError(what + ' file is not valid UTF-8')
+
+
+def _no_duplicate_keys(pairs):
+    out = {}
+    for key, value in pairs:
+        if key in out:
+            raise ValueError('duplicate key')
+        out[key] = value
+    return out
+
+
+def _bad_constant(value):
+    raise ValueError('invalid JSON constant')
+
+
+def _read_json(path, what):
+    text = _read_text(path, what)
+    if not text.strip():
+        raise CliError(what + ' JSON is empty')
+    try:
+        return json.loads(text, object_pairs_hook=_no_duplicate_keys, parse_constant=_bad_constant)
+    except (ValueError, TypeError, RecursionError):
+        raise CliError(what + ' JSON is invalid')
+
+
+def _load_items(path):
+    data = _read_json(path, 'items')
+    if isinstance(data, dict):
+        if any(key not in ('items', 'note', 'version') for key in data):
+            raise CliError('items JSON has unknown field')
+        if 'items' not in data:
+            raise CliError('items JSON has no items list')
+        items = data['items']
+    elif isinstance(data, list):
+        items = data
+    else:
+        raise CliError('items JSON has wrong type')
+    if not isinstance(items, list):
+        raise CliError('items JSON has wrong type')
+    return items
+
+
+def _load_ledger(path):
+    if not path:
+        return []
+    return [line.strip() for line in _read_text(path, 'ledger').splitlines() if line.strip()]
+
+
+def _load_state(path):
+    if not path:
+        return None
+    state = _read_json(path, 'state')
+    if state is None or not limits.validate_state(state):
+        raise CliError('state JSON is invalid')
+    return state
+
+
+def _atomic_write(path, text, append=False):
+    if not isinstance(path, str) or not path or '\x00' in path:
+        raise CliError('invalid output path')
     if os.path.islink(path):
-        raise SystemExit('Refusing symlink output')
-    with open(path, 'w', encoding='utf-8') as fh:
-        fh.write(text)
-
-
-def _read_json(path):
-    if path and os.path.exists(path) and not os.path.islink(path) and os.path.getsize(path) <= 1048576:
-        with open(path, encoding='utf-8') as fh:
-            return json.load(fh)
-    return None
+        raise CliError('output path is a symlink')
+    file_path = os.path.abspath(path)
+    directory = os.path.dirname(file_path) or '.'
+    if not os.path.isdir(directory):
+        raise CliError('output directory missing')
+    old = ''
+    if append and os.path.exists(path):
+        if not os.path.isfile(path) or os.path.islink(path):
+            raise CliError('output path is not a file')
+        try:
+            with open(path, encoding='utf-8') as fh:
+                old = fh.read()
+        except (OSError, UnicodeDecodeError):
+            raise CliError('output file unreadable')
+    fd = tmp = None
+    try:
+        fd, tmp = tempfile.mkstemp(dir=directory, prefix='.tmp-')
+        with os.fdopen(fd, 'w', encoding='utf-8') as fh:
+            fd = None
+            fh.write(old + text)
+        if os.path.islink(path):
+            raise CliError('output path is a symlink')
+        os.replace(tmp, path)
+        tmp = None
+    except CliError:
+        raise
+    except OSError:
+        raise CliError('cannot write output')
+    finally:
+        if fd is not None:
+            try:
+                os.close(fd)
+            except OSError:
+                pass
+        if tmp is not None:
+            try:
+                os.unlink(tmp)
+            except OSError:
+                pass
 
 
 def main(argv=None):
-    ap = argparse.ArgumentParser()
+    ap = _Parser()
     ap.add_argument('--items', default='ecosystem/renewal_items.json')
     ap.add_argument('--root', help='repo checkout used by seed self-checks (read-only)')
     ap.add_argument('--today')
@@ -116,28 +262,53 @@ def main(argv=None):
     ap.add_argument('--report')
     ap.add_argument('--summary')
     ap.add_argument('--strict', action='store_true')
-    a = ap.parse_args(argv)
-    today = date.fromisoformat(a.today) if a.today else date.today()
-    applied = []
-    if a.ledger and os.path.exists(a.ledger):
-        with open(a.ledger, encoding='utf-8') as fh:
-            applied = [ln.strip() for ln in fh if ln.strip()]
     try:
-        data = _read_json(a.items)
-        items = data['items'] if isinstance(data, dict) else data
-        if items is None:
-            raise ValueError('MISSING')
-    except (OSError, ValueError, KeyError) as exc:
-        print('RENEWAL:UNREADABLE_ITEMS', type(exc).__name__)
-        return 1 if a.strict else 0
-    kill = os.environ.get('AUTOMATIONS_ENABLED', 'true').lower() in ('false', '0', 'no')
-    report = run(items, today, a.capacity, a.seed, a.max_seconds, applied, a.root, _read_json(a.state), None, kill)
+        a = ap.parse_args(argv)
+        if not (1 <= a.capacity <= 1000):
+            raise CliError('invalid capacity')
+        if not (0 <= a.seed <= 2 ** 32 - 1):
+            raise CliError('invalid seed')
+        if not (math.isfinite(a.max_seconds) and 0 < a.max_seconds <= 60):
+            raise CliError('invalid max-seconds')
+        if a.today:
+            try:
+                today = date.fromisoformat(a.today)
+            except (ValueError, TypeError):
+                raise CliError('invalid today')
+        else:
+            today = date.today()
+        if a.root is not None and not os.path.isdir(a.root):
+            raise CliError('root directory missing')
+        items = _load_items(a.items)
+        applied = _load_ledger(a.ledger)
+        state = _load_state(a.state)
+        inputs = [a.items]
+        if a.ledger:
+            inputs.append(a.ledger)
+        if a.state:
+            inputs.append(a.state)
+        if a.root:
+            for it in items:
+                if isinstance(it, dict):
+                    chk = it.get('check')
+                    if isinstance(chk, dict) and isinstance(chk.get('path'), str):
+                        inputs.append(os.path.join(a.root, chk['path']))
+        for out in (a.report, a.summary):
+            if out and any(_same_path(out, inp) for inp in inputs):
+                raise CliError('output path conflicts with input')
+        kill = os.environ.get('AUTOMATIONS_ENABLED', 'true').lower() in ('false', '0', 'no')
+        report = run(items, today, a.capacity, a.seed, a.max_seconds, applied, a.root, state, None, kill)
+        if a.report:
+            _atomic_write(a.report, json.dumps(report, indent=2, sort_keys=True) + '\n')
+        if a.summary:
+            _atomic_write(a.summary, markdown(report), append=True)
+    except CliError as exc:
+        print('Error: ' + _one_line(str(exc)), file=sys.stderr)
+        return 2
+    except Exception:
+        print('Error: unexpected failure', file=sys.stderr)
+        return 1
     print('RENEWAL:%s;BATCH:%s' % (report['status'], report.get('batch_id', '-')))
-    if a.report:
-        _write(a.report, json.dumps(report, indent=2))
-    if a.summary:
-        with open(a.summary, 'a', encoding='utf-8') as fh:
-            fh.write(markdown(report))
     return 1 if a.strict and report['status'] == 'INVALID_SCHEMA' else 0
 
 
