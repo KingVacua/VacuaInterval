@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "repo": "KingVacua/VacuaInterval",
-  "changed_at": "2026-12-19T17:43:40Z",
+  "changed_at": "2026-12-19T20:37:12Z",
   "maintenance": false,
   "window_local": "02:00-03:00",
   "window_tz": "America/Chicago",
@@ -11,11 +11,17 @@
       "repo": "KingVacua/VacuaInterval",
       "newest": {
         "workflow": "self-check",
-        "sha": "ffef547",
+        "sha": "b6db1dc",
         "conclusion": "in_progress",
-        "started_at": "2026-12-19T17:43:28Z"
+        "started_at": "2026-12-19T20:36:58Z"
       },
       "late": [
+        {
+          "workflow": "Apollyon read-only observer",
+          "file": "apollyon-observer.yml",
+          "last": null,
+          "reason": "no run on main"
+        },
         {
           "workflow": "Apollyon OPEN world writing batch",
           "file": "apollyon-world-work.yml",
@@ -29,12 +35,6 @@
           "reason": "no run on main"
         },
         {
-          "workflow": "BOOK-VACUA visual asset audit",
-          "file": "book-vacua-visual-assets.yml",
-          "last": null,
-          "reason": "no run on main"
-        },
-        {
           "workflow": "Database hygiene audit",
           "file": "database-hygiene-audit.yml",
           "last": null,
@@ -43,23 +43,19 @@
         {
           "workflow": "Read-Write Governance Observer",
           "file": "read-write-governance-observer.yml",
-          "last": "2026-12-19T14:03:03Z",
-          "reason": "quiet for 220 minutes"
+          "last": "2026-12-19T18:19:39Z",
+          "reason": "quiet for 137 minutes"
         }
       ],
       "failed": [],
       "healed": [
         {
-          "workflow": "BOOK-VACUA acceptance evidence",
-          "action": "dispatch"
-        },
-        {
-          "workflow": "BOOK-VACUA visual asset audit",
+          "workflow": "Apollyon read-only observer",
           "action": "dispatch"
         }
       ],
       "skipped": [],
-      "checked_at": "2026-12-19T17:43:40Z",
+      "checked_at": "2026-12-19T20:37:12Z",
       "window_local": "02:00-03:00",
       "window_tz": "America/Chicago",
       "window_utc": "08:00-09:00 UTC",
