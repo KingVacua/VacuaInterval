@@ -1,0 +1,36 @@
+# Purpose: Temporary helper to add the shared healer to the workflow registry.
+# State: temporary
+name: patch registry helper
+
+on:
+  push:
+    branches: [chore/sync-healer-rnext]
+
+permissions: {}
+
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba80582576410c181273ba90b1  # v7.0.1
+        with:
+          ref: chore/sync-healer-rnext
+      - name: Add registry entry
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path('ecosystem/registry.json')
+          s = p.read_text()
+          needle = '    "self-check.yml":'
+          entry = '    "heal-schedules.yml": {"kind":"entrypoint","lane":"self-check","tier":"owner-only","reads":["repo","actions","issues"],"writes":["workflow-dispatch","issue-body","status-file"],"may_call":[],"note":"it heals only this repository, dispatches only workflows older than their cron gap, keeps one in-place summary issue and commits status/heal.json with its own token; it never dispatches itself or another repository; it reads no secret"},\n'
+          assert needle in s and '"heal-schedules.yml"' not in s
+          p.write_text(s.replace(needle, entry + needle, 1))
+          PY
+          git add ecosystem/registry.json
+          git -c user.name='KingVacua' -c user.email='KingVacua@users.noreply.github.com' commit -q -m 'Register shared healer workflow'
+          git push origin HEAD:chore/sync-healer-rnext
