@@ -1,5 +1,6 @@
 # Purpose: Temporary helper to add the shared healer to the workflow registry.
 # State: temporary
+# retry 2
 name: patch registry helper
 
 on:
@@ -15,7 +16,7 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba80582576410c181273ba90b1  # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           ref: chore/sync-healer-rnext
       - name: Add registry entry
