@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "repo": "KingVacua/VacuaInterval",
-  "changed_at": "2026-12-20T18:06:25Z",
+  "changed_at": "2026-12-20T18:56:22Z",
   "maintenance": false,
   "window_local": "02:00-03:00",
   "window_tz": "America/Chicago",
@@ -11,15 +11,22 @@
       "repo": "KingVacua/VacuaInterval",
       "newest": {
         "workflow": "self-check",
-        "sha": "09229f2",
+        "sha": "cfe8c15",
         "conclusion": "in_progress",
-        "started_at": "2026-12-20T18:06:12Z"
+        "started_at": "2026-12-20T18:56:14Z"
       },
-      "late": [],
+      "late": [
+        {
+          "workflow": "Database hygiene audit",
+          "file": "database-hygiene-audit.yml",
+          "last": null,
+          "reason": "no run on main"
+        }
+      ],
       "failed": [],
       "healed": [],
       "skipped": [],
-      "checked_at": "2026-12-20T18:06:25Z",
+      "checked_at": "2026-12-20T18:56:22Z",
       "window_local": "02:00-03:00",
       "window_tz": "America/Chicago",
       "window_utc": "08:00-09:00 UTC",
