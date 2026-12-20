@@ -33,6 +33,9 @@ WRITERS = {
     # It commits its own status/health.json and its own keepalive line to main,
     # with its own token. It touches no other file and no other repository.
     "self-check.yml",
+    # It commits only its own status/heal.json cooldown state to main with its
+    # own token. It touches no other file and no other repository.
+    "heal-schedules.yml",
 }
 WRITE_SCOPE = re.compile(r"^\s+([a-z-]+):\s*write\s*$", re.M)
 
@@ -65,4 +68,4 @@ def main(argv=None) -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    raise SystemExit(main())
