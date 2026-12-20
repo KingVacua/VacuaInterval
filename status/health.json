@@ -1,57 +1,29 @@
 {
   "schema_version": 1,
   "repo": "KingVacua/VacuaInterval",
-  "changed_at": "2026-12-20T02:20:26Z",
-  "maintenance": false,
+  "changed_at": "2026-12-20T08:28:13Z",
+  "maintenance": true,
   "window_local": "02:00-03:00",
   "window_tz": "America/Chicago",
   "window_utc": "08:00-09:00 UTC",
   "repos": [
     {
       "repo": "KingVacua/VacuaInterval",
-      "newest": {
-        "workflow": "self-check",
-        "sha": "85cdb1d",
-        "conclusion": "in_progress",
-        "started_at": "2026-12-20T02:19:56Z"
-      },
-      "late": [
-        {
-          "workflow": "Apollyon OPEN world writing batch",
-          "file": "apollyon-world-work.yml",
-          "last": null,
-          "reason": "no run on main"
-        },
-        {
-          "workflow": "Database hygiene audit",
-          "file": "database-hygiene-audit.yml",
-          "last": null,
-          "reason": "no run on main"
-        },
-        {
-          "workflow": "Read-Write Governance Observer",
-          "file": "read-write-governance-observer.yml",
-          "last": "2026-12-19T23:59:43Z",
-          "reason": "quiet for 140 minutes"
-        }
-      ],
-      "failed": [],
-      "healed": [
-        {
-          "workflow": "Apollyon OPEN world writing batch",
-          "action": "dispatch"
-        },
-        {
-          "workflow": "Database hygiene audit",
-          "action": "dispatch"
-        }
-      ],
-      "skipped": [],
-      "checked_at": "2026-12-20T02:20:26Z",
+      "checked_at": "2026-12-20T08:28:13Z",
       "window_local": "02:00-03:00",
       "window_tz": "America/Chicago",
       "window_utc": "08:00-09:00 UTC",
-      "maintenance": false
+      "maintenance": true,
+      "newest": null,
+      "late": [],
+      "failed": [],
+      "healed": [],
+      "skipped": [
+        {
+          "workflow": "-",
+          "reason": "maintenance window: status only"
+        }
+      ]
     }
   ]
 }
