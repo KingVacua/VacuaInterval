@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "repo": "KingVacua/VacuaInterval",
-  "changed_at": "2026-12-21T06:58:49Z",
+  "changed_at": "2026-12-21T07:32:40Z",
   "maintenance": false,
   "window_local": "02:00-03:00",
   "window_tz": "America/Chicago",
@@ -10,16 +10,23 @@
     {
       "repo": "KingVacua/VacuaInterval",
       "newest": {
-        "workflow": "self-check",
-        "sha": "fe9a552",
+        "workflow": "BOOK-VACUA adaptive operations",
+        "sha": "0fbc85c",
         "conclusion": "in_progress",
-        "started_at": "2026-12-21T06:58:34Z"
+        "started_at": "2026-12-21T07:32:29Z"
       },
-      "late": [],
+      "late": [
+        {
+          "workflow": "CI incident reporting",
+          "file": "ci-response-events.yml",
+          "last": "2026-12-21T06:58:29Z",
+          "reason": "quiet for 34 minutes"
+        }
+      ],
       "failed": [],
       "healed": [],
       "skipped": [],
-      "checked_at": "2026-12-21T06:58:49Z",
+      "checked_at": "2026-12-21T07:32:40Z",
       "window_local": "02:00-03:00",
       "window_tz": "America/Chicago",
       "window_utc": "08:00-09:00 UTC",
