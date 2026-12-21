@@ -59,5 +59,7 @@
     "heal|KingVacua/VacuaInterval|.github/workflows/read-write-governance-observer.yml": "2026-12-21T00:36:56Z",
     "heal|KingVacua/VacuaInterval|.github/workflows/self-check.yml": "2026-12-21T00:36:56Z"
   },
-  "reruns": {}
+  "reruns": {
+    "KingVacua/VacuaInterval|Read-Write Governance Observer|50702015153": "2026-12-21T01:22:56Z"
+  }
 }
