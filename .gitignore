@@ -1,2 +1,19 @@
 __pycache__/
 .pre-push-audit.conf
+# Workflow outputs and local Python caches
+.venv/
+.pytest_cache/
+*.log
+apollyon-output/
+apollyon-world-output/
+adaptive-output/
+ci-results/
+ci-summary/
+response-output/
+approved-repair-*.json
+repair-regression-results.json
+ecosystem-report.json
+task-request.json
+secret-maintenance.json
+setup-readiness.json
+visual-audit-report.json
