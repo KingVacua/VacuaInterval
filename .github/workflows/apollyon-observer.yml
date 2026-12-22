@@ -15,6 +15,10 @@ concurrency:
   cancel-in-progress: false
 jobs:
   observe:
+    permissions:
+      checks: read
+      contents: read
+      pull-requests: read
     if: github.repository == 'KingVacua/VacuaInterval' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 3
