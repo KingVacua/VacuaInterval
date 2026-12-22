@@ -16,6 +16,8 @@ concurrency:
   cancel-in-progress: true
 jobs:
   test:
+    permissions:
+      contents: read
     name: CI response package validation
     runs-on: ubuntu-24.04
     timeout-minutes: 10

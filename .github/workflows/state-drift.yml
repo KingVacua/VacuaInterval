@@ -13,6 +13,8 @@ concurrency:
   cancel-in-progress: true
 jobs:
   drift:
+    permissions:
+      contents: read
     name: File and Notion page agree
     runs-on: ubuntu-24.04
     timeout-minutes: 5

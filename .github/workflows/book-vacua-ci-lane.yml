@@ -11,6 +11,8 @@ permissions:
   contents: read
 jobs:
   evidence:
+    permissions:
+      contents: read
     name: ${{ inputs.lane }} evidence
     runs-on: ubuntu-24.04
     timeout-minutes: 10
@@ -61,6 +63,7 @@ jobs:
           if-no-files-found: error
           retention-days: 14
   diagnostic:
+    permissions: {}
     needs: evidence
     if: always()
     name: "${{ inputs.lane }} diagnosis - ${{ needs.evidence.outputs.diagnostic || 'DIAGNOSTIC_UNAVAILABLE' }}"

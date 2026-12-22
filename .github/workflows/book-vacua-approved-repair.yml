@@ -27,6 +27,8 @@ concurrency:
   cancel-in-progress: false
 jobs:
   checks:
+    permissions:
+      contents: read
     name: Approved repair tests
     runs-on: ubuntu-24.04
     timeout-minutes: 10

@@ -27,6 +27,8 @@ concurrency:
   cancel-in-progress: true
 jobs:
   properties:
+    permissions:
+      contents: read
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     env:
