@@ -15,7 +15,7 @@ permissions:
 concurrency:
   # github.workflow is the caller's name for a called run, so the push run and
   # the coordinated CI copy never cancel each other.
-  group: book-vacua-registry-baseline-${{ github.workflow }}-${{ github.ref }}
+  group: ${{ github.workflow }}-${{ github.ref }}-${{ github.sha }}
   cancel-in-progress: true
 jobs:
   baseline:

@@ -23,7 +23,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: validator-properties-${{ github.workflow }}-${{ github.ref }}-${{ github.event_name }}
+  group: ${{ github.workflow }}-${{ github.ref }}-${{ github.sha }}
   cancel-in-progress: true
 jobs:
   properties:
