@@ -10,7 +10,7 @@ on:
 permissions: {}
 
 concurrency:
-  group: governance-observer
+  group: governance-observer-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:

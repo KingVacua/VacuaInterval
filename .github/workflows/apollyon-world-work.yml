@@ -8,7 +8,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: apollyon-world-work-main
+  group: apollyon-world-work-main-${{ github.ref }}
   cancel-in-progress: false
 jobs:
   write-draft:
