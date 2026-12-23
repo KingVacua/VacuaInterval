@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "repo": "KingVacua/VacuaInterval",
-  "changed_at": "2026-12-23T05:08:26Z",
+  "changed_at": "2026-12-23T11:48:17Z",
   "maintenance": false,
   "window_local": "02:00-03:00",
   "window_tz": "America/Chicago",
@@ -10,40 +10,29 @@
     {
       "repo": "KingVacua/VacuaInterval",
       "newest": {
-        "workflow": "self-check",
-        "sha": "ca2c075",
-        "conclusion": "in_progress",
-        "started_at": "2026-12-23T05:08:13Z"
+        "workflow": "CI incident reporting",
+        "sha": "427a5dc",
+        "conclusion": "skipped",
+        "started_at": "2026-12-23T11:48:13Z"
       },
       "late": [
         {
-          "workflow": "Apollyon read-only observer",
-          "file": "apollyon-observer.yml",
-          "last": null,
-          "reason": "no run on main"
+          "workflow": "heal missed schedules",
+          "file": "heal-schedules.yml",
+          "last": "2026-12-23T05:07:47Z",
+          "reason": "quiet for 400 minutes"
         },
         {
-          "workflow": "BOOK-VACUA adaptive operations",
-          "file": "book-vacua-adaptive.yml",
-          "last": "2026-12-23T04:31:12Z",
-          "reason": "quiet for 37 minutes"
-        },
-        {
-          "workflow": "CI incident reporting",
-          "file": "ci-response-events.yml",
-          "last": "2026-12-23T04:31:15Z",
-          "reason": "quiet for 37 minutes"
+          "workflow": "Read-Write Governance Observer",
+          "file": "read-write-governance-observer.yml",
+          "last": "2026-12-23T08:42:33Z",
+          "reason": "quiet for 185 minutes"
         }
       ],
       "failed": [],
-      "healed": [
-        {
-          "workflow": "Apollyon read-only observer",
-          "action": "dispatch"
-        }
-      ],
+      "healed": [],
       "skipped": [],
-      "checked_at": "2026-12-23T05:08:26Z",
+      "checked_at": "2026-12-23T11:48:17Z",
       "window_local": "02:00-03:00",
       "window_tz": "America/Chicago",
       "window_utc": "08:00-09:00 UTC",
