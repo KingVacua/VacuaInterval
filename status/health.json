@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "repo": "KingVacua/VacuaInterval",
-  "changed_at": "2026-12-23T04:31:19Z",
+  "changed_at": "2026-12-23T05:08:26Z",
   "maintenance": false,
   "window_local": "02:00-03:00",
   "window_tz": "America/Chicago",
@@ -10,50 +10,40 @@
     {
       "repo": "KingVacua/VacuaInterval",
       "newest": {
-        "workflow": "CI incident reporting",
-        "sha": "7e0537f",
+        "workflow": "self-check",
+        "sha": "ca2c075",
         "conclusion": "in_progress",
-        "started_at": "2026-12-23T04:31:15Z"
+        "started_at": "2026-12-23T05:08:13Z"
       },
       "late": [
         {
-          "workflow": "Apollyon OPEN world writing batch",
-          "file": "apollyon-world-work.yml",
+          "workflow": "Apollyon read-only observer",
+          "file": "apollyon-observer.yml",
           "last": null,
           "reason": "no run on main"
         },
         {
-          "workflow": "Database hygiene audit",
-          "file": "database-hygiene-audit.yml",
-          "last": null,
-          "reason": "no run on main"
+          "workflow": "BOOK-VACUA adaptive operations",
+          "file": "book-vacua-adaptive.yml",
+          "last": "2026-12-23T04:31:12Z",
+          "reason": "quiet for 37 minutes"
         },
         {
-          "workflow": "heal missed schedules",
-          "file": "heal-schedules.yml",
-          "last": "2026-12-22T23:46:46Z",
-          "reason": "quiet for 284 minutes"
-        },
-        {
-          "workflow": "Read-Write Governance Observer",
-          "file": "read-write-governance-observer.yml",
-          "last": "2026-12-23T01:44:54Z",
-          "reason": "quiet for 166 minutes"
+          "workflow": "CI incident reporting",
+          "file": "ci-response-events.yml",
+          "last": "2026-12-23T04:31:15Z",
+          "reason": "quiet for 37 minutes"
         }
       ],
       "failed": [],
       "healed": [
         {
-          "workflow": "Apollyon OPEN world writing batch",
-          "action": "dispatch"
-        },
-        {
-          "workflow": "Database hygiene audit",
+          "workflow": "Apollyon read-only observer",
           "action": "dispatch"
         }
       ],
       "skipped": [],
-      "checked_at": "2026-12-23T04:31:19Z",
+      "checked_at": "2026-12-23T05:08:26Z",
       "window_local": "02:00-03:00",
       "window_tz": "America/Chicago",
       "window_utc": "08:00-09:00 UTC",
