@@ -9,7 +9,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: database-hygiene-audit
+  group: database-hygiene-audit-${{ github.ref }}
   cancel-in-progress: false
 jobs:
   audit:

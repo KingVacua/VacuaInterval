@@ -11,7 +11,7 @@ permissions:
   pull-requests: read
   checks: read
 concurrency:
-  group: apollyon-read-only-observer
+  group: apollyon-read-only-observer-${{ github.ref }}
   cancel-in-progress: false
 jobs:
   observe:

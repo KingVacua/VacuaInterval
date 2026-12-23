@@ -18,7 +18,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: book-vacua-acceptance-evidence
+  group: book-vacua-acceptance-evidence-${{ github.ref }}
   cancel-in-progress: false
 jobs:
   bootstrap:
