@@ -1,5 +1,6 @@
 # Purpose: Run the BOOK-VACUA reconciliation review.
 # State: live
+# Pull request trigger: no path filter, so the required review check reports on every PR.
 name: BOOK-VACUA reconciliation review
 on:
   workflow_dispatch:
