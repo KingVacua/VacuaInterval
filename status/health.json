@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "repo": "KingVacua/VacuaInterval",
-  "changed_at": "2026-12-24T17:30:28Z",
+  "changed_at": "2026-12-24T19:26:04Z",
   "maintenance": false,
   "window_local": "02:00-03:00",
   "window_tz": "America/Chicago",
@@ -10,50 +10,27 @@
     {
       "repo": "KingVacua/VacuaInterval",
       "newest": {
-        "workflow": "BOOK-VACUA adaptive operations",
+        "workflow": "self-check",
         "sha": "c45fb5a",
         "conclusion": "in_progress",
-        "started_at": "2026-12-24T17:30:22Z"
+        "started_at": "2026-12-24T19:25:50Z"
       },
       "late": [
-        {
-          "workflow": "Apollyon read-only observer",
-          "file": "apollyon-observer.yml",
-          "last": null,
-          "reason": "no run on main"
-        },
-        {
-          "workflow": "BOOK-VACUA visual asset audit",
-          "file": "book-vacua-visual-assets.yml",
-          "last": null,
-          "reason": "no run on main"
-        },
         {
           "workflow": "CI incident reporting",
           "file": "ci-response-events.yml",
           "last": "2026-12-24T13:40:11Z",
-          "reason": "quiet for 230 minutes"
+          "reason": "quiet for 345 minutes"
         },
         {
-          "workflow": "heal missed schedules",
-          "file": "heal-schedules.yml",
-          "last": "2026-12-24T12:43:16Z",
-          "reason": "quiet for 287 minutes"
-        },
-        {
-          "workflow": "Read-Write Governance Observer",
-          "file": "read-write-governance-observer.yml",
-          "last": "2026-12-24T16:24:42Z",
-          "reason": "quiet for 65 minutes"
+          "workflow": "Database hygiene audit",
+          "file": "database-hygiene-audit.yml",
+          "last": null,
+          "reason": "no run on main"
         }
       ],
       "failed": [],
-      "healed": [
-        {
-          "workflow": "BOOK-VACUA visual asset audit",
-          "action": "dispatch"
-        }
-      ],
+      "healed": [],
       "skipped": [
         {
           "workflow": "-",
@@ -62,13 +39,9 @@
         {
           "workflow": "-",
           "reason": "skipped a run with an unreadable workflow path"
-        },
-        {
-          "workflow": "-",
-          "reason": "skipped a run with an unreadable workflow path"
         }
       ],
-      "checked_at": "2026-12-24T17:30:28Z",
+      "checked_at": "2026-12-24T19:26:04Z",
       "window_local": "02:00-03:00",
       "window_tz": "America/Chicago",
       "window_utc": "08:00-09:00 UTC",
