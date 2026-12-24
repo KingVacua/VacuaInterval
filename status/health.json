@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "repo": "KingVacua/VacuaInterval",
-  "changed_at": "2026-12-24T07:55:55Z",
+  "changed_at": "2026-12-24T10:53:38Z",
   "maintenance": false,
   "window_local": "02:00-03:00",
   "window_tz": "America/Chicago",
@@ -11,11 +11,17 @@
       "repo": "KingVacua/VacuaInterval",
       "newest": {
         "workflow": "heal missed schedules",
-        "sha": "05c4af5",
-        "conclusion": "pending",
-        "started_at": "2026-12-24T07:55:48Z"
+        "sha": "96b87b6",
+        "conclusion": "queued",
+        "started_at": "2026-12-24T10:53:36Z"
       },
       "late": [
+        {
+          "workflow": "Apollyon read-only observer",
+          "file": "apollyon-observer.yml",
+          "last": null,
+          "reason": "no run on main"
+        },
         {
           "workflow": "Apollyon OPEN world writing batch",
           "file": "apollyon-world-work.yml",
@@ -25,12 +31,6 @@
         {
           "workflow": "BOOK-VACUA acceptance evidence",
           "file": "book-vacua-acceptance-evidence.yml",
-          "last": null,
-          "reason": "no run on main"
-        },
-        {
-          "workflow": "BOOK-VACUA adaptive operations",
-          "file": "book-vacua-adaptive.yml",
           "last": null,
           "reason": "no run on main"
         },
@@ -49,12 +49,17 @@
         {
           "workflow": "Read-Write Governance Observer",
           "file": "read-write-governance-observer.yml",
-          "last": null,
-          "reason": "no run on main"
+          "last": "2026-12-24T08:44:07Z",
+          "reason": "quiet for 129 minutes"
         }
       ],
       "failed": [],
-      "healed": [],
+      "healed": [
+        {
+          "workflow": "Apollyon read-only observer",
+          "action": "dispatch"
+        }
+      ],
       "skipped": [
         {
           "workflow": "-",
@@ -69,7 +74,7 @@
           "reason": "skipped a run with an unreadable workflow path"
         }
       ],
-      "checked_at": "2026-12-24T07:55:55Z",
+      "checked_at": "2026-12-24T10:53:38Z",
       "window_local": "02:00-03:00",
       "window_tz": "America/Chicago",
       "window_utc": "08:00-09:00 UTC",
