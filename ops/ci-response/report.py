@@ -64,7 +64,9 @@ class Connection(http.client.HTTPSConnection):
             raise Denied('non-public GitHub resolution')
         raw = socket.create_connection((sorted(addresses)[0],443), timeout=20)
         try:
-            self.sock = ssl.create_default_context().wrap_socket(raw,server_hostname=HOST)
+            context = ssl.create_default_context()
+            context.minimum_version = ssl.TLSVersion.TLSv1_2
+            self.sock = context.wrap_socket(raw,server_hostname=HOST)
         except BaseException:
             raw.close()
             raise

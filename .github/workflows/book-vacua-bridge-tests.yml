@@ -42,9 +42,10 @@ jobs:
           python -m pip check
           python - <<'PY'
           from importlib.metadata import version
-          assert version('mcp') == '1.29.0', version('mcp')
+          mcp_version = tuple(int(part) for part in version('mcp').split('.')[:2])
+          assert (1, 30) <= mcp_version < (2, 0), version('mcp')
           assert version('uvicorn') == '0.38.0', version('uvicorn')
-          print('Verified mcp==1.29.0 and uvicorn==0.38.0')
+          print('Verified mcp>=1.30.0,<2 and uvicorn==0.38.0')
           PY
       - name: Run scoped bridge tests
         run: |
