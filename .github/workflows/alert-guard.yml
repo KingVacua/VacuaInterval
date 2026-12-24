@@ -14,7 +14,7 @@ on:
     # Monday in the quiet 09:00 UTC hour. Keep one minute per repository so
     # the 18 copies do not fire in the same minute; only this minute may differ
     # from the canonical workflow.
-    - cron: '03 9 * * 1'
+    - cron: '20 9 * * 1'
   workflow_dispatch:
 
 permissions: {}
