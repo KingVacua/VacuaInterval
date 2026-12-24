@@ -7,7 +7,6 @@ on:
     branches: [main]
     paths: ['.python-version', 'projects/BOOK-VACUA/bridge/**', '.github/workflows/book-vacua-bridge-tests.yml', 'canon/BRAIN.md', 'canon/BOOK-VACUA-TRUSTED-INJECTIONS.md', 'projects/BOOK-VACUA/WORKING-BIBLE*.md', 'contexts/BOOK-VACUA/**/*.md', 'contexts/BOOK-VACUA/**/*.json']
   pull_request:
-    paths: ['.python-version', 'projects/BOOK-VACUA/bridge/**', '.github/workflows/book-vacua-bridge-tests.yml', 'canon/BRAIN.md', 'canon/BOOK-VACUA-TRUSTED-INJECTIONS.md', 'projects/BOOK-VACUA/WORKING-BIBLE*.md', 'contexts/BOOK-VACUA/**/*.md', 'contexts/BOOK-VACUA/**/*.json']
 permissions:
   contents: read
 concurrency:

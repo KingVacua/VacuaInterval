@@ -3,9 +3,6 @@
 name: Database hygiene CI
 on:
   pull_request:
-    paths:
-      - 'projects/BOOK-VACUA/ci_reporting/**'
-      - '.github/workflows/database-hygiene-ci.yml'
   push:
     branches: ['book-vacua/secure-ingress-v1']
     paths:

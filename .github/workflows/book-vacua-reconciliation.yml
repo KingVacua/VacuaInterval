@@ -6,7 +6,6 @@ on:
   push:
     paths: ['canon/BRAIN.md', 'projects/BOOK-VACUA/**', '.github/workflows/book-vacua-reconciliation.yml']
   pull_request:
-    paths: ['canon/BRAIN.md', 'projects/BOOK-VACUA/**', '.github/workflows/book-vacua-reconciliation.yml']
 permissions:
   contents: read
 concurrency:

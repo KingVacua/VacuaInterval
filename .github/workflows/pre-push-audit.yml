@@ -13,11 +13,6 @@ on:
       - 'review-watch-report.json'
       - 'reconciliation-report.json'
   pull_request:
-    paths-ignore:
-      - '**/*.md'
-      - 'records/**'
-      - 'review-watch-report.json'
-      - 'reconciliation-report.json'
 
 permissions:
   contents: read

@@ -7,9 +7,6 @@ on:
       - 'projects/BOOK-VACUA/reconciliation/**'
       - '.github/workflows/book-vacua-approved-repair.yml'
   pull_request:
-    paths:
-      - 'projects/BOOK-VACUA/reconciliation/**'
-      - '.github/workflows/book-vacua-approved-repair.yml'
   workflow_dispatch:
     inputs:
       repair_plan:

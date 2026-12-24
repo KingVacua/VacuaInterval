@@ -3,9 +3,6 @@
 name: BOOK-VACUA Living World Tests
 on:
   pull_request:
-    paths:
-      - 'projects/BOOK-VACUA/**'
-      - '.github/workflows/book-vacua-living-world-tests.yml'
   push:
     branches: [main]
     paths:
