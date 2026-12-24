@@ -12,12 +12,6 @@ on:
       - '.github/workflows/**'
   pull_request:
     branches: [main]
-    paths:
-      - 'projects/**'
-      - 'contexts/BOOK-VACUA/**'
-      - 'canon/BRAIN.md'
-      - 'canon/BOOK-VACUA-TRUSTED-INJECTIONS.md'
-      - '.github/workflows/**'
   workflow_dispatch:
 permissions:
   contents: read

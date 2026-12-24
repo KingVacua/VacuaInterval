@@ -3,9 +3,6 @@
 name: CI response package checks
 on:
   pull_request:
-    paths:
-      - 'ops/ci-response/**'
-      - '.github/workflows/ci-response-check.yml'
   push:
     branches: [main, automation/ci-failure-response-20261110]
   workflow_dispatch:

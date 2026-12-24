@@ -1,12 +1,12 @@
 # Purpose: Run the BOOK-VACUA reconciliation review.
 # State: live
+# Pull request trigger: no path filter, so the required review check reports on every PR.
 name: BOOK-VACUA reconciliation review
 on:
   workflow_dispatch:
   push:
     paths: ['canon/BRAIN.md', 'projects/BOOK-VACUA/**', '.github/workflows/book-vacua-reconciliation.yml']
   pull_request:
-    paths: ['canon/BRAIN.md', 'projects/BOOK-VACUA/**', '.github/workflows/book-vacua-reconciliation.yml']
 permissions:
   contents: read
 concurrency:

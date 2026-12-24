@@ -11,9 +11,6 @@ on:
       - 'projects/BOOK-VACUA/**'
       - '.github/workflows/book-vacua-visual-assets.yml'
   pull_request:
-    paths:
-      - 'projects/BOOK-VACUA/**'
-      - '.github/workflows/book-vacua-visual-assets.yml'
 permissions:
   contents: read
 concurrency:

@@ -6,7 +6,6 @@ on:
   push:
     paths: ['ops/hosted-gate/**']
   pull_request:
-    paths: ['ops/hosted-gate/**']
   workflow_dispatch:
 
 permissions:

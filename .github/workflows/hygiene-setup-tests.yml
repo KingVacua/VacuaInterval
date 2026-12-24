@@ -3,11 +3,6 @@
 name: Hygiene setup toolkit tests
 on:
   pull_request:
-    paths:
-      - 'projects/BOOK-VACUA/operations_setup/**'
-      - '.github/workflows/hygiene-setup-*.yml'
-      - '.github/workflows/hygiene-secret-maintenance.yml'
-      - '.github/workflows/hygiene-run-task.yml'
   push:
     branches: ['book-vacua/secure-ingress-v1']
     paths: ['projects/BOOK-VACUA/operations_setup/**', '.github/workflows/hygiene-setup-tests.yml']
