@@ -1522,7 +1522,7 @@ def check_findings(root, repo_name=""):
 def check(root, repo_name=""):
     return [
         "%s:%d: %s %s" % (label, line, rule, message)
-        for label, line, rule, message in find_findings(root, repo_name)
+        for label, line, rule, message in check_findings(root, repo_name)
     ]
 
 
