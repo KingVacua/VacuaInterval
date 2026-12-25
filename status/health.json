@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "repo": "KingVacua/VacuaInterval",
-  "changed_at": "2026-12-25T16:50:18Z",
+  "changed_at": "2026-12-25T18:56:05Z",
   "maintenance": false,
   "window_local": "02:00-03:00",
   "window_tz": "America/Chicago",
@@ -13,26 +13,14 @@
         "workflow": "self-check",
         "sha": "4abe14c",
         "conclusion": "in_progress",
-        "started_at": "2026-12-25T16:50:00Z"
+        "started_at": "2026-12-25T18:55:49Z"
       },
       "late": [
         {
-          "workflow": "Apollyon read-only observer",
-          "file": "apollyon-observer.yml",
-          "last": null,
-          "reason": "no run on main"
-        },
-        {
           "workflow": "CI incident reporting",
           "file": "ci-response-events.yml",
-          "last": "2026-12-25T10:59:40Z",
-          "reason": "quiet for 350 minutes"
-        },
-        {
-          "workflow": "heal missed schedules",
-          "file": "heal-schedules.yml",
-          "last": "2026-12-25T12:01:32Z",
-          "reason": "quiet for 288 minutes"
+          "last": "2026-12-25T17:38:17Z",
+          "reason": "quiet for 77 minutes"
         }
       ],
       "failed": [],
@@ -43,7 +31,7 @@
           "reason": "skipped a run with an unreadable workflow path"
         }
       ],
-      "checked_at": "2026-12-25T16:50:18Z",
+      "checked_at": "2026-12-25T18:56:05Z",
       "window_local": "02:00-03:00",
       "window_tz": "America/Chicago",
       "window_utc": "08:00-09:00 UTC",
