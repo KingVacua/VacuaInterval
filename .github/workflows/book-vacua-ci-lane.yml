@@ -9,6 +9,9 @@ on:
         type: string
 permissions:
   contents: read
+concurrency:
+  group: book-vacua-ci-lane-${{ inputs.lane }}-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   evidence:
     permissions:

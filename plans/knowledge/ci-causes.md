@@ -263,3 +263,13 @@ Evidence: local reproduction before the fix. P57 against the 18 repo clones befo
 Fixed by: `KingVacua/pre-push-audit` PR #185 (merge `e95059cac5dbe98089f6d6953b61e2ab379636da`) adds `config/shared-files.json` and `scripts/check_shared_drift.py` (P57), fixtures and break tests, wires P57 into `.github/workflows/check-workflows.yml`, updates docs and records K-73; each differing repo gets one small sync PR. In this repo `.pre-push-audit.conf.example` and `.github/workflows/self-check-template.yml` are synced to the canonical copies.
 
 Rule (K-33): every shared file is one table entry with its canonical path, copy path, compare mode and carrier repos; a new shared file or a repo that starts or stops carrying one updates the table in the same change. Run P57 on every repo, promote stricter local hardening into canonical before syncing, and never delete a shared file to silence the rule.
+
+## 2026-12-25 - process guard findings for missing AGENTS.md and workflow concurrency (K-111) - VacuaInterval
+
+Cause (K-111): the repository had no root `AGENTS.md`, and three reusable book workflows (`book-vacua-ci-lane.yml`, `book-vacua-review-watch.yml` and `book-vacua-security-audit.yml`) had no `concurrency:` block. The ecosystem lint and P13 skip reusable workflows, so those gaps passed local checks and the P88 process guard on `KingVacua/pre-push-audit` reported them.
+
+Evidence: `scripts/process_guard.py --organizer config/organizer.json` on `KingVacua/VacuaInterval` printed `no AGENTS.md`, then `no concurrency group: .github/workflows/book-vacua-ci-lane.yml`, `no concurrency group: .github/workflows/book-vacua-review-watch.yml` and `no concurrency group: .github/workflows/book-vacua-security-audit.yml`. process-guard run 51801188999 on `3d4c3457` reported 6 findings in 3 of 18 repos, with those four in `VacuaInterval`.
+
+Fix: `KingVacua/VacuaInterval` PR #124 adds a root `AGENTS.md` with the four process rules (work on a branch and never commit to `main`, open a pull request, merge only when every job passed, never weaken a check) and adds one `concurrency:` group to each of the three workflows with `cancel-in-progress: ${{ github.event_name == 'pull_request' }}`. No other workflow, job, check or rule changed.
+
+Rule (K-111): every non-deploy workflow file, including a reusable workflow, must have a non-empty `concurrency` group, and the repository root must have an `AGENTS.md` with the branch, pull request, all-jobs-pass and never-weaken lines. Run `python3 scripts/process_guard.py --organizer config/organizer.json` after changing a workflow and check the merged main run, not only the pull request run.

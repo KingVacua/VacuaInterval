@@ -5,6 +5,9 @@ on:
   workflow_call:
 permissions:
   contents: read
+concurrency:
+  group: book-vacua-review-watch-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   baseline:
     name: registry baseline check
