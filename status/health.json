@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "repo": "KingVacua/VacuaInterval",
-  "changed_at": "2026-12-25T12:02:09Z",
+  "changed_at": "2026-12-25T16:50:18Z",
   "maintenance": false,
   "window_local": "02:00-03:00",
   "window_tz": "America/Chicago",
@@ -11,20 +11,14 @@
       "repo": "KingVacua/VacuaInterval",
       "newest": {
         "workflow": "self-check",
-        "sha": "c45fb5a",
+        "sha": "4abe14c",
         "conclusion": "in_progress",
-        "started_at": "2026-12-25T12:01:54Z"
+        "started_at": "2026-12-25T16:50:00Z"
       },
       "late": [
         {
-          "workflow": "security alert guard",
-          "file": "alert-guard.yml",
-          "last": null,
-          "reason": "no run on main"
-        },
-        {
-          "workflow": "Apollyon OPEN world writing batch",
-          "file": "apollyon-world-work.yml",
+          "workflow": "Apollyon read-only observer",
+          "file": "apollyon-observer.yml",
           "last": null,
           "reason": "no run on main"
         },
@@ -32,18 +26,24 @@
           "workflow": "CI incident reporting",
           "file": "ci-response-events.yml",
           "last": "2026-12-25T10:59:40Z",
-          "reason": "quiet for 62 minutes"
+          "reason": "quiet for 350 minutes"
+        },
+        {
+          "workflow": "heal missed schedules",
+          "file": "heal-schedules.yml",
+          "last": "2026-12-25T12:01:32Z",
+          "reason": "quiet for 288 minutes"
         }
       ],
       "failed": [],
-      "healed": [
+      "healed": [],
+      "skipped": [
         {
-          "workflow": "security alert guard",
-          "action": "dispatch"
+          "workflow": "-",
+          "reason": "skipped a run with an unreadable workflow path"
         }
       ],
-      "skipped": [],
-      "checked_at": "2026-12-25T12:02:09Z",
+      "checked_at": "2026-12-25T16:50:18Z",
       "window_local": "02:00-03:00",
       "window_tz": "America/Chicago",
       "window_utc": "08:00-09:00 UTC",
