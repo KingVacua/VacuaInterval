@@ -5,6 +5,9 @@ on:
   workflow_call:
 permissions:
   contents: read
+concurrency:
+  group: book-vacua-security-audit-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   security:
     uses: ./.github/workflows/book-vacua-ci-lane.yml
