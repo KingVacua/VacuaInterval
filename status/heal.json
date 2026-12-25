@@ -83,7 +83,7 @@
     "KingVacua/VacuaInterval|Read-Write Governance Observer|2026-12-25": "2026-12-25T08:05:14Z",
     "KingVacua/VacuaInterval|heal missed schedules|2026-12-23": "2026-12-23T23:17:46Z",
     "KingVacua/VacuaInterval|heal missed schedules|2026-12-24": "2026-12-24T22:10:34Z",
-    "KingVacua/VacuaInterval|heal missed schedules|2026-12-25": "2026-12-25T02:39:35Z",
+    "KingVacua/VacuaInterval|heal missed schedules|2026-12-25": "2026-12-25T09:35:40Z",
     "KingVacua/VacuaInterval|security alert guard|2026-12-24": "2026-12-24T23:42:20Z",
     "KingVacua/VacuaInterval|self-check|2026-12-15": "2026-12-15T15:49:19Z",
     "KingVacua/VacuaInterval|self-check|2026-12-20": "2026-12-20T23:00:18Z",
@@ -97,7 +97,7 @@
     "heal|KingVacua/VacuaInterval|.github/workflows/book-vacua-adaptive.yml": "2026-12-25T08:05:14Z",
     "heal|KingVacua/VacuaInterval|.github/workflows/book-vacua-visual-assets.yml": "2026-12-25T08:05:14Z",
     "heal|KingVacua/VacuaInterval|.github/workflows/ci-response-events.yml": "2026-12-23T19:29:12Z",
-    "heal|KingVacua/VacuaInterval|.github/workflows/heal-schedules.yml": "2026-12-25T02:39:35Z",
+    "heal|KingVacua/VacuaInterval|.github/workflows/heal-schedules.yml": "2026-12-25T09:35:40Z",
     "heal|KingVacua/VacuaInterval|.github/workflows/read-write-governance-observer.yml": "2026-12-25T08:05:14Z",
     "heal|KingVacua/VacuaInterval|.github/workflows/self-check.yml": "2026-12-25T08:05:14Z"
   },

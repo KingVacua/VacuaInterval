@@ -1,29 +1,42 @@
 {
   "schema_version": 1,
   "repo": "KingVacua/VacuaInterval",
-  "changed_at": "2026-12-25T08:05:38Z",
-  "maintenance": true,
+  "changed_at": "2026-12-25T09:35:46Z",
+  "maintenance": false,
   "window_local": "02:00-03:00",
   "window_tz": "America/Chicago",
   "window_utc": "08:00-09:00 UTC",
   "repos": [
     {
       "repo": "KingVacua/VacuaInterval",
-      "checked_at": "2026-12-25T08:05:38Z",
+      "newest": {
+        "workflow": "self-check",
+        "sha": "c45fb5a",
+        "conclusion": "in_progress",
+        "started_at": "2026-12-25T09:35:32Z"
+      },
+      "late": [
+        {
+          "workflow": "CI incident reporting",
+          "file": "ci-response-events.yml",
+          "last": "2026-12-25T07:52:16Z",
+          "reason": "quiet for 103 minutes"
+        },
+        {
+          "workflow": "heal missed schedules",
+          "file": "heal-schedules.yml",
+          "last": "2026-12-25T08:05:03Z",
+          "reason": "quiet for 90 minutes"
+        }
+      ],
+      "failed": [],
+      "healed": [],
+      "skipped": [],
+      "checked_at": "2026-12-25T09:35:46Z",
       "window_local": "02:00-03:00",
       "window_tz": "America/Chicago",
       "window_utc": "08:00-09:00 UTC",
-      "maintenance": true,
-      "newest": null,
-      "late": [],
-      "failed": [],
-      "healed": [],
-      "skipped": [
-        {
-          "workflow": "-",
-          "reason": "maintenance window: status only"
-        }
-      ]
+      "maintenance": false
     }
   ]
 }
