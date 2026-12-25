@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "repo": "KingVacua/VacuaInterval",
-  "changed_at": "2026-12-25T18:56:05Z",
+  "changed_at": "2026-12-25T21:41:46Z",
   "maintenance": false,
   "window_local": "02:00-03:00",
   "window_tz": "America/Chicago",
@@ -13,14 +13,26 @@
         "workflow": "self-check",
         "sha": "4abe14c",
         "conclusion": "in_progress",
-        "started_at": "2026-12-25T18:55:49Z"
+        "started_at": "2026-12-25T21:41:32Z"
       },
       "late": [
         {
           "workflow": "CI incident reporting",
           "file": "ci-response-events.yml",
           "last": "2026-12-25T17:38:17Z",
-          "reason": "quiet for 77 minutes"
+          "reason": "quiet for 243 minutes"
+        },
+        {
+          "workflow": "Database hygiene audit",
+          "file": "database-hygiene-audit.yml",
+          "last": null,
+          "reason": "no run on main"
+        },
+        {
+          "workflow": "heal missed schedules",
+          "file": "heal-schedules.yml",
+          "last": "2026-12-25T18:55:29Z",
+          "reason": "quiet for 166 minutes"
         }
       ],
       "failed": [],
@@ -31,7 +43,7 @@
           "reason": "skipped a run with an unreadable workflow path"
         }
       ],
-      "checked_at": "2026-12-25T18:56:05Z",
+      "checked_at": "2026-12-25T21:41:46Z",
       "window_local": "02:00-03:00",
       "window_tz": "America/Chicago",
       "window_utc": "08:00-09:00 UTC",
