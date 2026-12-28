@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "repo": "KingVacua/VacuaInterval",
-  "changed_at": "2026-12-28T10:57:33Z",
+  "changed_at": "2026-12-28T16:26:34Z",
   "maintenance": false,
   "window_local": "02:00-03:00",
   "window_tz": "America/Chicago",
@@ -11,22 +11,43 @@
       "repo": "KingVacua/VacuaInterval",
       "newest": {
         "workflow": "self-check",
-        "sha": "761063a",
+        "sha": "ca8b94d",
         "conclusion": "in_progress",
-        "started_at": "2026-12-28T10:57:03Z"
+        "started_at": "2026-12-28T16:26:13Z"
       },
       "late": [
         {
           "workflow": "CI incident reporting",
           "file": "ci-response-events.yml",
           "last": "2026-12-28T08:45:38Z",
-          "reason": "quiet for 131 minutes"
+          "reason": "quiet for 460 minutes"
+        },
+        {
+          "workflow": "heal missed schedules",
+          "file": "heal-schedules.yml",
+          "last": "2026-12-28T10:56:43Z",
+          "reason": "quiet for 329 minutes"
+        },
+        {
+          "workflow": "Read-Write Governance Observer",
+          "file": "read-write-governance-observer.yml",
+          "last": "2026-12-28T10:57:01Z",
+          "reason": "quiet for 329 minutes"
         }
       ],
       "failed": [],
       "healed": [],
-      "skipped": [],
-      "checked_at": "2026-12-28T10:57:33Z",
+      "skipped": [
+        {
+          "workflow": "-",
+          "reason": "skipped a run with an unreadable workflow path"
+        },
+        {
+          "workflow": "-",
+          "reason": "skipped a run with an unreadable workflow path"
+        }
+      ],
+      "checked_at": "2026-12-28T16:26:34Z",
       "window_local": "02:00-03:00",
       "window_tz": "America/Chicago",
       "window_utc": "08:00-09:00 UTC",
