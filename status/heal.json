@@ -52,7 +52,7 @@
     "KingVacua/VacuaInterval|BOOK-VACUA adaptive operations|2026-12-26": "2026-12-26T20:39:57Z",
     "KingVacua/VacuaInterval|BOOK-VACUA adaptive operations|2026-12-27": "2026-12-27T22:47:36Z",
     "KingVacua/VacuaInterval|BOOK-VACUA adaptive operations|2026-12-28": "2026-12-28T21:24:22Z",
-    "KingVacua/VacuaInterval|BOOK-VACUA adaptive operations|2026-12-29": "2026-12-29T03:54:52Z",
+    "KingVacua/VacuaInterval|BOOK-VACUA adaptive operations|2026-12-29": "2026-12-29T12:04:38Z",
     "KingVacua/VacuaInterval|BOOK-VACUA visual asset audit|2026-12-14": "2026-12-14T22:09:04Z",
     "KingVacua/VacuaInterval|BOOK-VACUA visual asset audit|2026-12-16": "2026-12-16T18:21:25Z",
     "KingVacua/VacuaInterval|BOOK-VACUA visual asset audit|2026-12-19": "2026-12-19T17:43:40Z",
@@ -110,7 +110,7 @@
     "KingVacua/VacuaInterval|Read-Write Governance Observer|2026-12-26": "2026-12-26T22:52:47Z",
     "KingVacua/VacuaInterval|Read-Write Governance Observer|2026-12-27": "2026-12-27T22:47:36Z",
     "KingVacua/VacuaInterval|Read-Write Governance Observer|2026-12-28": "2026-12-28T21:24:22Z",
-    "KingVacua/VacuaInterval|Read-Write Governance Observer|2026-12-29": "2026-12-29T07:45:27Z",
+    "KingVacua/VacuaInterval|Read-Write Governance Observer|2026-12-29": "2026-12-29T12:04:38Z",
     "KingVacua/VacuaInterval|heal missed schedules|2026-12-23": "2026-12-23T23:17:46Z",
     "KingVacua/VacuaInterval|heal missed schedules|2026-12-24": "2026-12-24T22:10:34Z",
     "KingVacua/VacuaInterval|heal missed schedules|2026-12-25": "2026-12-25T21:41:40Z",
@@ -133,15 +133,15 @@
     "KingVacua/VacuaInterval|self-check|2026-12-26": "2026-12-26T20:39:57Z",
     "KingVacua/VacuaInterval|self-check|2026-12-27": "2026-12-27T22:47:36Z",
     "KingVacua/VacuaInterval|self-check|2026-12-28": "2026-12-28T21:24:22Z",
-    "KingVacua/VacuaInterval|self-check|2026-12-29": "2026-12-29T03:54:52Z",
+    "KingVacua/VacuaInterval|self-check|2026-12-29": "2026-12-29T12:04:38Z",
     "heal|KingVacua/VacuaInterval|.github/workflows/apollyon-observer.yml": "2026-12-29T07:45:51Z",
     "heal|KingVacua/VacuaInterval|.github/workflows/book-vacua-acceptance-evidence.yml": "2026-12-28T16:27:07Z",
-    "heal|KingVacua/VacuaInterval|.github/workflows/book-vacua-adaptive.yml": "2026-12-29T03:54:52Z",
+    "heal|KingVacua/VacuaInterval|.github/workflows/book-vacua-adaptive.yml": "2026-12-29T12:04:38Z",
     "heal|KingVacua/VacuaInterval|.github/workflows/book-vacua-visual-assets.yml": "2026-12-29T07:45:51Z",
     "heal|KingVacua/VacuaInterval|.github/workflows/ci-response-events.yml": "2026-12-23T19:29:12Z",
     "heal|KingVacua/VacuaInterval|.github/workflows/heal-schedules.yml": "2026-12-29T07:45:27Z",
-    "heal|KingVacua/VacuaInterval|.github/workflows/read-write-governance-observer.yml": "2026-12-29T07:45:27Z",
-    "heal|KingVacua/VacuaInterval|.github/workflows/self-check.yml": "2026-12-29T03:54:52Z"
+    "heal|KingVacua/VacuaInterval|.github/workflows/read-write-governance-observer.yml": "2026-12-29T12:04:38Z",
+    "heal|KingVacua/VacuaInterval|.github/workflows/self-check.yml": "2026-12-29T12:04:38Z"
   },
   "reruns": {
     "KingVacua/VacuaInterval|Read-Write Governance Observer|50702015153": "2026-12-21T01:22:56Z"
