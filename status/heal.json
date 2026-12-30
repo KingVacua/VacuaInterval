@@ -117,7 +117,7 @@
     "KingVacua/VacuaInterval|Read-Write Governance Observer|2026-12-27": "2026-12-27T22:47:36Z",
     "KingVacua/VacuaInterval|Read-Write Governance Observer|2026-12-28": "2026-12-28T21:24:22Z",
     "KingVacua/VacuaInterval|Read-Write Governance Observer|2026-12-29": "2026-12-29T22:11:07Z",
-    "KingVacua/VacuaInterval|Read-Write Governance Observer|2026-12-30": "2026-12-30T08:26:43Z",
+    "KingVacua/VacuaInterval|Read-Write Governance Observer|2026-12-30": "2026-12-30T09:59:25Z",
     "KingVacua/VacuaInterval|heal missed schedules|2026-12-23": "2026-12-23T23:17:46Z",
     "KingVacua/VacuaInterval|heal missed schedules|2026-12-24": "2026-12-24T22:10:34Z",
     "KingVacua/VacuaInterval|heal missed schedules|2026-12-25": "2026-12-25T21:41:40Z",
@@ -125,7 +125,7 @@
     "KingVacua/VacuaInterval|heal missed schedules|2026-12-27": "2026-12-27T20:13:18Z",
     "KingVacua/VacuaInterval|heal missed schedules|2026-12-28": "2026-12-28T16:26:24Z",
     "KingVacua/VacuaInterval|heal missed schedules|2026-12-29": "2026-12-29T22:11:07Z",
-    "KingVacua/VacuaInterval|heal missed schedules|2026-12-30": "2026-12-30T02:49:56Z",
+    "KingVacua/VacuaInterval|heal missed schedules|2026-12-30": "2026-12-30T09:59:25Z",
     "KingVacua/VacuaInterval|security alert guard|2026-12-24": "2026-12-24T23:42:20Z",
     "KingVacua/VacuaInterval|security alert guard|2026-12-25": "2026-12-25T12:02:09Z",
     "KingVacua/VacuaInterval|security alert guard|2026-12-26": "2026-12-26T01:51:54Z",
@@ -148,8 +148,8 @@
     "heal|KingVacua/VacuaInterval|.github/workflows/book-vacua-adaptive.yml": "2026-12-30T08:26:43Z",
     "heal|KingVacua/VacuaInterval|.github/workflows/book-vacua-visual-assets.yml": "2026-12-30T08:26:43Z",
     "heal|KingVacua/VacuaInterval|.github/workflows/ci-response-events.yml": "2026-12-23T19:29:12Z",
-    "heal|KingVacua/VacuaInterval|.github/workflows/heal-schedules.yml": "2026-12-30T02:49:56Z",
-    "heal|KingVacua/VacuaInterval|.github/workflows/read-write-governance-observer.yml": "2026-12-30T08:26:43Z",
+    "heal|KingVacua/VacuaInterval|.github/workflows/heal-schedules.yml": "2026-12-30T09:59:25Z",
+    "heal|KingVacua/VacuaInterval|.github/workflows/read-write-governance-observer.yml": "2026-12-30T09:59:25Z",
     "heal|KingVacua/VacuaInterval|.github/workflows/self-check.yml": "2026-12-30T08:26:43Z"
   },
   "reruns": {
