@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "repo": "KingVacua/VacuaInterval",
-  "changed_at": "2027-01-01T00:25:26Z",
+  "changed_at": "2027-01-01T05:47:19Z",
   "maintenance": false,
   "window_local": "02:00-03:00",
   "window_tz": "America/Chicago",
@@ -13,30 +13,20 @@
         "workflow": "self-check",
         "sha": "f60f1cd",
         "conclusion": "in_progress",
-        "started_at": "2027-01-01T00:25:15Z"
+        "started_at": "2027-01-01T05:47:07Z"
       },
       "late": [
         {
           "workflow": "CI incident reporting",
           "file": "ci-response-events.yml",
-          "last": "2026-12-31T21:18:45Z",
-          "reason": "quiet for 186 minutes"
+          "last": "2027-01-01T02:03:29Z",
+          "reason": "quiet for 223 minutes"
         }
       ],
       "failed": [],
-      "healed": [
-        {
-          "workflow": "CI incident reporting",
-          "action": "dispatch"
-        }
-      ],
-      "skipped": [
-        {
-          "workflow": "-",
-          "reason": "skipped a run with an unreadable workflow path"
-        }
-      ],
-      "checked_at": "2027-01-01T00:25:26Z",
+      "healed": [],
+      "skipped": [],
+      "checked_at": "2027-01-01T05:47:19Z",
       "window_local": "02:00-03:00",
       "window_tz": "America/Chicago",
       "window_utc": "08:00-09:00 UTC",
