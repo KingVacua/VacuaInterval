@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "repo": "KingVacua/VacuaInterval",
-  "changed_at": "2027-01-01T14:39:41Z",
+  "changed_at": "2027-01-01T16:02:47Z",
   "maintenance": false,
   "window_local": "02:00-03:00",
   "window_tz": "America/Chicago",
@@ -13,20 +13,32 @@
         "workflow": "self-check",
         "sha": "f60f1cd",
         "conclusion": "in_progress",
-        "started_at": "2027-01-01T14:39:30Z"
+        "started_at": "2027-01-01T16:02:35Z"
       },
       "late": [
         {
           "workflow": "CI incident reporting",
           "file": "ci-response-events.yml",
           "last": "2027-01-01T09:53:57Z",
-          "reason": "quiet for 285 minutes"
+          "reason": "quiet for 368 minutes"
+        },
+        {
+          "workflow": "heal missed schedules",
+          "file": "heal-schedules.yml",
+          "last": "2027-01-01T14:39:09Z",
+          "reason": "quiet for 83 minutes"
+        },
+        {
+          "workflow": "Read-Write Governance Observer",
+          "file": "read-write-governance-observer.yml",
+          "last": "2027-01-01T14:39:28Z",
+          "reason": "quiet for 83 minutes"
         }
       ],
       "failed": [],
       "healed": [],
       "skipped": [],
-      "checked_at": "2027-01-01T14:39:41Z",
+      "checked_at": "2027-01-01T16:02:47Z",
       "window_local": "02:00-03:00",
       "window_tz": "America/Chicago",
       "window_utc": "08:00-09:00 UTC",
